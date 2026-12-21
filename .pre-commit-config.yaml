@@ -1,0 +1,12 @@
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.11.2
+    hooks:
+      - id: ruff
+  - repo: local
+    hooks:
+      - id: notebook-outputs
+        name: check notebook outputs
+        entry: python tools/check_notebooks.py
+        language: system
+        pass_filenames: false
