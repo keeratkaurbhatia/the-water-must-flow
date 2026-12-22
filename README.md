@@ -21,5 +21,6 @@ Placeholder.
 
 ## How to reproduce
 Run `make setup`, `make test`, and `make reproduce`.
+Verify integrity with `arrakis verify`.
 
 Unofficial fan-made tribute, not affiliated with Dune or its rights holders.
