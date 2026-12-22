@@ -10,3 +10,5 @@ data/raw/*
 !data/raw/.gitkeep
 node_modules/
 dist/
+runs/
+*.lock

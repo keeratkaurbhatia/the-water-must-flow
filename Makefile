@@ -4,10 +4,10 @@ setup:
 	python -m pip install -e '.[dev]'
 
 test:
-	python -m pytest
+	python -m pytest --cov=arrakis.integrity
 
 test-strict:
-	python -m pytest --fail-on-skip
+	python -m pytest --cov=arrakis.integrity --fail-on-skip
 
 lint:
 	python -m ruff check engine tests tools
