@@ -68,7 +68,8 @@ def download_checkpoints(config: dict[str, Any], root: str | Path, api_key: str)
             "month": [f"{month:02d}" for month in range(config["date_window"]["start_month"], config["date_window"]["end_month"] + 1)],
             "day": [f"{day:02d}" for day in range(1, 32)],
             "area": [config["study_box"]["north"], config["study_box"]["west"], config["study_box"]["south"], config["study_box"]["east"]],
-            "daily_statistic": variable["statistic"], "time_zone": config["timezone"], "format": "netcdf",
+            "daily_statistic": variable["statistic"], "time_zone": config["timezone"],
+            "data_format": "netcdf", "download_format": "unarchived",
         }
         request = {key: request[key] for key in request_fields}
         started = time.monotonic()

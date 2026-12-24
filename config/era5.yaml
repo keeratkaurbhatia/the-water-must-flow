@@ -20,7 +20,7 @@ variables:
 wind_speed_formula: sqrt(u10_mean**2 + v10_mean**2)
 # This is speed of daily-mean wind components, not daily mean hourly speed; it is an approximation.
 wind_speed_interpretation: speed_of_daily_mean_components_approximation
-request_fields: [variable, year, month, day, area, daily_statistic, time_zone, format]
+request_fields: [variable, year, month, day, area, daily_statistic, time_zone, data_format, download_format]
 workers: 1 # CDS service protection requires requests to be submitted sequentially.
 hourly_window: {start: '2026-05-01', end: '2026-06-30', variable: 2m_temperature}
 hourly_request_fields: [variable, year, month, day, time, data_format, download_format, area]
