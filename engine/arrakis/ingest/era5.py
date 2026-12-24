@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import logging
 import time
-from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from typing import Any
 
@@ -79,10 +78,8 @@ def download_checkpoints(config: dict[str, Any], root: str | Path, api_key: str)
         return output
 
     outputs = [checkpoint_dir / f"{variable['output']}_{year}.nc" for year in range(config["start_year"], config["end_year"] + 1) for variable in config["variables"]]
-    with ThreadPoolExecutor(max_workers=config.get("workers", 6)) as pool:
-        futures = [pool.submit(request, job) for job in jobs]
-        for future in as_completed(futures):
-            future.result()
+    for job in jobs:
+        request(job)
     return outputs
 
 
