@@ -62,7 +62,7 @@ def download_checkpoints(config: dict[str, Any], root: str | Path, api_key: str)
 
     def request(job: tuple[int, dict[str, Any], Path]) -> Path:
         year, variable, output = job
-        client = cdsapi.Client(key=api_key)
+        client = cdsapi.Client(url=config["cds_api_url"], key=api_key)
         request_fields = config["request_fields"]
         request = {
             "variable": variable["name"], "year": str(year),
@@ -132,7 +132,7 @@ def download_hourly(config: dict[str, Any], destination: str | Path, api_key: st
                     "data_format": "netcdf", "download_format": "unarchived",
                 }
                 request = {key: request[key] for key in config["hourly_request_fields"]}
-                cdsapi.Client(key=api_key).retrieve(config["hourly_dataset"], request).download(str(checkpoint))
+                cdsapi.Client(url=config["cds_api_url"], key=api_key).retrieve(config["hourly_dataset"], request).download(str(checkpoint))
             month_files.append(checkpoint)
         monthly = [xr.open_dataset(file_path) for file_path in month_files]
         xr.concat(monthly, dim="valid_time" if "valid_time" in monthly[0].dims else "time").to_netcdf(target)
