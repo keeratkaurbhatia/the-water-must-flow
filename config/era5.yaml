@@ -1,0 +1,24 @@
+# Source: https://cds.climate.copernicus.eu/datasets/derived-era5-land-daily-statistics
+# If CDS rejects a request, paste the working API request fields from that dataset's Download page here.
+study_box: {north: 29.5, west: 69.5, south: 24.5, east: 74.5}
+start_year: 2010 # Deliberately 2010 rather than 2000 to fit the project deadline.
+end_year: 2026
+date_window: {start_month: 2, start_day: 15, end_month: 7, end_day: 15}
+coverage_window: {start_month: 3, start_day: 1, end_month: 6, end_day: 30}
+timezone: UTC
+daily_dataset: derived-era5-land-daily-statistics
+hourly_dataset: reanalysis-era5-land
+variables:
+  - {name: 2m_temperature_max, output: tmax, statistic: daily maximum, unit: Celsius}
+  - {name: 2m_temperature_min, output: tmin, statistic: daily minimum, unit: Celsius}
+  - {name: 2m_temperature_mean, output: tmean, statistic: daily mean, unit: Celsius}
+  - {name: 2m_dewpoint_temperature_mean, output: dewpoint, statistic: daily mean, unit: Celsius}
+  - {name: volumetric_soil_water_layer_1_mean, output: soil_water_l1, statistic: daily mean, unit: m3 m-3}
+  - {name: 10m_u_component_of_wind_mean, output: u10_mean, statistic: daily mean, unit: m s-1}
+  - {name: 10m_v_component_of_wind_mean, output: v10_mean, statistic: daily mean, unit: m s-1}
+wind_speed_formula: sqrt(u10_mean**2 + v10_mean**2)
+# This is speed of daily-mean wind components, not daily mean hourly speed; it is an approximation.
+wind_speed_interpretation: speed_of_daily_mean_components_approximation
+request_fields: [variable, year, month, day, area, daily_statistic, time_zone, format]
+workers: 6
+hourly_window: {start: '2026-05-01', end: '2026-06-30', variable: 2m_temperature}
