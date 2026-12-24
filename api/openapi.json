@@ -1,0 +1,932 @@
+{
+  "components": {
+    "schemas": {
+      "Assignment": {
+        "properties": {
+          "cvar_harm": {
+            "title": "Cvar Harm",
+            "type": "number"
+          },
+          "depart_utc": {
+            "format": "date-time",
+            "title": "Depart Utc",
+            "type": "string"
+          },
+          "depot": {
+            "title": "Depot",
+            "type": "string"
+          },
+          "person_days": {
+            "title": "Person Days",
+            "type": "number"
+          },
+          "tanker": {
+            "title": "Tanker",
+            "type": "string"
+          },
+          "village": {
+            "title": "Village",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tanker",
+          "depot",
+          "village",
+          "depart_utc",
+          "person_days",
+          "cvar_harm"
+        ],
+        "title": "Assignment",
+        "type": "object"
+      },
+      "BacktestSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "data_as_of": {
+            "format": "date-time",
+            "title": "Data As Of",
+            "type": "string"
+          },
+          "metrics": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Metrics",
+            "type": "object"
+          },
+          "mock": {
+            "title": "Mock",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "mock",
+          "data_as_of",
+          "metrics"
+        ],
+        "title": "BacktestSummary",
+        "type": "object"
+      },
+      "ChatRequest": {
+        "properties": {
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "title": "ChatRequest",
+        "type": "object"
+      },
+      "Dispatch": {
+        "additionalProperties": false,
+        "properties": {
+          "assignments": {
+            "items": {
+              "$ref": "#/components/schemas/Assignment"
+            },
+            "title": "Assignments",
+            "type": "array"
+          },
+          "data_as_of": {
+            "format": "date-time",
+            "title": "Data As Of",
+            "type": "string"
+          },
+          "mock": {
+            "title": "Mock",
+            "type": "boolean"
+          },
+          "totals": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Totals",
+            "type": "object"
+          }
+        },
+        "required": [
+          "mock",
+          "data_as_of",
+          "assignments",
+          "totals"
+        ],
+        "title": "Dispatch",
+        "type": "object"
+      },
+      "DispatchRequest": {
+        "properties": {
+          "tanker_count": {
+            "default": 1,
+            "title": "Tanker Count",
+            "type": "integer"
+          }
+        },
+        "title": "DispatchRequest",
+        "type": "object"
+      },
+      "Forecast": {
+        "additionalProperties": false,
+        "properties": {
+          "cell": {
+            "$ref": "#/components/schemas/ForecastCell"
+          },
+          "data_as_of": {
+            "format": "date-time",
+            "title": "Data As Of",
+            "type": "string"
+          },
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "lead_days": {
+            "title": "Lead Days",
+            "type": "integer"
+          },
+          "mock": {
+            "title": "Mock",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "mock",
+          "data_as_of",
+          "date",
+          "lead_days",
+          "cell"
+        ],
+        "title": "Forecast",
+        "type": "object"
+      },
+      "ForecastCell": {
+        "properties": {
+          "lat": {
+            "title": "Lat",
+            "type": "number"
+          },
+          "lon": {
+            "title": "Lon",
+            "type": "number"
+          },
+          "lower": {
+            "title": "Lower",
+            "type": "number"
+          },
+          "p_heatwave": {
+            "title": "P Heatwave",
+            "type": "number"
+          },
+          "tmax_pred": {
+            "title": "Tmax Pred",
+            "type": "number"
+          },
+          "upper": {
+            "title": "Upper",
+            "type": "number"
+          }
+        },
+        "required": [
+          "lat",
+          "lon",
+          "tmax_pred",
+          "lower",
+          "upper",
+          "p_heatwave"
+        ],
+        "title": "ForecastCell",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "IntegrityStatus": {
+        "additionalProperties": false,
+        "properties": {
+          "data_as_of": {
+            "format": "date-time",
+            "title": "Data As Of",
+            "type": "string"
+          },
+          "first_bad_seq": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Bad Seq"
+          },
+          "head_hash": {
+            "title": "Head Hash",
+            "type": "string"
+          },
+          "mock": {
+            "title": "Mock",
+            "type": "boolean"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "record_count": {
+            "title": "Record Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "mock",
+          "data_as_of",
+          "ok",
+          "record_count",
+          "head_hash",
+          "first_bad_seq"
+        ],
+        "title": "IntegrityStatus",
+        "type": "object"
+      },
+      "MentatChat": {
+        "additionalProperties": false,
+        "properties": {
+          "answer": {
+            "title": "Answer",
+            "type": "string"
+          },
+          "data_as_of": {
+            "format": "date-time",
+            "title": "Data As Of",
+            "type": "string"
+          },
+          "grounded": {
+            "title": "Grounded",
+            "type": "boolean"
+          },
+          "mock": {
+            "title": "Mock",
+            "type": "boolean"
+          },
+          "run_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Run Ids",
+            "type": "array"
+          },
+          "tool_calls": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tool Calls",
+            "type": "array"
+          }
+        },
+        "required": [
+          "mock",
+          "data_as_of",
+          "answer",
+          "tool_calls",
+          "run_ids",
+          "grounded"
+        ],
+        "title": "MentatChat",
+        "type": "object"
+      },
+      "Meta": {
+        "additionalProperties": false,
+        "properties": {
+          "data_as_of": {
+            "format": "date-time",
+            "title": "Data As Of",
+            "type": "string"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "heatwave_days": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Heatwave Days",
+            "type": "array"
+          },
+          "mock": {
+            "title": "Mock",
+            "type": "boolean"
+          },
+          "replay_dates": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Replay Dates",
+            "type": "array"
+          }
+        },
+        "required": [
+          "mock",
+          "data_as_of",
+          "display_name",
+          "replay_dates",
+          "heatwave_days"
+        ],
+        "title": "Meta",
+        "type": "object"
+      },
+      "Placement": {
+        "additionalProperties": false,
+        "properties": {
+          "candidates": {
+            "items": {
+              "type": "object"
+            },
+            "title": "Candidates",
+            "type": "array"
+          },
+          "data_as_of": {
+            "format": "date-time",
+            "title": "Data As Of",
+            "type": "string"
+          },
+          "mock": {
+            "title": "Mock",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "mock",
+          "data_as_of",
+          "candidates"
+        ],
+        "title": "Placement",
+        "type": "object"
+      },
+      "RiskCell": {
+        "properties": {
+          "interval_width": {
+            "title": "Interval Width",
+            "type": "number"
+          },
+          "lat": {
+            "title": "Lat",
+            "type": "number"
+          },
+          "lon": {
+            "title": "Lon",
+            "type": "number"
+          },
+          "p_heatwave": {
+            "title": "P Heatwave",
+            "type": "number"
+          }
+        },
+        "required": [
+          "lat",
+          "lon",
+          "p_heatwave",
+          "interval_width"
+        ],
+        "title": "RiskCell",
+        "type": "object"
+      },
+      "RiskGrid": {
+        "additionalProperties": false,
+        "properties": {
+          "cells": {
+            "items": {
+              "$ref": "#/components/schemas/RiskCell"
+            },
+            "title": "Cells",
+            "type": "array"
+          },
+          "data_as_of": {
+            "format": "date-time",
+            "title": "Data As Of",
+            "type": "string"
+          },
+          "mock": {
+            "title": "Mock",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "mock",
+          "data_as_of",
+          "cells"
+        ],
+        "title": "RiskGrid",
+        "type": "object"
+      },
+      "Route": {
+        "additionalProperties": false,
+        "properties": {
+          "data_as_of": {
+            "format": "date-time",
+            "title": "Data As Of",
+            "type": "string"
+          },
+          "mock": {
+            "title": "Mock",
+            "type": "boolean"
+          },
+          "variants": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/RouteVariant"
+            },
+            "propertyNames": {
+              "enum": [
+                "fastest",
+                "survivable"
+              ]
+            },
+            "title": "Variants",
+            "type": "object"
+          }
+        },
+        "required": [
+          "mock",
+          "data_as_of",
+          "variants"
+        ],
+        "title": "Route",
+        "type": "object"
+      },
+      "RouteVariant": {
+        "properties": {
+          "arrive_utc": {
+            "format": "date-time",
+            "title": "Arrive Utc",
+            "type": "string"
+          },
+          "cvar_harm": {
+            "title": "Cvar Harm",
+            "type": "number"
+          },
+          "depart_utc": {
+            "format": "date-time",
+            "title": "Depart Utc",
+            "type": "string"
+          },
+          "expected_harm": {
+            "title": "Expected Harm",
+            "type": "number"
+          },
+          "path": {
+            "title": "Path",
+            "type": "object"
+          },
+          "water_delivered_person_days": {
+            "title": "Water Delivered Person Days",
+            "type": "number"
+          }
+        },
+        "required": [
+          "path",
+          "depart_utc",
+          "arrive_utc",
+          "expected_harm",
+          "cvar_harm",
+          "water_delivered_person_days"
+        ],
+        "title": "RouteVariant",
+        "type": "object"
+      },
+      "TamperDemo": {
+        "additionalProperties": false,
+        "properties": {
+          "data_as_of": {
+            "format": "date-time",
+            "title": "Data As Of",
+            "type": "string"
+          },
+          "first_bad_seq": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Bad Seq"
+          },
+          "mock": {
+            "title": "Mock",
+            "type": "boolean"
+          },
+          "original_ok": {
+            "title": "Original Ok",
+            "type": "boolean"
+          },
+          "tampered_ok": {
+            "title": "Tampered Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "mock",
+          "data_as_of",
+          "original_ok",
+          "tampered_ok",
+          "first_bad_seq"
+        ],
+        "title": "TamperDemo",
+        "type": "object"
+      },
+      "TamperDemoRequest": {
+        "properties": {
+          "seq": {
+            "default": 1,
+            "title": "Seq",
+            "type": "integer"
+          }
+        },
+        "title": "TamperDemoRequest",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      },
+      "VillageItem": {
+        "properties": {
+          "district": {
+            "title": "District",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "lat": {
+            "title": "Lat",
+            "type": "number"
+          },
+          "lon": {
+            "title": "Lon",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "need_score": {
+            "title": "Need Score",
+            "type": "number"
+          },
+          "population": {
+            "title": "Population",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "lat",
+          "lon",
+          "population",
+          "need_score",
+          "district"
+        ],
+        "title": "VillageItem",
+        "type": "object"
+      },
+      "Villages": {
+        "additionalProperties": false,
+        "properties": {
+          "data_as_of": {
+            "format": "date-time",
+            "title": "Data As Of",
+            "type": "string"
+          },
+          "mock": {
+            "title": "Mock",
+            "type": "boolean"
+          },
+          "villages": {
+            "items": {
+              "$ref": "#/components/schemas/VillageItem"
+            },
+            "title": "Villages",
+            "type": "array"
+          }
+        },
+        "required": [
+          "mock",
+          "data_as_of",
+          "villages"
+        ],
+        "title": "Villages",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "The Water Must Flow API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/backtest/summary": {
+      "get": {
+        "operationId": "backtest_summary_backtest_summary_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BacktestSummary"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Backtest Summary"
+      }
+    },
+    "/dispatch": {
+      "post": {
+        "operationId": "dispatch_dispatch_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DispatchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dispatch"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Dispatch"
+      }
+    },
+    "/forecast": {
+      "get": {
+        "operationId": "forecast_forecast_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Forecast"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Forecast"
+      }
+    },
+    "/integrity/status": {
+      "get": {
+        "operationId": "integrity_status_integrity_status_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrityStatus"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Integrity Status"
+      }
+    },
+    "/integrity/tamper-demo": {
+      "post": {
+        "operationId": "integrity_tamper_demo_integrity_tamper_demo_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TamperDemoRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TamperDemo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Integrity Tamper Demo"
+      }
+    },
+    "/mentat/chat": {
+      "post": {
+        "operationId": "mentat_chat_mentat_chat_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MentatChat"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Mentat Chat"
+      }
+    },
+    "/meta": {
+      "get": {
+        "operationId": "meta_meta_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Meta"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Meta"
+      }
+    },
+    "/placement": {
+      "get": {
+        "operationId": "placement_placement_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Placement"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Placement"
+      }
+    },
+    "/risk-grid": {
+      "get": {
+        "operationId": "risk_grid_risk_grid_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiskGrid"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Risk Grid"
+      }
+    },
+    "/route": {
+      "get": {
+        "operationId": "route_route_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Route"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Route"
+      }
+    },
+    "/villages": {
+      "get": {
+        "operationId": "villages_villages_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Villages"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Villages"
+      }
+    }
+  }
+}

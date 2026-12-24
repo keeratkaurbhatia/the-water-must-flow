@@ -22,5 +22,6 @@ Placeholder.
 ## How to reproduce
 Run `make setup`, `make test`, and `make reproduce`.
 Verify integrity with `arrakis verify`.
+Run the mock API directly with `python -m uvicorn api.main:app --port 8000`.
 
 Unofficial fan-made tribute, not affiliated with Dune or its rights holders.
