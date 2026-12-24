@@ -22,3 +22,4 @@ wind_speed_interpretation: speed_of_daily_mean_components_approximation
 request_fields: [variable, year, month, day, area, daily_statistic, time_zone, format]
 workers: 6
 hourly_window: {start: '2026-05-01', end: '2026-06-30', variable: 2m_temperature}
+hourly_request_fields: [variable, year, month, day, time, data_format, download_format, area]

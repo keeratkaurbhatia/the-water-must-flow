@@ -118,14 +118,24 @@ def download_hourly(config: dict[str, Any], destination: str | Path, api_key: st
     target = Path(destination)
     target.parent.mkdir(parents=True, exist_ok=True)
     if not target.exists():
-        request = {
-            "variable": window["variable"], "year": "2026", "month": ["05", "06"],
-            "day": [f"{day:02d}" for day in range(1, 32)],
-            "time": [f"{hour:02d}:00" for hour in range(24)],
-            "area": [config["study_box"]["north"], config["study_box"]["west"], config["study_box"]["south"], config["study_box"]["east"]],
-            "format": "netcdf",
-        }
-        cdsapi.Client(key=api_key).retrieve(config["hourly_dataset"], request, str(target))
+        import xarray as xr
+
+        month_files = []
+        for month, last_day in (("05", 31), ("06", 30)):
+            checkpoint = target.with_name(f"{target.stem}_{month}.nc")
+            if not checkpoint.exists():
+                request = {
+                    "variable": window["variable"], "year": "2026", "month": [month],
+                    "day": [f"{day:02d}" for day in range(1, last_day + 1)],
+                    "time": [f"{hour:02d}:00" for hour in range(24)],
+                    "area": [config["study_box"]["north"], config["study_box"]["west"], config["study_box"]["south"], config["study_box"]["east"]],
+                    "data_format": "netcdf", "download_format": "unarchived",
+                }
+                request = {key: request[key] for key in config["hourly_request_fields"]}
+                cdsapi.Client(key=api_key).retrieve(config["hourly_dataset"], request).download(str(checkpoint))
+            month_files.append(checkpoint)
+        monthly = [xr.open_dataset(file_path) for file_path in month_files]
+        xr.concat(monthly, dim="valid_time" if "valid_time" in monthly[0].dims else "time").to_netcdf(target)
     return target
 
 
