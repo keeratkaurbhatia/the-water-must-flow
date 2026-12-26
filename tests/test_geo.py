@@ -21,7 +21,7 @@ def test_weak_graph_connectivity_finds_largest_arithmetic_component() -> None:
 def test_nearest_node_snapping_respects_distance_limit() -> None:
     nodes = {10: (26.0, 70.0), 11: (27.0, 71.0)}
     assert snap_nearest_node(26.0, 70.0, nodes, 100, 6_371_008.8) == (10, 0.0)
-    assert snap_nearest_node(26.0, 70.01, nodes, 1000, 6_371_008.8) == (None, None)
+    assert snap_nearest_node(26.0, 70.02, nodes, 1000, 6_371_008.8) == (None, None)
 
 
 def test_measured_era5_cell_lookup_handles_all_inclusive_box_edges() -> None:
