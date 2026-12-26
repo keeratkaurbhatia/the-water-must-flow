@@ -12,3 +12,7 @@ node_modules/
 dist/
 runs/
 *.lock
+*.tsbuildinfo
+*.tsbuildinfo
+web/public/images/thar-dunes.*
+web/public/images/desert-dunes.*

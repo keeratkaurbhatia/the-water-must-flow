@@ -1,0 +1,14 @@
+:root {
+  --void: #28140f;
+  --basalt: rgba(31, 23, 19, 0.7);
+  --dust: rgba(255, 226, 205, 0.56);
+  --sand-100: #fff8f2;
+  --sand-300: #ffd5bd;
+  --sand-500: #f2a36f;
+  --spice: #e45431;
+  --ember: #ff713c;
+  --scorch: #ffb16b;
+  --water: #4a91a3;
+  --ok: #a9ce9a;
+  --fail: #ff8c82;
+}
