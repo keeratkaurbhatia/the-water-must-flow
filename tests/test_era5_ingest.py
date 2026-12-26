@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from datetime import date
 
 import numpy as np
 import pytest
@@ -175,7 +176,36 @@ def test_directory_digest_is_deterministic_and_content_sensitive(tmp_path: Path)
 def test_real_era5_fixture_schema_and_missing_day_check() -> None:
     if not FIXTURE.exists():
         pytest.skip("missing real fixture handoff/era5_excerpt.zarr; run the PR-04 Colab notebook")
-    from arrakis.ingest.era5 import load_era5
+    dataset = xr.open_zarr(FIXTURE)
+    try:
+        assert {"time", "latitude", "longitude"}.issubset(dataset.dims)
+        assert {
+            "tmax",
+            "tmin",
+            "tmean",
+            "dewpoint",
+            "soil_water_l1",
+            "u10_mean",
+            "v10_mean",
+            "wind_speed",
+        }.issubset(dataset.data_vars)
+        assert dataset["tmax"].attrs.get("units") in {"degC", "C", "°C"}
 
-    dataset = load_era5(FIXTURE)
-    assert {"time", "latitude", "longitude"}.issubset(dataset.dims)
+        times = dataset.time.values
+        assert len(times) == 5
+        assert np.all(np.diff(times.astype("datetime64[D]")) == np.timedelta64(1, "D"))
+        first = np.datetime_as_string(times[0].astype("datetime64[D]"), unit="D")
+        last = np.datetime_as_string(times[-1].astype("datetime64[D]"), unit="D")
+        first_date = date.fromisoformat(first)
+        last_date = date.fromisoformat(last)
+        absent = missing_days(
+            np.delete(times, 2),
+            first_date.year,
+            first_date.month,
+            last_date.month,
+            first_date.day,
+            last_date.day,
+        )
+        assert absent == [np.datetime_as_string(times[2].astype("datetime64[D]"), unit="D")]
+    finally:
+        dataset.close()

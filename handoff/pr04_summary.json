@@ -1,0 +1,114 @@
+{
+  "source": "ee",
+  "checks": [
+    {
+      "check": "dimensions",
+      "target": "time, latitude, longitude",
+      "measured": {
+        "time": 2571,
+        "latitude": 50,
+        "longitude": 50
+      },
+      "pass": true
+    },
+    {
+      "check": "variables",
+      "target": [
+        "dewpoint",
+        "soil_water_l1",
+        "tmax",
+        "tmean",
+        "tmin",
+        "u10_mean",
+        "v10_mean",
+        "wind_speed"
+      ],
+      "measured": [
+        "dewpoint",
+        "soil_water_l1",
+        "tmax",
+        "tmean",
+        "tmin",
+        "u10_mean",
+        "v10_mean",
+        "wind_speed"
+      ],
+      "pass": true
+    },
+    {
+      "check": "native grid",
+      "target": "spacing 0.1 within 1e-6, uniform, coordinates inside configured box",
+      "measured": {
+        "n_lat": 50,
+        "n_lon": 50,
+        "lat_first": 29.450000000000006,
+        "lat_last": 24.550000000000008,
+        "lon_first": 69.55,
+        "lon_last": 74.45,
+        "step": 0.09999999999999964,
+        "uniform": true,
+        "spacing_ok": true,
+        "inside_box": true,
+        "latitude_min": 24.550000000000008,
+        "latitude_max": 29.450000000000006,
+        "longitude_min": 69.55,
+        "longitude_max": 74.45
+      },
+      "pass": true
+    },
+    {
+      "check": "Mar 1\u2013Jun 30 coverage",
+      "target": "all days 2010\u20132026",
+      "measured": true,
+      "pass": true
+    },
+    {
+      "check": "tmax range",
+      "target": "0..55 C",
+      "measured": {
+        "min": 10.352264404296875,
+        "max": 50.896636962890625
+      },
+      "pass": true
+    },
+    {
+      "check": "hourly dimensions",
+      "target": "61 days x 24 hours (1464)",
+      "measured": {
+        "time_count": 1464,
+        "days": 61.0
+      },
+      "pass": true
+    },
+    {
+      "check": "manifest checksums",
+      "target": "match stores",
+      "measured": true,
+      "pass": true
+    },
+    {
+      "check": "hottest-day map",
+      "target": "saved to reports/pr04_hottest_day.png",
+      "measured": true,
+      "pass": true
+    }
+  ],
+  "grid": {
+    "n_lat": 50,
+    "n_lon": 50,
+    "lat_first": 29.450000000000006,
+    "lat_last": 24.550000000000008,
+    "lon_first": 69.55,
+    "lon_last": 74.45,
+    "step": 0.09999999999999964,
+    "uniform": true,
+    "spacing_ok": true,
+    "inside_box": true,
+    "latitude_min": 24.550000000000008,
+    "latitude_max": 29.450000000000006,
+    "longitude_min": 69.55,
+    "longitude_max": 74.45
+  },
+  "fixture_bytes": 28392,
+  "hot_date": "2024-05-27"
+}

@@ -1,0 +1,74 @@
+{
+  "shape": [
+    5,
+    6,
+    6
+  ],
+  "data_type": "float32",
+  "chunk_grid": {
+    "name": "regular",
+    "configuration": {
+      "chunk_shape": [
+        5,
+        6,
+        6
+      ]
+    }
+  },
+  "chunk_key_encoding": {
+    "name": "default",
+    "configuration": {
+      "separator": "/"
+    }
+  },
+  "fill_value": 0.0,
+  "codecs": [
+    {
+      "name": "bytes",
+      "configuration": {
+        "endian": "little"
+      }
+    },
+    {
+      "name": "zstd",
+      "configuration": {
+        "level": 0,
+        "checksum": false
+      }
+    }
+  ],
+  "attributes": {
+    "id": "v10_mean",
+    "data_type": "{'type': 'PixelType', 'precision': 'double'}",
+    "dimensions": [
+      3601,
+      1801
+    ],
+    "crs": "EPSG:4326",
+    "crs_transform": [
+      0.1,
+      0,
+      -180.05,
+      0,
+      -0.1,
+      90.05
+    ],
+    "units": "m s-1",
+    "bounds": [
+      69.5,
+      24.5,
+      74.5,
+      29.500000000000007
+    ],
+    "scale_factor": 0.1,
+    "_FillValue": "AAAAAAAA+H8="
+  },
+  "dimension_names": [
+    "time",
+    "latitude",
+    "longitude"
+  ],
+  "zarr_format": 3,
+  "node_type": "array",
+  "storage_transformers": []
+}
