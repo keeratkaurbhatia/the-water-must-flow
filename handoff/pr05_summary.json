@@ -1,0 +1,93 @@
+{
+  "checks": [
+    {
+      "check": "villages within 5 km of graph node",
+      "target": 0.95,
+      "measured": 0.9970729422784217,
+      "pass": true
+    },
+    {
+      "check": "snapped villages in largest component",
+      "target": 0.95,
+      "measured": 0.9882573978393612,
+      "pass": true
+    },
+    {
+      "check": "villages with population",
+      "target": 0.9,
+      "measured": 0.00989345509893455,
+      "pass": false
+    },
+    {
+      "check": "real fixture under 1 MB",
+      "target": "< 1000000 bytes",
+      "measured": 274432,
+      "pass": true
+    },
+    {
+      "check": "summary map written",
+      "target": "reports/pr05_roads_villages.png",
+      "measured": true,
+      "pass": true
+    }
+  ],
+  "village_count": 17082,
+  "graph_nodes": 1254781,
+  "graph_edges": 2481538,
+  "population_source": "osm_places",
+  "population_missing": 16913,
+  "depots": [
+    {
+      "district": "Jaisalmer",
+      "osm_name": "Jaisalmer",
+      "name": "Jaisalmer",
+      "lat": 26.9116615,
+      "lon": 70.9124888,
+      "osm_node_id": 364108742,
+      "node_id": 1663122868,
+      "snap_distance_m": 206.43696205123265
+    },
+    {
+      "district": "Barmer",
+      "osm_name": "Barmer",
+      "name": "Barmer",
+      "lat": 25.745304,
+      "lon": 71.3998217,
+      "osm_node_id": 245737900,
+      "node_id": 9153742094,
+      "snap_distance_m": 65.6695427902258
+    },
+    {
+      "district": "Bikaner",
+      "osm_name": "Bikaner",
+      "name": "Bikaner",
+      "lat": 28.0159286,
+      "lon": 73.3171367,
+      "osm_node_id": 1405754324,
+      "node_id": 9067086081,
+      "snap_distance_m": 113.81364945285239
+    },
+    {
+      "district": "Jodhpur",
+      "osm_name": "Jodhpur",
+      "name": "Jodhpur",
+      "lat": 26.2967719,
+      "lon": 73.0351433,
+      "osm_node_id": 245746448,
+      "node_id": 9633240528,
+      "snap_distance_m": 55.49301435733249
+    }
+  ],
+  "fixture_bytes": 274432,
+  "grid": {
+    "source_url": "https://developers.google.com/earth-engine/datasets/catalog/ECMWF_ERA5_LAND_DAILY_AGGR",
+    "lat_first": 29.45,
+    "lat_last": 24.55,
+    "lat_order": "descending",
+    "lon_first": 69.55,
+    "lon_last": 74.45,
+    "step": 0.1,
+    "n_lat": 50,
+    "n_lon": 50
+  }
+}

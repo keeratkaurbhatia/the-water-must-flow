@@ -1,0 +1,48 @@
+# Geofabrik lists no Rajasthan extract; Northern Zone is the smallest listed region covering Rajasthan.
+# Sources: https://download.geofabrik.de/asia/india/ and
+# https://surveyofindia.gov.in/pages/village-boundary-data-base-of-entire-india
+study_box: {north: 29.5, west: 69.5, south: 24.5, east: 74.5}
+osm:
+  extract_url: https://download.geofabrik.de/asia/india/northern-zone-latest.osm.pbf
+  licence: ODbL-1.0
+  source_url: https://download.geofabrik.de/asia/india/northern-zone/
+  ellipsoid: WGS84 # OSM coordinates are WGS84; source: https://epsg.io/4326
+  fixture_projection: EPSG:32643 # Metric clip CRS; source: https://epsg.io/32643
+  kept_highway_classes: [primary, secondary, tertiary, unclassified, primary_link, secondary_link, tertiary_link, trunk, trunk_link] # OSM highway tagging: https://wiki.openstreetmap.org/wiki/Key:highway
+  clip_fixture_km: 10
+  fixture_village_count: 50
+village_boundaries:
+  source_url: https://surveyofindia.gov.in/pages/village-boundary-data-base-of-entire-india
+  format: zip_shapefile
+  file: RAJASTHAN.zip
+  licence: Survey of India terms; human must confirm for redistribution
+  retrieved_utc: '2026-12-26T17:55:38Z' # Downloaded file LastWriteTimeUtc from the user's Downloads folder.
+  census_code_column: VILLAGE_CODE # Not present: this file has Vill_LGD; do not treat LGD as Census code.
+  name_column: Vill_name # Field read from RAJASTHAN.dbf.
+  centroid_crs: EPSG:6933 # Equal-area CRS for centroid calculation; source: https://epsg.io/6933
+population:
+  source: osm_places # No Census code in the selected boundary; use only real OSM population tags until a crosswalk exists.
+  table_url: https://data.gov.in/catalog/villagetown-wise-primary-census-abstract-2011-rajasthan
+  table_file: rajasthan_pca_2011.csv
+  licence: Government Open Data License - India
+  retrieved_utc: null # Human fills the real source retrieval time in UTC before running.
+  table_code_column: VILLAGE_CODE # Set to the exact source column before running the notebook.
+  total_population_column: TOTAL_POPULATION # Set to the exact source column before running the notebook.
+  census_code_width: 6 # Census village codes are zero-padded to six digits; source: https://censusindia.gov.in/census.website/en/data/tables
+  osm_place_name_column: name
+  osm_licence: ODbL-1.0
+  gridded_source_url: https://www.worldpop.org/
+  snap_distance_m: 5000
+  snap_projection: EPSG:32643 # Candidate search; exact result uses haversine. CRS source: https://epsg.io/32643
+  earth_radius_m: 6371008.8 # Spherical distance approximation; source: https://doi.org/10.1007/978-3-319-55973-2_10
+era5_grid:
+  source_url: https://developers.google.com/earth-engine/datasets/catalog/ECMWF_ERA5_LAND_DAILY_AGGR
+  lat_first: 29.45
+  lat_last: 24.55
+  lat_order: descending
+  lon_first: 69.55
+  lon_last: 74.45
+  step: 0.1
+  n_lat: 50
+  n_lon: 50 # Measured native EE cell centres; values can sit half a cell from the inclusive study-box edges. Source: config/era5.yaml
+acceptance: {snap_share: 0.95, largest_component_share: 0.95, population_share: 0.90} # Required PR-05 targets; never lower to fit results.

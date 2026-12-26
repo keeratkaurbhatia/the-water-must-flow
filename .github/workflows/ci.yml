@@ -8,7 +8,7 @@ jobs:
       - uses: actions/setup-python@v7.1.0
         with:
           python-version: '3.11'
-      - run: python -m pip install -e '.[dev,data]'
+      - run: python -m pip install -e '.[dev,data,geo]'
       - run: python tools/check_notebooks.py
       - run: python tools/export_openapi.py --check
       - run: make lint
