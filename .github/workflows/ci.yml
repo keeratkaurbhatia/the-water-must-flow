@@ -28,4 +28,5 @@ jobs:
       - run: npm run typecheck
       - run: npm test -- --run
       - run: npm run build
+      - run: node ../tools/check_no_external.mjs dist
       - run: python ../tools/forbid_mock.py dist
