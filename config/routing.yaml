@@ -1,0 +1,12 @@
+# Planning speeds are assumptions, not observed speeds; adjust only with a cited local source.
+# Reference for road-class speed context: https://morth.nic.in/road-safety
+speed_kmh:
+  trunk: 80
+  primary: 60
+  secondary: 50
+  tertiary: 40
+  unclassified: 30
+  primary_link: 40
+  secondary_link: 30
+  tertiary_link: 25
+  trunk_link: 40
