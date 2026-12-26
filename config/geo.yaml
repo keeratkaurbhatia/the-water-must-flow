@@ -14,14 +14,14 @@ osm:
 village_boundaries:
   source_url: https://surveyofindia.gov.in/pages/village-boundary-data-base-of-entire-india
   format: zip_shapefile
-  file: Rajasthan.zip
+  file: RAJASTHAN.zip
   licence: Survey of India terms; human must confirm for redistribution
-  retrieved_utc: null # Human fills the real source retrieval time in UTC before running.
-  census_code_column: VILLAGE_CODE # Set to the exact source column before running the notebook.
-  name_column: VILLAGE_NAME # Set to the exact source column before running the notebook.
+  retrieved_utc: '2026-12-26T17:55:38Z' # Downloaded file LastWriteTimeUtc from the user's Downloads folder.
+  census_code_column: VILLAGE_CODE # Not present: this file has Vill_LGD; do not treat LGD as Census code.
+  name_column: Vill_name # Field read from RAJASTHAN.dbf.
   centroid_crs: EPSG:6933 # Equal-area CRS for centroid calculation; source: https://epsg.io/6933
 population:
-  source: census_pca # Options: census_pca, osm_places, gridded (stub only).
+  source: osm_places # No Census code in the selected boundary; use only real OSM population tags until a crosswalk exists.
   table_url: https://data.gov.in/catalog/villagetown-wise-primary-census-abstract-2011-rajasthan
   table_file: rajasthan_pca_2011.csv
   licence: Government Open Data License - India
