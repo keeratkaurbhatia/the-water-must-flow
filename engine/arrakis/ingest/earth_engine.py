@@ -9,26 +9,48 @@ from typing import Any
 
 import numpy as np
 
-from arrakis.ingest.era5 import kelvin_to_celsius, wind_speed
+from arrakis.ingest.era5 import kelvin_to_celsius, prepare_store_dataset, wind_speed, write_zarr_store
 
 
 def grid_alignment_report(
-    latitude: Any, longitude: Any, grid: dict[str, Any]
+    latitude: Any,
+    longitude: Any,
+    grid: dict[str, Any],
+    study_box: dict[str, float],
 ) -> dict[str, Any]:
-    """Report actual grid sizes and whether coordinates match the configured native spacing."""
+    """Report measured grid edges, spacing uniformity, and study-box containment."""
     lat = np.asarray(latitude, dtype=float)
     lon = np.asarray(longitude, dtype=float)
-    spacing = float(grid["spacing_degrees"])
+    expected_step = float(grid["expected_step"])
     tolerance = float(grid["tolerance"])
-    lat_multiple = np.isclose(lat, np.rint(lat / spacing) * spacing, atol=tolerance, rtol=0)
-    lon_multiple = np.isclose(lon, np.rint(lon / spacing) * spacing, atol=tolerance, rtol=0)
+    lat_steps = np.abs(np.diff(lat))
+    lon_steps = np.abs(np.diff(lon))
+    steps = np.concatenate((lat_steps, lon_steps))
+    step = float(np.median(steps)) if steps.size else None
+    uniform = bool(
+        lat_steps.size
+        and lon_steps.size
+        and np.allclose(lat_steps, expected_step, atol=tolerance, rtol=0)
+        and np.allclose(lon_steps, expected_step, atol=tolerance, rtol=0)
+    )
+    spacing_ok = step is not None and abs(step - expected_step) <= tolerance
+    inside_box = bool(
+        lat.size
+        and lon.size
+        and np.all((lat >= study_box["south"]) & (lat <= study_box["north"]))
+        and np.all((lon >= study_box["west"]) & (lon <= study_box["east"]))
+    )
     return {
-        "latitude_count": int(lat.size),
-        "longitude_count": int(lon.size),
-        "latitude_multiples_ok": bool(lat_multiple.all()),
-        "longitude_multiples_ok": bool(lon_multiple.all()),
-        "shape_ok": lat.size == grid["expected_latitude_count"]
-        and lon.size == grid["expected_longitude_count"],
+        "n_lat": int(lat.size),
+        "n_lon": int(lon.size),
+        "lat_first": float(lat[0]) if lat.size else None,
+        "lat_last": float(lat[-1]) if lat.size else None,
+        "lon_first": float(lon[0]) if lon.size else None,
+        "lon_last": float(lon[-1]) if lon.size else None,
+        "step": step,
+        "uniform": uniform,
+        "spacing_ok": spacing_ok,
+        "inside_box": inside_box,
         "latitude_min": float(lat.min()) if lat.size else None,
         "latitude_max": float(lat.max()) if lat.size else None,
         "longitude_min": float(lon.min()) if lon.size else None,
@@ -126,7 +148,7 @@ def ingest_earth_engine(
             temporary = checkpoint_dir / f"era5_{year}.partial.zarr"
             if temporary.exists():
                 shutil.rmtree(temporary)
-            yearly.to_zarr(temporary, mode="w")
+            write_zarr_store(yearly, temporary, config["store_chunks"])
             temporary.rename(checkpoint)
             yearly.close()
             logging.info(
@@ -146,7 +168,7 @@ def ingest_earth_engine(
     temporary_store = root / "era5_daily.partial.zarr"
     if temporary_store.exists():
         shutil.rmtree(temporary_store)
-    combined.to_zarr(temporary_store, mode="w")
+    write_zarr_store(combined, temporary_store, config["store_chunks"])
     if store.exists():
         shutil.rmtree(store)
     temporary_store.rename(store)
@@ -187,7 +209,7 @@ def _download_hourly_earth_engine(
     dataset["temperature_2m"] = kelvin_to_celsius(dataset["temperature_2m"])
     dataset["temperature_2m"].attrs["units"] = "degC"
     temporary = root / "era5_hourly.partial.nc"
-    dataset.to_netcdf(temporary)
+    prepare_store_dataset(dataset, config["store_chunks"]).to_netcdf(temporary)
     temporary.replace(target)
     dataset.close()
     return target

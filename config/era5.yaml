@@ -8,7 +8,8 @@ end_year: 2026
 date_window: {start_month: 2, start_day: 15, end_month: 7, end_day: 15}
 coverage_window: {start_month: 3, start_day: 1, end_month: 6, end_day: 30}
 timezone: utc+00:00
-grid: {spacing_degrees: 0.1, expected_latitude_count: 51, expected_longitude_count: 51, tolerance: 0.000001} # ERA5-Land native grid; source: Earth Engine catalog.
+grid: {lat_first: null, lon_first: null, step: null, n_lat: null, n_lon: null, expected_step: 0.1, tolerance: 0.000001} # Paste measured values printed by the Verification cell; native pixel centres can be half a cell from CDS. Source: Earth Engine catalog.
+store_chunks: {time: 128, latitude: -1, longitude: -1} # 128-day time blocks and complete spatial planes; source: https://docs.xarray.dev/en/stable/user-guide/dask.html#chunking-and-performance
 daily_dataset: derived-era5-land-daily-statistics
 hourly_dataset: reanalysis-era5-land
 cds_api_url: https://cds.climate.copernicus.eu/api

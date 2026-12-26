@@ -34,6 +34,24 @@ def wind_speed(u: Any, v: Any) -> Any:
     return (u**2 + v**2) ** 0.5
 
 
+def prepare_store_dataset(dataset: Any, chunks: dict[str, int]) -> Any:
+    """Rechunk a dataset and remove backend chunk metadata before writing a store."""
+    applicable_chunks = {name: size for name, size in chunks.items() if name in dataset.dims}
+    prepared = dataset.chunk(applicable_chunks)
+    for name in prepared.variables:
+        prepared[name].encoding.pop("chunks", None)
+        prepared[name].encoding.pop("preferred_chunks", None)
+    return prepared
+
+
+def write_zarr_store(dataset: Any, destination: str | Path, chunks: dict[str, int]) -> Path:
+    """Write a uniformly chunked Zarr store and return its destination."""
+    output = Path(destination)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    prepare_store_dataset(dataset, chunks).to_zarr(output, mode="w")
+    return output
+
+
 def missing_days(
     times: Any, year: int, start_month: int = 3, end_month: int = 6, start_day: int = 1, end_day: int = 31
 ) -> list[str]:
@@ -127,7 +145,7 @@ def build_daily_store(config: dict[str, Any], checkpoints: list[Path], destinati
     combined["wind_speed"].attrs["units"] = "m s-1"
     output = Path(destination)
     output.parent.mkdir(parents=True, exist_ok=True)
-    combined.to_zarr(output, mode="w")
+    write_zarr_store(combined, output, config["store_chunks"])
     return output
 
 
@@ -156,7 +174,11 @@ def download_hourly(config: dict[str, Any], destination: str | Path, api_key: st
                 cdsapi.Client(url=config["cds_api_url"], key=api_key).retrieve(config["hourly_dataset"], request).download(str(checkpoint))
             month_files.append(checkpoint)
         monthly = [xr.open_dataset(file_path) for file_path in month_files]
-        xr.concat(monthly, dim="valid_time" if "valid_time" in monthly[0].dims else "time").to_netcdf(target)
+        time_dimension = "valid_time" if "valid_time" in monthly[0].dims else "time"
+        joined = xr.concat(monthly, dim=time_dimension)
+        if time_dimension != "time":
+            joined = joined.rename({time_dimension: "time"})
+        prepare_store_dataset(joined, config["store_chunks"]).to_netcdf(target)
     return target
 
 

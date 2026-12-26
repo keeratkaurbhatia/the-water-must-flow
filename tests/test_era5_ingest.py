@@ -4,8 +4,15 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+import xarray as xr
 
-from arrakis.ingest.era5 import kelvin_to_celsius, missing_days, request_groups, wind_speed
+from arrakis.ingest.era5 import (
+    kelvin_to_celsius,
+    missing_days,
+    request_groups,
+    wind_speed,
+    write_zarr_store,
+)
 from arrakis.ingest.earth_engine import grid_alignment_report
 from arrakis.integrity.manifest import sha256_directory
 from arrakis.ingest.source import select_source
@@ -48,23 +55,41 @@ def test_request_groups_have_valid_dates_within_configured_window() -> None:
 
 
 def test_earth_engine_grid_alignment_reports_arithmetic_native_grid() -> None:
-    latitude = 29.5 - 0.1 * np.arange(51)
-    longitude = 69.5 + 0.1 * np.arange(51)
+    latitude = 29.45 - 0.1 * np.arange(50)
+    longitude = 69.55 + 0.1 * np.arange(50)
     report = grid_alignment_report(
         latitude,
         longitude,
         {
-            "spacing_degrees": 0.1,
-            "expected_latitude_count": 51,
-            "expected_longitude_count": 51,
+            "expected_step": 0.1,
             "tolerance": 1e-6,
         },
+        {"north": 29.5, "south": 24.5, "west": 69.5, "east": 74.5},
     )
-    assert report["latitude_count"] == 51
-    assert report["longitude_count"] == 51
-    assert report["latitude_multiples_ok"] is True
-    assert report["longitude_multiples_ok"] is True
-    assert report["shape_ok"] is True
+    assert report["n_lat"] == 50
+    assert report["n_lon"] == 50
+    assert report["uniform"] is True
+    assert report["spacing_ok"] is True
+    assert report["inside_box"] is True
+
+
+def test_zarr_store_writer_rechunks_irregular_time_chunks(tmp_path: Path) -> None:
+    values = np.arange(10 * 2 * 3).reshape(10, 2, 3)
+    dataset = xr.Dataset(
+        {"value": (("time", "latitude", "longitude"), values)},
+        coords={"time": np.arange(10), "latitude": [25.0, 25.1], "longitude": [70.0, 70.1, 70.2]},
+    ).chunk({"time": (3, 2, 3, 2), "latitude": -1, "longitude": -1})
+    destination = tmp_path / "uniform.zarr"
+
+    written = write_zarr_store(
+        dataset,
+        destination,
+        {"time": 4, "latitude": -1, "longitude": -1},
+    )
+    reopened = xr.open_zarr(written)
+
+    np.testing.assert_array_equal(reopened["value"].values, values)
+    assert reopened.sizes == dataset.sizes
 
 
 def test_source_selector_returns_configured_ee_or_cds_branch() -> None:
