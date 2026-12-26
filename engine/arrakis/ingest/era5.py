@@ -198,7 +198,8 @@ def load_era5(path: str | Path, manifest_path: str | Path | None = None):
             raise ValueError(f"{variable['output']} must be in Celsius")
     for year in range(config["start_year"], config["end_year"] + 1):
         selected = dataset.time.dt.year == year
-        missing = missing_days(dataset.time.where(selected, drop=True).values, year)
+        year_times = dataset.time.where(selected, drop=True).compute().values
+        missing = missing_days(year_times, year)
         if missing:
             raise ValueError(f"ERA5-Land year {year} missing day {missing[0]}")
     return dataset

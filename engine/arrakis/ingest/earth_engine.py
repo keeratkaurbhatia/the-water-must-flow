@@ -19,8 +19,8 @@ def grid_alignment_report(
     study_box: dict[str, float],
 ) -> dict[str, Any]:
     """Report measured grid edges, spacing uniformity, and study-box containment."""
-    lat = np.asarray(latitude, dtype=float)
-    lon = np.asarray(longitude, dtype=float)
+    lat = _materialize_array(latitude).astype(float)
+    lon = _materialize_array(longitude).astype(float)
     expected_step = float(grid["expected_step"])
     tolerance = float(grid["tolerance"])
     lat_steps = np.abs(np.diff(lat))
@@ -56,6 +56,106 @@ def grid_alignment_report(
         "longitude_min": float(lon.min()) if lon.size else None,
         "longitude_max": float(lon.max()) if lon.size else None,
     }
+
+
+def _materialize_array(value: Any) -> np.ndarray:
+    if hasattr(value, "compute"):
+        value = value.compute()
+    if hasattr(value, "values"):
+        value = value.values
+    return np.asarray(value)
+
+
+def hottest_date(dataset: Any) -> str:
+    """Return the date with the highest spatial-mean tmax, computing Dask reductions first."""
+    mean_tmax = dataset["tmax"].mean(("latitude", "longitude")).compute()
+    selected_time = mean_tmax.idxmax("time").compute()
+    return str(np.asarray(selected_time.values).astype("datetime64[D]"))
+
+
+def build_real_excerpt(
+    dataset: Any, days: int = 5, latitude_cells: int = 6, longitude_cells: int = 6
+) -> tuple[Any, str]:
+    """Build and materialize a small real excerpt beginning on the hottest day."""
+    hot_date = hottest_date(dataset)
+    start = np.datetime64(hot_date)
+    excerpt = dataset.sel(
+        time=slice(start, start + np.timedelta64(days - 1, "D"))
+    ).isel(latitude=slice(0, latitude_cells), longitude=slice(0, longitude_cells))
+    return excerpt.load(), hot_date
+
+
+def hottest_day_slice(dataset: Any, hot_date: str | None = None) -> tuple[Any, str]:
+    """Select and materialize the hottest-day tmax raster for plotting."""
+    selected_date = hot_date or hottest_date(dataset)
+    return dataset["tmax"].sel(time=selected_date).load(), selected_date
+
+
+def verification_report(
+    dataset: Any,
+    hourly_dataset: Any,
+    config: dict[str, Any],
+    manifest_ok: bool,
+    map_saved: bool,
+    hot_date: str | None = None,
+) -> dict[str, Any]:
+    """Run every notebook data check with explicit computation for lazy reductions."""
+    from arrakis.ingest.era5 import missing_days
+
+    checks: list[dict[str, Any]] = []
+
+    def add(name: str, target: Any, measured: Any, passed: bool) -> None:
+        checks.append({"check": name, "target": target, "measured": measured, "pass": bool(passed)})
+
+    required = {item["output"] for item in config["variables"]} | {"wind_speed"}
+    dimensions_ok = {"time", "latitude", "longitude"}.issubset(dataset.dims)
+    add("dimensions", "time, latitude, longitude", dict(dataset.sizes), dimensions_ok)
+    variables_ok = required.issubset(dataset.data_vars)
+    add("variables", sorted(required), sorted(dataset.data_vars), variables_ok)
+
+    grid = grid_alignment_report(
+        dataset["latitude"], dataset["longitude"], config["grid"], config["study_box"]
+    )
+    grid_ok = grid["spacing_ok"] and grid["uniform"] and grid["inside_box"]
+    add(
+        "native grid",
+        "spacing 0.1 within 1e-6, uniform, coordinates inside configured box",
+        grid,
+        grid_ok,
+    )
+
+    coverage = config["coverage_window"]
+    coverage_ok = True
+    for year in range(config["start_year"], config["end_year"] + 1):
+        year_times = dataset.time.where(dataset.time.dt.year == year, drop=True).compute().values
+        absent = missing_days(
+            year_times,
+            year,
+            coverage["start_month"],
+            coverage["end_month"],
+            coverage["start_day"],
+            coverage["end_day"],
+        )
+        if absent:
+            coverage_ok = False
+    add("Mar 1–Jun 30 coverage", f"all days {config['start_year']}–{config['end_year']}", coverage_ok, coverage_ok)
+
+    minimum = dataset["tmax"].min().compute().item()
+    maximum = dataset["tmax"].max().compute().item()
+    range_ok = minimum >= 0 and maximum <= 55
+    add("tmax range", "0..55 C", {"min": float(minimum), "max": float(maximum)}, range_ok)
+
+    hourly_count = hourly_dataset[next(iter(hourly_dataset.data_vars))].sizes.get("time", 0)
+    add(
+        "hourly dimensions",
+        "61 days x 24 hours (1464)",
+        {"time_count": hourly_count, "days": hourly_count / 24},
+        hourly_count == 61 * 24,
+    )
+    add("manifest checksums", "match stores", manifest_ok, manifest_ok)
+    selected_date = hot_date or hottest_date(dataset)
+    add("hottest-day map", "saved to reports/pr04_hottest_day.png", map_saved, map_saved)
+    return {"checks": checks, "grid": grid, "hot_date": selected_date}
 
 
 def _normalize_spatial_dims(dataset: Any) -> Any:

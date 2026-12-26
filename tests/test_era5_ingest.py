@@ -13,7 +13,13 @@ from arrakis.ingest.era5 import (
     wind_speed,
     write_zarr_store,
 )
-from arrakis.ingest.earth_engine import grid_alignment_report
+from arrakis.ingest.earth_engine import (
+    build_real_excerpt,
+    grid_alignment_report,
+    hottest_day_slice,
+    hottest_date,
+    verification_report,
+)
 from arrakis.integrity.manifest import sha256_directory
 from arrakis.ingest.source import select_source
 
@@ -90,6 +96,64 @@ def test_zarr_store_writer_rechunks_irregular_time_chunks(tmp_path: Path) -> Non
 
     np.testing.assert_array_equal(reopened["value"].values, values)
     assert reopened.sizes == dataset.sizes
+
+
+def test_lazy_zarr_excerpt_hottest_day_and_verification_checks(tmp_path: Path) -> None:
+    times = np.arange(np.datetime64("2020-03-01"), np.datetime64("2020-07-01"))
+    base = (np.arange(times.size * 2 * 3).reshape(times.size, 2, 3) % 30) + 20
+    outputs = {
+        "tmax": base,
+        "tmin": base - 8,
+        "tmean": base - 4,
+        "dewpoint": base - 10,
+        "soil_water_l1": base / 100,
+        "u10_mean": base / 10,
+        "v10_mean": base / 20,
+        "wind_speed": np.sqrt((base / 10) ** 2 + (base / 20) ** 2),
+    }
+    dataset = xr.Dataset(
+        {name: (("time", "latitude", "longitude"), data) for name, data in outputs.items()},
+        coords={
+            "time": times,
+            "latitude": [29.4, 29.3],
+            "longitude": [69.6, 69.7, 69.8],
+        },
+    ).chunk({"time": (40, 30, 52), "latitude": -1, "longitude": -1})
+    store = write_zarr_store(
+        dataset,
+        tmp_path / "lazy-era5.zarr",
+        {"time": 32, "latitude": -1, "longitude": -1},
+    )
+    lazy = xr.open_zarr(store)
+    config = {
+        "start_year": 2020,
+        "end_year": 2020,
+        "variables": [{"output": name} for name in outputs if name != "wind_speed"],
+        "coverage_window": {
+            "start_month": 3,
+            "start_day": 1,
+            "end_month": 6,
+            "end_day": 30,
+        },
+        "grid": {"expected_step": 0.1, "tolerance": 1e-6},
+        "study_box": {"north": 29.5, "south": 24.5, "west": 69.5, "east": 74.5},
+    }
+
+    excerpt, hot_date = build_real_excerpt(lazy, days=5, latitude_cells=2, longitude_cells=3)
+    map_slice, map_date = hottest_day_slice(lazy, hot_date)
+    hourly = xr.Dataset(
+        {"temperature_2m": (("time", "latitude", "longitude"), np.ones((1464, 2, 3)))},
+        coords={"time": np.arange(1464), "latitude": [29.4, 29.3], "longitude": [69.6, 69.7, 69.8]},
+    ).chunk({"time": (500, 500, 464), "latitude": -1, "longitude": -1})
+    report = verification_report(lazy, hourly, config, manifest_ok=True, map_saved=True)
+
+    assert hottest_date(lazy) == hot_date
+    assert np.datetime64(hot_date) in times
+    assert map_date == hot_date
+    assert map_slice.sizes == {"latitude": 2, "longitude": 3}
+    assert not hasattr(map_slice.data, "compute")
+    assert excerpt.sizes == {"time": 5, "latitude": 2, "longitude": 3}
+    assert all(check["pass"] for check in report["checks"])
 
 
 def test_source_selector_returns_configured_ee_or_cds_branch() -> None:
