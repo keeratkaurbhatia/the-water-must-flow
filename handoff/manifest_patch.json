@@ -1,0 +1,24 @@
+{
+  "entries": [
+    {
+      "path": "arrakis/pr04/era5_daily.zarr",
+      "sha256": "26e6bfd2338c2369ebf1b1001a7c00d1480786121b42faf119a4c6e10ed136d7",
+      "source_url": "https://developers.google.com/earth-engine/datasets/catalog/ECMWF_ERA5_LAND_DAILY_AGGR",
+      "licence": "Copernicus Licence",
+      "retrieved_utc": "2026-12-26T15:42:14Z",
+      "area": "{'north': 29.5, 'west': 69.5, 'south': 24.5, 'east': 74.5}",
+      "period": "2010-2026",
+      "source": "ee"
+    },
+    {
+      "path": "arrakis/pr04/era5_hourly_2026-05-01_2026-06-30.nc",
+      "sha256": "c84a5b55c9aef44cb86d9d6c8be476be38ce30f4d5a7216be1085e45dbcb134e",
+      "source_url": "https://developers.google.com/earth-engine/datasets/catalog/ECMWF_ERA5_LAND_HOURLY",
+      "licence": "Copernicus Licence",
+      "retrieved_utc": "2026-12-26T15:42:14Z",
+      "area": "{'north': 29.5, 'west': 69.5, 'south': 24.5, 'east': 74.5}",
+      "period": "2026-05-01/2026-06-30",
+      "source": "ee"
+    }
+  ]
+}

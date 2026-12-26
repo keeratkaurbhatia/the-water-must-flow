@@ -22,6 +22,21 @@ def sha256_file(path: str | Path) -> str:
     return digest.hexdigest()
 
 
+def sha256_directory(path: str | Path) -> str:
+    """Hash sorted relative POSIX paths and the raw bytes of each contained file hash."""
+    root = Path(path)
+    digest = hashlib.sha256()
+    for file_path in sorted(item for item in root.rglob("*") if item.is_file()):
+        relative = file_path.relative_to(root).as_posix().encode("utf-8")
+        digest.update(relative + b"\0" + bytes.fromhex(sha256_file(file_path)) + b"\n")
+    return digest.hexdigest()
+
+
+def sha256_path(path: str | Path) -> str:
+    target = Path(path)
+    return sha256_directory(target) if target.is_dir() else sha256_file(target)
+
+
 def canonical_json(value: object) -> bytes:
     return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False).encode("utf-8")
 
@@ -68,7 +83,7 @@ def add_entry(
         raise ValueError(f"manifest already contains {stored_path}")
     entries.append({
         "path": stored_path,
-        "sha256": sha256_file(file_path),
+        "sha256": sha256_path(file_path),
         "source_url": source_url,
         "licence": licence,
         "retrieved_utc": retrieved_utc,
@@ -85,7 +100,7 @@ def verify(path: str | Path, manifest_path: str | Path = MANIFEST_PATH) -> None:
     match = next((entry for entry in entries if entry.get("path") == stored_path), None)
     if match is None:
         raise ManifestMismatch(f"{stored_path}: no manifest entry")
-    actual = sha256_file(file_path)
+    actual = sha256_path(file_path)
     if actual != match.get("sha256"):
         raise ManifestMismatch(f"{stored_path}: SHA-256 mismatch")
 

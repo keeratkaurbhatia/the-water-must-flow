@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "arrakis"
 version = "0.1.0"
-requires-python = "==3.11.*"
+requires-python = ">=3.11,<3.14"
 dependencies = ["fastapi==0.115.12", "pydantic==2.10.6", "uvicorn==0.34.0"]
 
 [project.scripts]
@@ -13,6 +13,7 @@ arrakis = "arrakis.cli:main"
 
 [project.optional-dependencies]
 dev = ["ruff==0.11.2", "pytest==8.3.5", "pytest-cov==6.0.0", "httpx==0.28.1"]
+data = ["xarray==2025.1.2", "zarr==3.0.10", "numcodecs==0.15.1", "netCDF4==1.7.2", "numpy==2.2.3", "pandas==2.2.3", "dask[array]==2025.1.0", "cdsapi==0.7.6", "PyYAML==6.0.2", "earthengine-api==1.7.57", "xee==0.0.14"]
 
 [tool.setuptools]
 package-dir = {"" = "engine"}
