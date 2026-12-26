@@ -1,8 +1,8 @@
-# Town coordinates are resolved from exact OSM place nodes at notebook run time; none are hand-entered.
-# Source: https://www.openstreetmap.org/ (Geofabrik Northern Zone extract; ODbL-1.0)
+# Coordinates are taken from real OSM place nodes in the Geofabrik Northern Zone extract.
+# Source: https://www.openstreetmap.org/ (ODbL-1.0); retrieval recorded in handoff/manifest_patch.json.
 coordinate_source: osm_place_nodes
 towns:
-  - {district: Jaisalmer, osm_name: Jaisalmer, lat: null, lon: null}
-  - {district: Barmer, osm_name: Barmer, lat: null, lon: null}
-  - {district: Bikaner, osm_name: Bikaner, lat: null, lon: null}
-  - {district: Jodhpur, osm_name: Jodhpur, lat: null, lon: null}
+  - {district: Jaisalmer, osm_name: Jaisalmer, lat: 26.9116615, lon: 70.9124888, osm_node_id: 364108742}
+  - {district: Barmer, osm_name: Barmer, lat: 25.745304, lon: 71.3998217, osm_node_id: 245737900}
+  - {district: Bikaner, osm_name: Bikaner, lat: 28.0159286, lon: 73.3171367, osm_node_id: 1405754324}
+  - {district: Jodhpur, osm_name: Jodhpur, lat: 26.2967719, lon: 73.0351433, osm_node_id: 245746448}
