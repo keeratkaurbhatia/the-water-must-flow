@@ -1,26 +1,41 @@
-# Source: https://cds.climate.copernicus.eu/datasets/derived-era5-land-daily-statistics
-# If CDS rejects a request, paste the working API request fields from that dataset's Download page here.
+# Sources: https://developers.google.com/earth-engine/datasets/catalog/ECMWF_ERA5_LAND_DAILY_AGGR
+# and https://cds.climate.copernicus.eu/datasets/derived-era5-land-daily-statistics
+# Earth Engine is default because one tiny CDS request waited five hours; CDS remains an explicit alternative.
+source: ee # Valid values: ee or cds.
 study_box: {north: 29.5, west: 69.5, south: 24.5, east: 74.5}
 start_year: 2010 # Deliberately 2010 rather than 2000 to fit the project deadline.
 end_year: 2026
 date_window: {start_month: 2, start_day: 15, end_month: 7, end_day: 15}
 coverage_window: {start_month: 3, start_day: 1, end_month: 6, end_day: 30}
-timezone: UTC
+timezone: utc+00:00
+grid: {spacing_degrees: 0.1, expected_latitude_count: 51, expected_longitude_count: 51, tolerance: 0.000001} # ERA5-Land native grid; source: Earth Engine catalog.
 daily_dataset: derived-era5-land-daily-statistics
 hourly_dataset: reanalysis-era5-land
 cds_api_url: https://cds.climate.copernicus.eu/api
+earth_engine:
+  daily_collection: ECMWF/ERA5_LAND/DAILY_AGGR
+  hourly_collection: ECMWF/ERA5_LAND/HOURLY
+  daily_statistics_note: Google-computed UTC daily statistics from hourly ERA5-Land data.
+  daily_source_url: https://developers.google.com/earth-engine/datasets/catalog/ECMWF_ERA5_LAND_DAILY_AGGR
+  hourly_source_url: https://developers.google.com/earth-engine/datasets/catalog/ECMWF_ERA5_LAND_HOURLY
+  # Band names from the Earth Engine data catalog, including daily min/max suffixes.
+  bands: {tmax: temperature_2m_max, tmin: temperature_2m_min, tmean: temperature_2m, dewpoint: dewpoint_temperature_2m, soil_water_l1: volumetric_soil_water_layer_1, u10_mean: u_component_of_wind_10m, v10_mean: v_component_of_wind_10m}
+  hourly_temperature_band: temperature_2m
+  # Xee 0.0.14 uses projection= and geometry=; the Xee 0.1 API removed these arguments.
+  xee_api: legacy_projection_geometry
 variables:
-  - {name: 2m_temperature_max, output: tmax, statistic: daily maximum, unit: Celsius}
-  - {name: 2m_temperature_min, output: tmin, statistic: daily minimum, unit: Celsius}
-  - {name: 2m_temperature_mean, output: tmean, statistic: daily mean, unit: Celsius}
-  - {name: 2m_dewpoint_temperature_mean, output: dewpoint, statistic: daily mean, unit: Celsius}
-  - {name: volumetric_soil_water_layer_1_mean, output: soil_water_l1, statistic: daily mean, unit: m3 m-3}
-  - {name: 10m_u_component_of_wind_mean, output: u10_mean, statistic: daily mean, unit: m s-1}
-  - {name: 10m_v_component_of_wind_mean, output: v10_mean, statistic: daily mean, unit: m s-1}
+  - {name: 2m_temperature_max, output: tmax, statistic: daily_maximum, unit: Celsius}
+  - {name: 2m_temperature_min, output: tmin, statistic: daily_minimum, unit: Celsius}
+  - {name: 2m_temperature_mean, output: tmean, statistic: daily_mean, unit: Celsius}
+  - {name: 2m_dewpoint_temperature_mean, output: dewpoint, statistic: daily_mean, unit: Celsius}
+  - {name: volumetric_soil_water_layer_1_mean, output: soil_water_l1, statistic: daily_mean, unit: m3 m-3}
+  - {name: 10m_u_component_of_wind_mean, output: u10_mean, statistic: daily_mean, unit: m s-1}
+  - {name: 10m_v_component_of_wind_mean, output: v10_mean, statistic: daily_mean, unit: m s-1}
 wind_speed_formula: sqrt(u10_mean**2 + v10_mean**2)
 # This is speed of daily-mean wind components, not daily mean hourly speed; it is an approximation.
 wind_speed_interpretation: speed_of_daily_mean_components_approximation
-request_fields: [variable, year, month, day, area, daily_statistic, time_zone, data_format, download_format]
+frequency: 1_hourly # Matches the successful small request; source: dataset Download API request.
+request_fields: [variable, year, month, day, area, daily_statistic, time_zone, frequency, data_format]
 workers: 1 # CDS service protection requires requests to be submitted sequentially.
 hourly_window: {start: '2026-05-01', end: '2026-06-30', variable: 2m_temperature}
 hourly_request_fields: [variable, year, month, day, time, data_format, download_format, area]

@@ -5,8 +5,10 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from arrakis.ingest.era5 import kelvin_to_celsius, missing_days, wind_speed
+from arrakis.ingest.era5 import kelvin_to_celsius, missing_days, request_groups, wind_speed
+from arrakis.ingest.earth_engine import grid_alignment_report
 from arrakis.integrity.manifest import sha256_directory
+from arrakis.ingest.source import select_source
 
 FIXTURE = Path("handoff/era5_excerpt.zarr")
 
@@ -22,6 +24,54 @@ def test_wind_speed_uses_daily_mean_components() -> None:
 def test_missing_day_detector_uses_small_arithmetic_calendar() -> None:
     times = np.array(["2020-03-01", "2020-03-03"], dtype="datetime64[D]")
     assert missing_days(times, 2020, 3, 3, 1, 3) == ["2020-03-02"]
+
+
+def test_request_groups_have_valid_dates_within_configured_window() -> None:
+    from datetime import date
+
+    for year in range(2010, 2027):
+        covered = set()
+        window = {"start_month": 2, "start_day": 15, "end_month": 7, "end_day": 15}
+        for months, days in request_groups(year, window):
+            for month in months:
+                for day in days:
+                    current = date(year, int(month), int(day))
+                    assert date(year, 2, 15) <= current <= date(year, 7, 15)
+                    covered.add(current)
+        expected = {
+            date(year, month, day)
+            for month, start, end in ((2, 15, 29 if year % 4 == 0 and (year % 100 != 0 or year % 400 == 0) else 28),
+                                      (3, 1, 31), (4, 1, 30), (5, 1, 31), (6, 1, 30), (7, 1, 15))
+            for day in range(start, end + 1)
+        }
+        assert covered == expected
+
+
+def test_earth_engine_grid_alignment_reports_arithmetic_native_grid() -> None:
+    latitude = 29.5 - 0.1 * np.arange(51)
+    longitude = 69.5 + 0.1 * np.arange(51)
+    report = grid_alignment_report(
+        latitude,
+        longitude,
+        {
+            "spacing_degrees": 0.1,
+            "expected_latitude_count": 51,
+            "expected_longitude_count": 51,
+            "tolerance": 1e-6,
+        },
+    )
+    assert report["latitude_count"] == 51
+    assert report["longitude_count"] == 51
+    assert report["latitude_multiples_ok"] is True
+    assert report["longitude_multiples_ok"] is True
+    assert report["shape_ok"] is True
+
+
+def test_source_selector_returns_configured_ee_or_cds_branch() -> None:
+    ee_branch = object()
+    cds_branch = object()
+    assert select_source("ee", ee_branch, cds_branch) is ee_branch
+    assert select_source("cds", ee_branch, cds_branch) is cds_branch
 
 
 def test_directory_digest_is_deterministic_and_content_sensitive(tmp_path: Path) -> None:
