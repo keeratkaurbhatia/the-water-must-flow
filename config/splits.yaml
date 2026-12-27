@@ -1,0 +1,20 @@
+# Source: PR-07/08 forecast protocol; blocked years avoid row-level leakage.
+fit: [2010, 2021]
+validation: [2022, 2023]
+calibration: [2024, 2024]
+test: [2025, 2025]
+replay: [2026, 2026]
+# Source: config/era5.yaml; the verified seasonal store covers Feb 15-Jul 15.
+issue_window: {start_month: 3, start_day: 1, end_month: 6, end_day: 30}
+lookback_days: 7
+leads: [1, 2, 3]
+max_fit_rows_per_lead: 1000000 # Source: PR-08 Colab memory budget.
+seed: 42 # Source: PR-08 deterministic subsampling requirement.
+replay_window: {start: '2026-05-20', end: '2026-05-29'} # Source: reports/replay_window.md.
+max_trials: 12 # Source: PR-08 limit of 12 total; validation-only search.
+early_stopping_rounds: 30 # Source: https://lightgbm.readthedocs.io/en/latest/pythonapi/lightgbm.early_stopping.html
+boosting_rounds: 400 # Source: https://lightgbm.readthedocs.io/en/latest/Parameters.html
+learning_rates: [0.03, 0.06]
+num_leaves: [15, 31]
+min_child_samples: [50]
+plausible_climatology_rmse_ratio: 1.25 # Source: PR-07 'roughly flat' operational interpretation; report measured values.
