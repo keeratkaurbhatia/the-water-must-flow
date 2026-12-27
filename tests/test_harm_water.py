@@ -3,7 +3,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from arrakis.harm.diurnal import hourly_temperature
+from arrakis.harm.diurnal import hourly_temperature, monthly_diurnal_range
 from arrakis.harm.rate import hourly_harm_rate
 from arrakis.harm.water import demand_table, person_days_per_load
 
@@ -25,6 +25,17 @@ def test_diurnal_curve_peaks_at_three_pm_and_matches_extrema_for_arrays() -> Non
     assert int(np.argmax(temperatures)) == 15
     assert temperatures[15] == pytest.approx(45)
     assert temperatures[3] == pytest.approx(33)
+
+
+def test_monthly_range_groups_by_time_month() -> None:
+    import xarray as xr
+
+    times = np.array(["2010-05-01", "2010-05-02", "2010-06-01"], dtype="datetime64[D]")
+    maximum = xr.DataArray([40.0, 42.0, 45.0], dims="time", coords={"time": times})
+    minimum = xr.DataArray([30.0, 28.0, 35.0], dims="time", coords={"time": times})
+    found = monthly_diurnal_range(xr.Dataset({"tmax": maximum, "tmin": minimum}), [2010, 2010])
+    assert found.sel(month=5).item() == pytest.approx(12.0)
+    assert found.sel(month=6).item() == pytest.approx(10.0)
 
 
 def test_unknown_population_is_flagged_and_kept_unknown() -> None:

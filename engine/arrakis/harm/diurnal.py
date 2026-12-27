@@ -27,4 +27,4 @@ def monthly_diurnal_range(dataset: Any, base_years: list[int]) -> Any:
     """Mean of daily tmax-tmin by calendar month, computed from verified store."""
     selected = dataset.sel(time=slice(f"{base_years[0]}-01-01", f"{base_years[1]}-12-31"))
     daily_range = selected.tmax - selected.tmin
-    return daily_range.groupby("month").mean("time").load()
+    return daily_range.groupby("time.month").mean("time").load()
