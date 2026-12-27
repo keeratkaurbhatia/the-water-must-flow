@@ -8,6 +8,8 @@ end_year: 2026
 date_window: {start_month: 2, start_day: 15, end_month: 7, end_day: 15}
 coverage_window: {start_month: 3, start_day: 1, end_month: 6, end_day: 30}
 timezone: utc+00:00
+day_definition: UTC # Earth Engine daily aggregates use UTC calendar days; hourly comparison groups the same UTC days.
+use_hourly_replay: false # Set true only if the PR-10 measured hourly comparison has RMSE below 2 C.
 grid:
   lat_first: 29.45
   lat_order: descending

@@ -1,0 +1,7 @@
+# Planning assumptions anchored on IMD heat-wave thresholds; these are not medical findings.
+# Source: https://mausam.imd.gov.in/responsive/heat_wave.php
+bands_c: [40.0, 45.0, 47.0]
+hourly_rates: [0.0, 1.0, 3.0, 8.0]
+range_base_years: [2010, 2020] # Source: PR-06 climatology base period, config/splits.yaml.
+local_utc_offset_hours: 5.5 # IST; source: https://www.timeanddate.com/time/zone/india
+diurnal_rmse_target_c: 2.0 # PR-10 acceptance target.

@@ -17,7 +17,10 @@ Placeholder.
 Placeholder.
 
 ## Limitations
-Placeholder.
+Heat-related harm rates are planning assumptions anchored on IMD thresholds, not medical findings. Village population is mostly unknown; unknown values remain flagged and any demand weight is an explicit planning assumption. The cosine hourly temperature curve is an approximation until its optional comparison with the manifest-verified 2026 hourly ERA5-Land file is run.
+
+## Population source
+Village population is mostly null (only about 1% attached from OSM tags). Null means unknown, never zero. Any later WorldPop column is a modelled 2020 estimate, not Census data, and does not represent the 2026 replay population. Boundary LGD codes did not match Census 2011 village codes; OSM values remain separate.
 
 ## How to reproduce
 Run `make setup`, `make test`, and `make reproduce`.

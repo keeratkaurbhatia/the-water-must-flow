@@ -1,0 +1,11 @@
+# Source: Jal Jeevan Mission service level, 55 litres per capita per day.
+# https://jaljeevanmission.gov.in/about_jjm
+litres_per_person_day: 55.0
+# One reported tanker capacity in rural Jaisalmer; source:
+# https://gaonconnection.com/jaisalmer-rajasthan-rainwater-harvesting-pokhran-beria-summer-clean-drinking-water-villages-jal-jeevan-mission-jal-shakti-water-conservation-52313/
+tanker_capacity_litres: 4236.0
+# No real supply data is available, so the exposed planning assumption is full unmet demand.
+unmet_share_default: 1.0
+# Unknown population stays null and receives this explicit demand weight for planning only.
+unknown_population_demand_weight: 1.0
+population_column_preference: [population_worldpop, population, total_population]
