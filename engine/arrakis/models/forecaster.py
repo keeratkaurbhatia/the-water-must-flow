@@ -8,6 +8,10 @@ from typing import Any
 
 import numpy as np
 
+def predict_anomaly(model: Any, features: np.ndarray) -> np.ndarray:
+    """Use the selected boosting iteration without sklearn's feature-name warning."""
+    return model.booster_.predict(features, num_iteration=model.best_iteration_)
+
 def fit_models(fit_x: np.ndarray, fit_y: dict[int, np.ndarray], validation_x: np.ndarray,
                validation_y: dict[int, np.ndarray], config: dict[str, Any],
                output: Path) -> tuple[dict[int, Any], list[dict[str, Any]]]:
@@ -33,7 +37,7 @@ def fit_models(fit_x: np.ndarray, fit_y: dict[int, np.ndarray], validation_x: np
                       eval_set=[(validation_x[eval_valid], validation_y[lead][eval_valid])],
                       eval_metric="rmse", callbacks=[lgb.early_stopping(
                           config["early_stopping_rounds"], verbose=False)])
-            forecast = model.predict(validation_x[eval_valid])
+            forecast = predict_anomaly(model, validation_x[eval_valid])
             rmse = float(np.sqrt(np.mean((forecast - validation_y[lead][eval_valid]) ** 2)))
             trials.append({"lead": lead, "trial": number, "learning_rate": rate,
                            "num_leaves": leaves, "min_child_samples": child,
@@ -54,7 +58,7 @@ def validation_residuals(models: dict[int, Any], features: np.ndarray,
 
     rows = []
     for lead, model in models.items():
-        prediction = model.predict(features)
+        prediction = predict_anomaly(model, features)
         target_dates = (pd.to_datetime(dates) + pd.to_timedelta(lead, unit="D")).strftime("%Y-%m-%d")
         rows.append(pd.DataFrame({"issue_date": dates, "target_date": target_dates,
                                   "lead": lead, "cell_id": cells,

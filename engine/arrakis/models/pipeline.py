@@ -78,7 +78,10 @@ def run_backtest(ds: Any, config: dict[str, Any], grid: dict[str, Any], output: 
         x, target, flags, issue, cells = collect(ds, anomaly, heat, dates, config)
         forecasts = baseline_predictions(x, phi, config["leads"])
         if models is not None:
-            forecasts["LightGBM"] = {lead: model.predict(x) for lead, model in models.items()}
+            from arrakis.models.forecaster import predict_anomaly
+
+            forecasts["LightGBM"] = {lead: predict_anomaly(model, x)
+                                     for lead, model in models.items()}
         future_normal = target_normals(normal, issue, cells, config["leads"])
         for name, prediction in forecasts.items():
             if name == "climatology":

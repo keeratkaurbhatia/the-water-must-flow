@@ -1,0 +1,49 @@
+{
+  "entries": [
+    {
+      "path": "arrakis/pr08/models/lead_1.txt",
+      "sha256": "d329face3e974634816898682970837e10ec42150826816703dafd0cbd811ae2",
+      "source_url": "https://developers.google.com/earth-engine/datasets/catalog/ECMWF_ERA5_LAND_DAILY_AGGR",
+      "licence": "Copernicus Licence",
+      "retrieved_utc": "2026-12-27T17:49:43Z",
+      "area": "{'lat_first': 29.45, 'lat_order': 'descending', 'lon_first': 69.55, 'step': 0.1, 'n_lat': 50, 'n_lon': 50}",
+      "period": "2010-2023"
+    },
+    {
+      "path": "arrakis/pr08/models/lead_2.txt",
+      "sha256": "37b6cd7bfe63d3dc90e2ef4b747c581e236456d0570d087f4490e3f879c53583",
+      "source_url": "https://developers.google.com/earth-engine/datasets/catalog/ECMWF_ERA5_LAND_DAILY_AGGR",
+      "licence": "Copernicus Licence",
+      "retrieved_utc": "2026-12-27T17:49:43Z",
+      "area": "{'lat_first': 29.45, 'lat_order': 'descending', 'lon_first': 69.55, 'step': 0.1, 'n_lat': 50, 'n_lon': 50}",
+      "period": "2010-2023"
+    },
+    {
+      "path": "arrakis/pr08/models/lead_3.txt",
+      "sha256": "4aa20f288fe8075bba452f49f8598c9cc0c68bbcddcf32f7ee1e120e4adc5647",
+      "source_url": "https://developers.google.com/earth-engine/datasets/catalog/ECMWF_ERA5_LAND_DAILY_AGGR",
+      "licence": "Copernicus Licence",
+      "retrieved_utc": "2026-12-27T17:49:43Z",
+      "area": "{'lat_first': 29.45, 'lat_order': 'descending', 'lon_first': 69.55, 'step': 0.1, 'n_lat': 50, 'n_lon': 50}",
+      "period": "2010-2023"
+    },
+    {
+      "path": "arrakis/pr08/models/trials.json",
+      "sha256": "ea21d6d4d1c2acfc75df88e013483b8e5b6162d5a910e06eaf3b246a435fba61",
+      "source_url": "https://developers.google.com/earth-engine/datasets/catalog/ECMWF_ERA5_LAND_DAILY_AGGR",
+      "licence": "Copernicus Licence",
+      "retrieved_utc": "2026-12-27T17:49:43Z",
+      "area": "{'lat_first': 29.45, 'lat_order': 'descending', 'lon_first': 69.55, 'step': 0.1, 'n_lat': 50, 'n_lon': 50}",
+      "period": "2010-2023"
+    },
+    {
+      "path": "arrakis/pr08/models/validation_residuals.parquet",
+      "sha256": "390e1324c0f2275924c6c6c6fc360f837c9275aaa8b137de5be0a05d9dea9a16",
+      "source_url": "https://developers.google.com/earth-engine/datasets/catalog/ECMWF_ERA5_LAND_DAILY_AGGR",
+      "licence": "Copernicus Licence",
+      "retrieved_utc": "2026-12-27T17:49:43Z",
+      "area": "{'lat_first': 29.45, 'lat_order': 'descending', 'lon_first': 69.55, 'step': 0.1, 'n_lat': 50, 'n_lon': 50}",
+      "period": "2010-2023"
+    }
+  ]
+}
