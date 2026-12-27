@@ -6,7 +6,13 @@ import numpy as np
 import pytest
 import xarray as xr
 
-from arrakis.features.climatology import climatology, season_coverage
+from arrakis.features.climatology import (
+    busiest_day,
+    climatology,
+    draw_busiest_day_map,
+    season_coverage,
+    select_replay_window,
+)
 from arrakis.features.labels import cell_id, label_heatwaves
 
 
@@ -82,3 +88,64 @@ def test_real_excerpt_schema_and_descending_grid_indexing() -> None:
     assert cell_id(24.55, 74.45, grid, box) == 2499
     with pytest.raises(ValueError, match="outside"):
         cell_id(29.51, 70, grid, box)
+
+
+def _synthetic_calendar(counts: list[float], start: str = "2026-03-01") -> xr.DataFrame:
+    import pandas as pd
+
+    dates = pd.date_range(start, periods=len(counts), freq="D")
+    return pd.DataFrame({"date": dates.strftime("%Y-%m-%d"), "year": dates.year,
+                         "flagged_cells": counts})
+
+
+def test_replay_selection_returns_ten_contiguous_days() -> None:
+    chosen = select_replay_window(_synthetic_calendar(list(range(1, 21))))
+    dates = np.asarray(chosen["dates"], dtype="datetime64[D]")
+    assert len(dates) == 10
+    assert np.all(np.diff(dates) == np.timedelta64(1, "D"))
+
+
+def test_replay_selection_chooses_larger_of_two_separated_hot_spells() -> None:
+    counts = [0] * 25
+    counts[5:12] = [3] * 7
+    counts[17:24] = [8] * 7
+    result = select_replay_window(_synthetic_calendar(counts))
+    assert result["seven_day_start"] == "2026-03-18"
+    assert result["seven_day_total"] == 56
+
+
+def test_replay_selection_tie_breaks_to_earlier_window() -> None:
+    counts = [0] * 20
+    counts[4:11] = [5] * 7
+    counts[12:19] = [5] * 7
+    result = select_replay_window(_synthetic_calendar(counts))
+    assert result["seven_day_start"] == "2026-03-05"
+
+
+def test_replay_selection_rejects_missing_day() -> None:
+    calendar = _synthetic_calendar(list(range(12))).drop(index=5).reset_index(drop=True)
+    with pytest.raises(ValueError, match="gap"):
+        select_replay_window(calendar)
+
+
+@pytest.mark.parametrize("last", [np.nan, 0.0])
+def test_busiest_day_ignores_nan_and_selects_max_even_if_last_nan_or_zero(last: float) -> None:
+    calendar = _synthetic_calendar([2, 9, 4, last])
+    assert busiest_day(calendar) == "2026-03-02"
+
+
+def test_busiest_day_map_returns_figure_for_synthetic_grid() -> None:
+    import matplotlib.pyplot as plt
+
+    temperature = xr.DataArray(
+        [[35.0, 40.0], [42.0, 38.0]], dims=("latitude", "longitude"),
+        coords={"latitude": [29.45, 29.35], "longitude": [69.55, 69.65]},
+    )
+    figure = draw_busiest_day_map(temperature, [[False, True], [True, False]], "2026-05-01", 2)
+    try:
+        assert figure.axes[0].get_title() == "2026-05-01 · 2 flagged cells"
+        assert figure.axes[0].get_xlabel() == "Longitude (E)"
+        assert figure.axes[0].get_ylabel() == "Latitude (N)"
+        assert figure.axes[1].get_ylabel() == "Daily maximum temperature (C)"
+    finally:
+        plt.close(figure)

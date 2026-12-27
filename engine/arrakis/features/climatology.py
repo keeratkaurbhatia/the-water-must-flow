@@ -35,6 +35,70 @@ def season_coverage(dataset: Any) -> dict[int, dict[str, Any]]:
     return result
 
 
+def select_replay_window(calendar: Any, year: int = 2026) -> dict[str, Any]:
+    """Choose the max-total contiguous seven-day window plus its three prior days.
+
+    Equal totals keep the earliest window. The requested ten-day replay must be
+    fully present; gaps raise instead of being silently filled.
+    """
+    import pandas as pd
+
+    frame = calendar.loc[calendar["year"] == year, ["date", "flagged_cells"]].copy()
+    frame["date"] = pd.to_datetime(frame["date"]).dt.strftime("%Y-%m-%d")
+    frame = frame.sort_values("date").drop_duplicates("date").reset_index(drop=True)
+    if len(frame) < 10:
+        raise ValueError("replay selection requires at least ten observed days")
+    dates = pd.to_datetime(frame["date"])
+    if not np.all(np.diff(dates.values).astype("timedelta64[D]") == np.timedelta64(1, "D")):
+        raise ValueError("observed replay dates contain a gap; refusing to fill missing days")
+    totals = frame["flagged_cells"].rolling(7, min_periods=7).sum()
+    end_position = int(totals.idxmax())
+    start_position = end_position - 6
+    replay_start = start_position - 3
+    if replay_start < 0:
+        raise ValueError("three observed days before the selected seven-day window are unavailable")
+    return {"dates": frame.loc[replay_start:end_position, "date"].tolist(),
+            "seven_day_total": int(totals.iloc[end_position]),
+            "seven_day_start": frame.loc[start_position, "date"],
+            "seven_day_end": frame.loc[end_position, "date"],
+            "year": year}
+
+
+def busiest_day(flag_counts: Any) -> str:
+    """Return earliest date with the largest non-NaN flagged_cells count."""
+    import pandas as pd
+
+    frame = flag_counts[["date", "flagged_cells"]].copy()
+    frame["date"] = pd.to_datetime(frame["date"]).dt.strftime("%Y-%m-%d")
+    frame["flagged_cells"] = pd.to_numeric(frame["flagged_cells"], errors="coerce")
+    frame = frame.dropna(subset=["flagged_cells"]).sort_values("date", kind="stable")
+    if frame.empty:
+        raise ValueError("no non-NaN flagged_cells values")
+    return str(frame.loc[frame["flagged_cells"].idxmax(), "date"])
+
+
+def draw_busiest_day_map(tmax: Any, flagged: Any, date: str, flagged_cells: int) -> Any:
+    """Draw daily max temperature with heat-wave cells marked; latitude is north-up."""
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    temperature = np.asarray(tmax)
+    mask = np.asarray(flagged, dtype=bool)
+    lat = np.asarray(tmax.latitude.values)
+    lon = np.asarray(tmax.longitude.values)
+    fig, axis = plt.subplots()
+    image = axis.pcolormesh(lon, lat, temperature, shading="auto", cmap="inferno")
+    if lat.size > 1 and lat[0] > lat[-1]:
+        axis.invert_yaxis()
+    axis.contour(lon, lat, mask.astype(float), levels=[0.5], colors=["#fff8f2"], linewidths=0.8)
+    colorbar = fig.colorbar(image, ax=axis)
+    colorbar.set_label("Daily maximum temperature (C)")
+    axis.set_title(f"{date} · {flagged_cells} flagged cells")
+    axis.set_xlabel("Longitude (E)")
+    axis.set_ylabel("Latitude (N)")
+    return fig
+
+
 def climatology(dataset: Any, coverage: dict[int, dict[str, Any]], base_start: int = 2010,
                 base_end: int = 2020, window: int = 15) -> tuple[Any, Any, dict[str, Any]]:
     """Return smoothed per-cell normals and anomalies; clip seasonal edges, wrap only full years."""

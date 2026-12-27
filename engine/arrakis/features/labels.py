@@ -1,6 +1,8 @@
 """IMD-style per-cell labels; this is a grid approximation to the rule requiring
-two stations in a subdivision for two days. Grid row indexing follows descending
-latitude (29.45 N first); flat cell id is i_lat * 50 + i_lon.
+two stations in a subdivision for two days. A heat-wave day is flagged on the
+second day of a qualifying run, matching IMD declaration on the second
+consecutive day; the first day is not itself flagged. Grid row indexing follows
+descending latitude (29.45 N first); flat cell id is i_lat * 50 + i_lon.
 """
 from __future__ import annotations
 
