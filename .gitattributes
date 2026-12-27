@@ -1,1 +1,3 @@
 handoff/** -text
+reports/*.json -text
+data/MANIFEST.json -text
