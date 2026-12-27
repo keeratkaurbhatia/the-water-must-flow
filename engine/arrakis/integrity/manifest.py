@@ -94,7 +94,19 @@ def add_entry(
 
 
 def verify(path: str | Path, manifest_path: str | Path = MANIFEST_PATH) -> None:
-    file_path, stored_path = _manifest_path(path)
+    file_path = Path(path)
+    try:
+        _, stored_path = _manifest_path(file_path)
+    except ValueError:
+        manifest = read_manifest(manifest_path)
+        matches = [
+            str(entry.get("path")) for entry in manifest.get("entries", [])
+            if isinstance(entry, dict)
+            and file_path.as_posix().endswith("/" + str(entry.get("path", "")))
+        ]
+        if len(matches) != 1:
+            raise ManifestMismatch(f"{file_path}: no unique manifest entry for external path")
+        stored_path = matches[0]
     manifest = read_manifest(manifest_path)
     entries = manifest.get("entries", [])
     match = next((entry for entry in entries if entry.get("path") == stored_path), None)
