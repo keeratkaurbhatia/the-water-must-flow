@@ -1,0 +1,175 @@
+{
+  "base_period": {
+    "base_start": 2010,
+    "base_end": 2020,
+    "base_years": 11,
+    "edge_handling": "clipped and renormalized"
+  },
+  "season_coverage": {
+    "2010": {
+      "first": "2010-02-15",
+      "last": "2010-07-15",
+      "gaps": [],
+      "year_round": false
+    },
+    "2011": {
+      "first": "2011-02-15",
+      "last": "2011-07-15",
+      "gaps": [],
+      "year_round": false
+    },
+    "2012": {
+      "first": "2012-02-15",
+      "last": "2012-07-15",
+      "gaps": [],
+      "year_round": false
+    },
+    "2013": {
+      "first": "2013-02-15",
+      "last": "2013-07-15",
+      "gaps": [],
+      "year_round": false
+    },
+    "2014": {
+      "first": "2014-02-15",
+      "last": "2014-07-15",
+      "gaps": [],
+      "year_round": false
+    },
+    "2015": {
+      "first": "2015-02-15",
+      "last": "2015-07-15",
+      "gaps": [],
+      "year_round": false
+    },
+    "2016": {
+      "first": "2016-02-15",
+      "last": "2016-07-15",
+      "gaps": [],
+      "year_round": false
+    },
+    "2017": {
+      "first": "2017-02-15",
+      "last": "2017-07-15",
+      "gaps": [],
+      "year_round": false
+    },
+    "2018": {
+      "first": "2018-02-15",
+      "last": "2018-07-15",
+      "gaps": [],
+      "year_round": false
+    },
+    "2019": {
+      "first": "2019-02-15",
+      "last": "2019-07-15",
+      "gaps": [],
+      "year_round": false
+    },
+    "2020": {
+      "first": "2020-02-15",
+      "last": "2020-07-15",
+      "gaps": [],
+      "year_round": false
+    },
+    "2021": {
+      "first": "2021-02-15",
+      "last": "2021-07-15",
+      "gaps": [],
+      "year_round": false
+    },
+    "2022": {
+      "first": "2022-02-15",
+      "last": "2022-07-15",
+      "gaps": [],
+      "year_round": false
+    },
+    "2023": {
+      "first": "2023-02-15",
+      "last": "2023-07-15",
+      "gaps": [],
+      "year_round": false
+    },
+    "2024": {
+      "first": "2024-02-15",
+      "last": "2024-07-15",
+      "gaps": [],
+      "year_round": false
+    },
+    "2025": {
+      "first": "2025-02-15",
+      "last": "2025-07-15",
+      "gaps": [],
+      "year_round": false
+    },
+    "2026": {
+      "first": "2026-02-15",
+      "last": "2026-07-15",
+      "gaps": [],
+      "year_round": false
+    }
+  },
+  "replay_window": {
+    "dates": [
+      "2026-05-20",
+      "2026-05-21",
+      "2026-05-22",
+      "2026-05-23",
+      "2026-05-24",
+      "2026-05-25",
+      "2026-05-26",
+      "2026-05-27",
+      "2026-05-28",
+      "2026-05-29"
+    ],
+    "seven_day_total": 1762,
+    "seven_day_start": "2026-05-23",
+    "seven_day_end": "2026-05-29",
+    "year": 2026
+  },
+  "busiest_day": "2024-05-27",
+  "busiest_flagged_cells": 2082,
+  "flagged_cell_day_share": 0.02078739789964994,
+  "checks": [
+    {
+      "check": "month peak is May or June",
+      "pass": true,
+      "measured": 5
+    },
+    {
+      "check": "flagged share is plausible",
+      "pass": true,
+      "measured": 0.02078739789964994
+    },
+    {
+      "check": "replay has 10 consecutive dates",
+      "pass": true,
+      "measured": [
+        "2026-05-20",
+        "2026-05-21",
+        "2026-05-22",
+        "2026-05-23",
+        "2026-05-24",
+        "2026-05-25",
+        "2026-05-26",
+        "2026-05-27",
+        "2026-05-28",
+        "2026-05-29"
+      ]
+    },
+    {
+      "check": "3 consecutive flagged days inside replay",
+      "pass": true,
+      "measured": 6
+    },
+    {
+      "check": "busiest day equals positive calendar maximum",
+      "pass": true,
+      "measured": {
+        "date": "2024-05-27",
+        "count": 2082,
+        "maximum": 2082
+      }
+    }
+  ]
+}
