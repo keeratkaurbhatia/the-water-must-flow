@@ -78,6 +78,13 @@ def test_ee_geojson_normalizes_coordinates_and_keeps_polygonal_area() -> None:
     assert ee_polygon_geojson(LineString([(0, 0), (1, 1)]), "synthetic-2") is None
 
 
+def test_ee_geojson_drops_z_from_synthetic_polygonz() -> None:
+    synthetic_polygonz = Polygon([(0, 0, 7), (1, 0, 7), (1, 1, 7), (0, 0, 7)])
+    payload = ee_polygon_geojson(synthetic_polygonz, "synthetic-z")
+    assert payload is not None
+    assert all(len(point) == 2 for ring in payload["coordinates"] for point in ring)
+
+
 def test_ee_geojson_reports_invalid_polygon_with_village_id() -> None:
     synthetic_bowtie = Polygon([(0, 0), (1, 1), (0, 1), (1, 0)])
     with pytest.raises(ValueError, match="village synthetic-3 has invalid polygon"):

@@ -8,6 +8,8 @@ source_label: worldpop_2020_100m_modelled
 licence: CC BY 4.0
 source_url: https://developers.google.com/earth-engine/datasets/catalog/WorldPop_GP_100m_pop
 area: N29.5 W69.5 S24.5 E74.5 # Matches config/geo.yaml study_box.
+# Verified input: data/MANIFEST.json entry data/raw/RAJASTHAN.zip. Its .shp header is
+# shape type 15 (PolygonZ); WorldPop's 2D raster uses only longitude and latitude.
 scale_m: 100 # Approximate native pixel size is 92.77 m in the catalog.
 batch_size: 1500 # Operational request size; source: https://developers.google.com/earth-engine/guides/usage
 tile_scale: 4 # Smaller reduction tiles; source: https://developers.google.com/earth-engine/apidocs/ee-image-reduceregions

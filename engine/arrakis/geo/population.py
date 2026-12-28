@@ -69,13 +69,15 @@ def fractional_zonal_sum(pixels: Sequence[tuple[float, Any]], polygon: Any) -> f
 
 
 def ee_polygon_geojson(geometry: Any, village_id: str) -> dict[str, Any] | None:
-    """Keep only polygonal area and make Shapely coordinates GeoJSON-native lists."""
+    """Use XY polygonal area from PolygonZ source and GeoJSON-native coordinate lists."""
+    from shapely import force_2d
     from shapely.geometry import mapping
     from shapely.ops import unary_union
     from shapely.validation import explain_validity
 
     if geometry is None or geometry.is_empty:
         return None
+    geometry = force_2d(geometry)
     if geometry.geom_type == "GeometryCollection":
         parts = [part for part in geometry.geoms
                  if part.geom_type in ("Polygon", "MultiPolygon") and not part.is_empty]
