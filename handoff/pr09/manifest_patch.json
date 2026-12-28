@@ -1,0 +1,58 @@
+{
+  "entries": [
+    {
+      "path": "handoff/pr09/scale_lead_1.txt",
+      "sha256": "6e483a06374cdd5a4c13f46966b4ab1fe60bc32d7b1f0e0f560518b936581415",
+      "source_url": "https://developers.google.com/earth-engine/datasets/catalog/ECMWF_ERA5_LAND_DAILY_AGGR",
+      "licence": "Copernicus Licence",
+      "retrieved_utc": "2026-12-28T16:08:38Z",
+      "area": "{'lat_first': 29.45, 'lat_order': 'descending', 'lon_first': 69.55, 'step': 0.1, 'n_lat': 50, 'n_lon': 50}",
+      "period": "2022-2023"
+    },
+    {
+      "path": "handoff/pr09/scale_lead_2.txt",
+      "sha256": "966931feb05186adb8f34827c57dad19b46532dfc93ad7d85c4f0c1e7de59c1c",
+      "source_url": "https://developers.google.com/earth-engine/datasets/catalog/ECMWF_ERA5_LAND_DAILY_AGGR",
+      "licence": "Copernicus Licence",
+      "retrieved_utc": "2026-12-28T16:08:38Z",
+      "area": "{'lat_first': 29.45, 'lat_order': 'descending', 'lon_first': 69.55, 'step': 0.1, 'n_lat': 50, 'n_lon': 50}",
+      "period": "2022-2023"
+    },
+    {
+      "path": "handoff/pr09/scale_lead_3.txt",
+      "sha256": "72c0fb3bf2c64cc5805b2f4b4113936ce6246bf4c37332a54559e3c04b863b6e",
+      "source_url": "https://developers.google.com/earth-engine/datasets/catalog/ECMWF_ERA5_LAND_DAILY_AGGR",
+      "licence": "Copernicus Licence",
+      "retrieved_utc": "2026-12-28T16:08:38Z",
+      "area": "{'lat_first': 29.45, 'lat_order': 'descending', 'lon_first': 69.55, 'step': 0.1, 'n_lat': 50, 'n_lon': 50}",
+      "period": "2022-2023"
+    },
+    {
+      "path": "arrakis/pr09/scale_models/lead_1.txt",
+      "sha256": "6e483a06374cdd5a4c13f46966b4ab1fe60bc32d7b1f0e0f560518b936581415",
+      "source_url": "https://developers.google.com/earth-engine/datasets/catalog/ECMWF_ERA5_LAND_DAILY_AGGR",
+      "licence": "Copernicus Licence",
+      "retrieved_utc": "2026-12-28T16:08:38Z",
+      "area": "{'lat_first': 29.45, 'lat_order': 'descending', 'lon_first': 69.55, 'step': 0.1, 'n_lat': 50, 'n_lon': 50}",
+      "period": "2022-2023"
+    },
+    {
+      "path": "arrakis/pr09/scale_models/lead_2.txt",
+      "sha256": "966931feb05186adb8f34827c57dad19b46532dfc93ad7d85c4f0c1e7de59c1c",
+      "source_url": "https://developers.google.com/earth-engine/datasets/catalog/ECMWF_ERA5_LAND_DAILY_AGGR",
+      "licence": "Copernicus Licence",
+      "retrieved_utc": "2026-12-28T16:08:38Z",
+      "area": "{'lat_first': 29.45, 'lat_order': 'descending', 'lon_first': 69.55, 'step': 0.1, 'n_lat': 50, 'n_lon': 50}",
+      "period": "2022-2023"
+    },
+    {
+      "path": "arrakis/pr09/scale_models/lead_3.txt",
+      "sha256": "72c0fb3bf2c64cc5805b2f4b4113936ce6246bf4c37332a54559e3c04b863b6e",
+      "source_url": "https://developers.google.com/earth-engine/datasets/catalog/ECMWF_ERA5_LAND_DAILY_AGGR",
+      "licence": "Copernicus Licence",
+      "retrieved_utc": "2026-12-28T16:08:38Z",
+      "area": "{'lat_first': 29.45, 'lat_order': 'descending', 'lon_first': 69.55, 'step': 0.1, 'n_lat': 50, 'n_lon': 50}",
+      "period": "2022-2023"
+    }
+  ]
+}
