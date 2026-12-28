@@ -13,7 +13,9 @@ def write_coverage(result: dict[str, Any], destination: Path) -> tuple[Path, Pat
              "Scale fit: 2022-2023 validation residuals. Quantiles: 2024 calibration season.",
              "2025 test and 2026 replay are reported separately. Neighbouring cells are correlated;",
              "effective calibration sample size is closer to days than cell-days. The calibration",
-             "year is one season, so nominal cell-day coverage does not guarantee daily coverage.", "",
+             "year is one season, so nominal cell-day coverage does not guarantee daily coverage.",
+             "These bounds are exploratory: use measured coverage below, not the nominal label,",
+             "when judging whether they are suitable for a decision.", "",
              "| Block | Lead | Nominal | Group | Coverage | Mean width (C) | Cells |",
              "|---|---:|---:|---|---:|---:|---:|"]
     for row in result["table"]:
