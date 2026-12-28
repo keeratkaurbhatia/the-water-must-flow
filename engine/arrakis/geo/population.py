@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import json
 import shutil
 from collections.abc import Iterable, Iterator, Sequence
 from datetime import datetime, timezone
@@ -65,6 +66,37 @@ def fractional_zonal_sum(pixels: Sequence[tuple[float, Any]], polygon: Any) -> f
     """Reference calculation for small rasters; EE uses quantized fractional weights."""
     return sum(float(value) * pixel.intersection(polygon).area / pixel.area
                for value, pixel in pixels if pixel.intersects(polygon))
+
+
+def ee_polygon_geojson(geometry: Any, village_id: str) -> dict[str, Any] | None:
+    """Keep only polygonal area and make Shapely coordinates GeoJSON-native lists."""
+    from shapely.geometry import mapping
+    from shapely.ops import unary_union
+    from shapely.validation import explain_validity
+
+    if geometry is None or geometry.is_empty:
+        return None
+    if geometry.geom_type == "GeometryCollection":
+        parts = [part for part in geometry.geoms
+                 if part.geom_type in ("Polygon", "MultiPolygon") and not part.is_empty]
+        geometry = unary_union(parts) if parts else None
+    if geometry is None or geometry.geom_type not in ("Polygon", "MultiPolygon"):
+        return None
+    if not geometry.is_valid:
+        raise ValueError(f"village {village_id} has invalid polygon: {explain_validity(geometry)}")
+    try:
+        return json.loads(json.dumps(mapping(geometry), allow_nan=False))
+    except (TypeError, ValueError) as error:
+        raise ValueError(f"village {village_id} has non-finite or invalid coordinates") from error
+
+
+def ee_centroid_coordinates(geometry: Any, village_id: str) -> list[float]:
+    """Return finite native Python numbers for Earth Engine's point validator."""
+    point = geometry.centroid
+    coordinates = [float(point.x), float(point.y)]
+    if not all(math.isfinite(value) for value in coordinates):
+        raise ValueError(f"village {village_id} has non-finite centroid coordinates")
+    return coordinates
 
 
 def build_output_table(villages: Any, results: Iterable[dict[str, Any]],
@@ -160,8 +192,6 @@ def load_population_inputs(village_path: str | Path, boundary_path: str | Path,
 def earth_engine_batch(polygons: Any, id_column: str, settings: dict[str, Any]) -> list[dict[str, Any]]:
     """Only Earth Engine boundary: weighted polygon sums, then centroid samples for nulls."""
     import ee
-    from shapely.geometry import mapping
-
     collection = (ee.ImageCollection(settings["dataset_id"])
                   .filter(ee.Filter.eq("year", int(settings["year"])))
                   .filter(ee.Filter.eq("country", settings["country"])))
@@ -171,19 +201,27 @@ def earth_engine_batch(polygons: Any, id_column: str, settings: dict[str, Any]) 
     if settings["band"] not in image.bandNames().getInfo():
         raise ValueError(f"WorldPop band {settings['band']} is unavailable")
     image = image.select(settings["band"])
-    features = [ee.Feature(ee.Geometry(mapping(geometry)), {"village_id": str(village_id)})
-                for village_id, geometry in zip(polygons[id_column], polygons.geometry)]
-    reduced = image.reduceRegions(collection=ee.FeatureCollection(features), reducer=ee.Reducer.sum(),
-                                  scale=int(settings["scale_m"]), tileScale=int(settings["tile_scale"]))
-    compact = reduced.map(lambda feature: ee.Feature(None, {
-        "village_id": feature.get("village_id"), "value": feature.get(settings["band"])
-    }))
-    rows = [feature["properties"] for feature in compact.getInfo()["features"]]
-    by_id = {row["village_id"]: row.get("value") for row in rows}
+    by_id = {str(village_id): None for village_id in polygons[id_column]}
+    features = []
+    for village_id, geometry in zip(polygons[id_column], polygons.geometry):
+        payload = ee_polygon_geojson(geometry, str(village_id))
+        if payload is not None:
+            try:
+                features.append(ee.Feature(ee.Geometry(payload), {"village_id": str(village_id)}))
+            except ee.EEException as error:
+                raise ValueError(f"village {village_id} has unsupported GeoJSON polygon") from error
+    if features:
+        reduced = image.reduceRegions(collection=ee.FeatureCollection(features), reducer=ee.Reducer.sum(),
+                                      scale=int(settings["scale_m"]), tileScale=int(settings["tile_scale"]))
+        compact = reduced.map(lambda feature: ee.Feature(None, {
+            "village_id": feature.get("village_id"), "value": feature.get(settings["band"])
+        }))
+        rows = [feature["properties"] for feature in compact.getInfo()["features"]]
+        by_id.update({row["village_id"]: row.get("value") for row in rows})
     missing = polygons[polygons[id_column].astype(str).isin(
         [key for key, value in by_id.items() if value is None])]
     if len(missing):
-        points = [ee.Feature(ee.Geometry.Point([geometry.centroid.x, geometry.centroid.y]),
+        points = [ee.Feature(ee.Geometry.Point(ee_centroid_coordinates(geometry, str(village_id))),
                              {"village_id": str(village_id)})
                   for village_id, geometry in zip(missing[id_column], missing.geometry)]
         sampled = image.reduceRegions(collection=ee.FeatureCollection(points), reducer=ee.Reducer.sum(),

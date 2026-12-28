@@ -8,12 +8,14 @@ import geopandas as gpd
 import pandas as pd
 import pytest
 import yaml
-from shapely.geometry import box
+from shapely.geometry import GeometryCollection, LineString, Polygon, box
 
 from arrakis.geo.population import (
     batches,
     build_output_table,
     combine_polygon_centroid,
+    ee_centroid_coordinates,
+    ee_polygon_geojson,
     fractional_zonal_sum,
     summarize_population,
     validate_values,
@@ -65,6 +67,27 @@ def test_fractional_zonal_sum_for_tiny_synthetic_raster_and_polygon() -> None:
     synthetic_polygon = box(0.5, 0, 1.5, 1)
     assert fractional_zonal_sum(synthetic_pixels, synthetic_polygon) == 15
     assert fractional_zonal_sum(synthetic_pixels, box(0, 0, 0.1, 0.1)) == pytest.approx(0.1)
+
+
+def test_ee_geojson_normalizes_coordinates_and_keeps_polygonal_area() -> None:
+    synthetic_geometry = GeometryCollection([box(0, 0, 1, 1), LineString([(1, 1), (2, 2)])])
+    payload = ee_polygon_geojson(synthetic_geometry, "synthetic-1")
+    assert payload is not None and payload["type"] == "Polygon"
+    assert isinstance(payload["coordinates"], list)
+    assert isinstance(payload["coordinates"][0][0], list)
+    assert ee_polygon_geojson(LineString([(0, 0), (1, 1)]), "synthetic-2") is None
+
+
+def test_ee_geojson_reports_invalid_polygon_with_village_id() -> None:
+    synthetic_bowtie = Polygon([(0, 0), (1, 1), (0, 1), (1, 0)])
+    with pytest.raises(ValueError, match="village synthetic-3 has invalid polygon"):
+        ee_polygon_geojson(synthetic_bowtie, "synthetic-3")
+
+
+def test_ee_centroid_coordinates_are_native_finite_numbers() -> None:
+    coordinates = ee_centroid_coordinates(box(0, 0, 2, 2), "synthetic-4")
+    assert coordinates == [1.0, 1.0]
+    assert all(type(value) is float for value in coordinates)
 
 
 def test_population_summary_reports_unknown_and_osm_ratio() -> None:
