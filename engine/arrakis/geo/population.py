@@ -63,6 +63,17 @@ def combine_polygon_centroid(polygon_values: dict[str, float | None],
     return validate_values(results)
 
 
+def reduction_values(rows: Sequence[dict[str, Any]], output_name: str) -> dict[str, float | None]:
+    """Read the actual reduceRegions output property, preserving masked nulls."""
+    values: dict[str, float | None] = {}
+    for row in rows:
+        village_id = str(row["village_id"])
+        if village_id in values:
+            raise ValueError(f"duplicate Earth Engine result for {village_id}")
+        values[village_id] = row.get(output_name)
+    return values
+
+
 def fractional_zonal_sum(pixels: Sequence[tuple[float, Any]], polygon: Any) -> float:
     """Reference calculation for small rasters; EE uses quantized fractional weights."""
     return sum(float(value) * pixel.intersection(polygon).area / pixel.area
@@ -236,11 +247,9 @@ def _earth_engine_batch_once(polygons: Any, id_column: str,
     if features:
         reduced = image.reduceRegions(collection=ee.FeatureCollection(features), reducer=ee.Reducer.sum(),
                                       scale=int(settings["scale_m"]), tileScale=int(settings["tile_scale"]))
-        compact = reduced.map(lambda feature: ee.Feature(None, {
-            "village_id": feature.get("village_id"), "value": feature.get(settings["band"])
-        }))
+        compact = reduced.map(lambda feature: ee.Feature(None, feature.toDictionary()))
         rows = [feature["properties"] for feature in compact.getInfo()["features"]]
-        by_id.update({row["village_id"]: row.get("value") for row in rows})
+        by_id.update(reduction_values(rows, settings["reduction_output"]))
     missing = polygons[polygons[id_column].astype(str).isin(
         [key for key, value in by_id.items() if value is None])]
     if len(missing):
@@ -249,11 +258,9 @@ def _earth_engine_batch_once(polygons: Any, id_column: str,
                   for village_id, geometry in zip(missing[id_column], missing.geometry)]
         sampled = image.reduceRegions(collection=ee.FeatureCollection(points), reducer=ee.Reducer.sum(),
                                       scale=int(settings["scale_m"]), tileScale=int(settings["tile_scale"]))
-        small = sampled.map(lambda feature: ee.Feature(None, {
-            "village_id": feature.get("village_id"), "value": feature.get(settings["band"])
-        }))
-        fallback = {feature["properties"]["village_id"]: feature["properties"].get("value")
-                    for feature in small.getInfo()["features"]}
+        small = sampled.map(lambda feature: ee.Feature(None, feature.toDictionary()))
+        fallback = reduction_values([feature["properties"] for feature in small.getInfo()["features"]],
+                                    settings["reduction_output"])
     else:
         fallback = {}
     if set(by_id) != set(polygons[id_column].astype(str)):
@@ -269,6 +276,8 @@ def estimate_population_checkpointed(villages: Any, polygons: Any, id_column: st
 
     import pandas as pd
 
+    revision = f"revision_{int(settings['checkpoint_revision'])}"
+    checkpoint_dir = checkpoint_dir / revision
     checkpoint_dir.mkdir(parents=True, exist_ok=True)
     manifest_path = checkpoint_dir / "checkpoint_manifest.json"
     fingerprint = hashlib.sha256(canonical_json({
@@ -282,7 +291,7 @@ def estimate_population_checkpointed(villages: Any, polygons: Any, id_column: st
     results = []
     for index, group in enumerate(batches(list(range(len(polygons))), int(settings["batch_size"]))):
         chunk = polygons.iloc[list(group)]
-        local_path = Path("handoff") / f"pr05b_batch_{index:03}.parquet"
+        local_path = Path("handoff") / revision / f"pr05b_batch_{index:03}.parquet"
         drive_path = checkpoint_dir / local_path.name
         entries = read_manifest(manifest_path)["entries"]
         registered = any(entry["path"] == local_path.as_posix() for entry in entries)
@@ -305,4 +314,8 @@ def estimate_population_checkpointed(villages: Any, polygons: Any, id_column: st
         if batch["village_id"].astype(str).tolist() != chunk[id_column].astype(str).tolist():
             raise ValueError(f"checkpoint IDs differ from input batch {index}")
         results.extend(batch.astype(object).where(pd.notna(batch), None).to_dict("records"))
-    return build_output_table(villages, results, id_column, settings["source_label"])
+    output = build_output_table(villages, results, id_column, settings["source_label"])
+    if not output["population_known"].any():
+        raise ValueError("WorldPop returned no known village populations; inspect a verified sample "
+                         "before treating the checkpoint results as data")
+    return output

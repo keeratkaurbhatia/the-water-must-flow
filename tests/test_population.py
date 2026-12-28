@@ -18,6 +18,7 @@ from arrakis.geo.population import (
     ee_polygon_geojson,
     earth_engine_batch,
     fractional_zonal_sum,
+    reduction_values,
     summarize_population,
     validate_values,
 )
@@ -82,6 +83,16 @@ def test_population_null_and_centroid_fallback_keep_method() -> None:
     assert [row["method"] for row in results] == [
         "polygon_sum", "centroid_sample", None, "polygon_sum"
     ]
+
+
+def test_reduction_values_reads_sum_property_from_synthetic_ee_result() -> None:
+    synthetic_rows = [
+        {"village_id": "a", "sum": 12.5},
+        {"village_id": "b", "sum": None},
+    ]
+    assert reduction_values(synthetic_rows, "sum") == {"a": 12.5, "b": None}
+    settings = yaml.safe_load(Path("config/population.yaml").read_text(encoding="utf-8"))
+    assert settings["reduction_output"] == "sum"
 
 
 def test_population_output_has_known_flag_and_constant_label() -> None:

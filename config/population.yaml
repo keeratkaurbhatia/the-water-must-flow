@@ -4,6 +4,7 @@ dataset_id: WorldPop/GP/100m/pop
 year: 2020
 country: IND # WorldPop country image code; fail if Earth Engine has no unique match.
 band: population
+reduction_output: sum # Verified on IND_2020 in Colab; reducer output name: https://developers.google.com/earth-engine/apidocs/ee-reducer-sum
 source_label: worldpop_2020_100m_modelled
 licence: CC BY 4.0
 source_url: https://developers.google.com/earth-engine/datasets/catalog/WorldPop_GP_100m_pop
@@ -12,6 +13,7 @@ area: N29.5 W69.5 S24.5 E74.5 # Matches config/geo.yaml study_box.
 # shape type 15 (PolygonZ); WorldPop's 2D raster uses only longitude and latitude.
 scale_m: 100 # Approximate native pixel size is 92.77 m in the catalog.
 batch_size: 1500 # Checkpoint group size; EE requests split on its 10 MB payload rejection. https://developers.google.com/earth-engine/guides/usage
+checkpoint_revision: 2 # Version 1 checkpoints contained all-null values due reading 'population' instead of 'sum'.
 tile_scale: 4 # Smaller reduction tiles; source: https://developers.google.com/earth-engine/apidocs/ee-image-reduceregions
 minimum_known_share: 0.90 # PR-05 acceptance target, not tuned to observed results.
 districts: [Jaisalmer, Barmer, Bikaner, Jodhpur]
