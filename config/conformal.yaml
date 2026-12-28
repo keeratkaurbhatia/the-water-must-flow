@@ -1,0 +1,12 @@
+# PR-09 protocol: https://www.stat.berkeley.edu/~ryantibs/statlearn-s23/lectures/conformal.pdf
+alphas: [0.2, 0.1] # 80% and 90% marginal intervals.
+scenario_count: 200 # Draws with replacement from complete 2024 daily residual maps.
+scenario_pool_years: [2024] # Calibration only; never use test or replay outcomes.
+seed: 42 # Reproducible scenario draws.
+sigma_floor_c: 0.1 # Positive numerical floor for normalized scores, not an acceptance threshold.
+scale_trees: 100 # Fixed scale-model complexity; no test-year tuning.
+scale_learning_rate: 0.05 # Fixed LightGBM learning rate.
+scale_leaves: 15 # Fixed LightGBM leaf count.
+scale_fit_rows: 1000000 # Memory cap; deterministic sampling from 2022-23 only.
+coverage_target: [0.87, 0.93] # PR-09 requested acceptance range for 90% on 2025.
+quadrants: [NW, NE, SW, SE] # Row 0 is north; column 0 is west.
