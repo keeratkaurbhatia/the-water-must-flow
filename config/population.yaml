@@ -1,0 +1,18 @@
+# Earth Engine catalog: https://developers.google.com/earth-engine/datasets/catalog/WorldPop_GP_100m_pop
+# This legacy collection is deprecated but retains the requested 2020 estimate.
+dataset_id: WorldPop/GP/100m/pop
+year: 2020
+country: IND # WorldPop country image code; fail if Earth Engine has no unique match.
+band: population
+source_label: worldpop_2020_100m_modelled
+licence: CC BY 4.0
+source_url: https://developers.google.com/earth-engine/datasets/catalog/WorldPop_GP_100m_pop
+area: N29.5 W69.5 S24.5 E74.5 # Matches config/geo.yaml study_box.
+scale_m: 100 # Approximate native pixel size is 92.77 m in the catalog.
+batch_size: 1500 # Operational request size; source: https://developers.google.com/earth-engine/guides/usage
+tile_scale: 4 # Smaller reduction tiles; source: https://developers.google.com/earth-engine/apidocs/ee-image-reduceregions
+minimum_known_share: 0.90 # PR-05 acceptance target, not tuned to observed results.
+districts: [Jaisalmer, Barmer, Bikaner, Jodhpur]
+# Earth Engine's weighted reducers use fractional pixel overlap (quantized to 1/256).
+# Very small polygons can still return null; sample their centroid and mark the method.
+# https://developers.google.com/earth-engine/guides/reducers_reduce_region
