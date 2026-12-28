@@ -1,0 +1,25 @@
+{
+  "summary": {
+    "village_count": 17082,
+    "population_known_count": 17082,
+    "population_known_share": 1.0,
+    "modelled_total_study_box": 23425601.36334745,
+    "modelled_total_by_district": {
+      "Jaisalmer": 692192.2431158242,
+      "Barmer": 1739426.7285348722,
+      "Bikaner": 2690929.4469961133,
+      "Jodhpur": 3133129.1896961955
+    },
+    "osm_comparison_count": 169,
+    "modelled_to_osm_ratio_median": 0.37805851212085956,
+    "modelled_to_osm_ratio_q25": 0.06902379823554822,
+    "modelled_to_osm_ratio_q75": 0.9321361292398853,
+    "centroid_fallback_count": 0,
+    "missing_count": 0
+  },
+  "checks": {
+    "known_share": true,
+    "all_district_totals": true,
+    "study_total": true
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "path": "handoff/village_population_worldpop.parquet",
+  "sha256": "732cf1663e2901cd0a6fa7eb484eee5742a7c910c572dbec245f640c0fb7d4e0",
+  "source_url": "https://developers.google.com/earth-engine/datasets/catalog/WorldPop_GP_100m_pop",
+  "licence": "CC BY 4.0",
+  "retrieved_utc": "2026-12-28T15:11:08Z",
+  "area": "N29.5 W69.5 S24.5 E74.5",
+  "period": "2020"
+}

@@ -17,10 +17,10 @@ Placeholder.
 Placeholder.
 
 ## Limitations
-Heat-related harm rates are planning assumptions anchored on IMD thresholds, not medical findings. Village population is mostly unknown; unknown values remain flagged and any demand weight is an explicit planning assumption. The cosine hourly temperature curve is an approximation until its optional comparison with the manifest-verified 2026 hourly ERA5-Land file is run.
+Heat-related harm rates are planning assumptions anchored on IMD thresholds, not medical findings. PR-05 village population is mostly unknown; unknown values remain flagged and any demand weight is an explicit planning assumption. PR-05b produces a separate WorldPop modelled 2020 estimate, not a Census count or a measured 2026 replay population. The cosine hourly temperature curve is an approximation until its optional comparison with the manifest-verified 2026 hourly ERA5-Land file is run.
 
 ## Population source
-Village population is mostly null (only about 1% attached from OSM tags). Null means unknown, never zero. Any later WorldPop column is a modelled 2020 estimate, not Census data, and does not represent the 2026 replay population. Boundary LGD codes did not match Census 2011 village codes; OSM values remain separate.
+Only about 1% of PR-05 villages have OSM population tags. The boundary file uses LGD codes while the Census 2011 table uses Census codes, so that join did not attach population. The full village table also has duplicate or null `Vill_LGD` values; PR-05b joins polygons by the retained source `OBJECTID` and verifies that key is unique. Run `notebooks/02b_village_population.ipynb` in Colab to sum the [WorldPop 2020 100 m model](https://developers.google.com/earth-engine/datasets/catalog/WorldPop_GP_100m_pop) over each verified village polygon. The output table keeps `population_worldpop`, its polygon or centroid method, and `population_known` separate from the original OSM `population`. WorldPop is a modelled 2020 estimate, not Census or observed 2026 population; null remains unknown and zero is a valid modelled value. The requested WorldPop collection is deprecated in the Earth Engine catalog; the notebook fails if its 2020 India image is unavailable.
 
 ## How to reproduce
 Run `make setup`, `make test`, and `make reproduce`.

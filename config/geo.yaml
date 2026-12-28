@@ -19,6 +19,8 @@ village_boundaries:
   retrieved_utc: '2026-12-26T17:55:38Z' # Downloaded file LastWriteTimeUtc from the user's Downloads folder.
   census_code_column: VILLAGE_CODE # Not present: this file has Vill_LGD; do not treat LGD as Census code.
   name_column: Vill_name # Field read from RAJASTHAN.dbf.
+  id_column: OBJECTID # Source row ID retained in PR-05 output; Vill_LGD is duplicated or null in the full table. Verify uniqueness at runtime.
+  district_column: District # Observed in the verified PR-05 GeoPackage.
   centroid_crs: EPSG:6933 # Equal-area CRS for centroid calculation; source: https://epsg.io/6933
 population:
   source: osm_places # No Census code in the selected boundary; use only real OSM population tags until a crosswalk exists.
@@ -31,7 +33,7 @@ population:
   census_code_width: 6 # Census village codes are zero-padded to six digits; source: https://censusindia.gov.in/census.website/en/data/tables
   osm_place_name_column: name
   osm_licence: ODbL-1.0
-  gridded_source_url: https://www.worldpop.org/
+  gridded_source_url: https://developers.google.com/earth-engine/datasets/catalog/WorldPop_GP_100m_pop # PR-05b separate modelled output; OSM population stays intact.
   snap_distance_m: 5000
   snap_projection: EPSG:32643 # Candidate search; exact result uses haversine. CRS source: https://epsg.io/32643
   earth_radius_m: 6371008.8 # Spherical distance approximation; source: https://doi.org/10.1007/978-3-319-55973-2_10

@@ -72,7 +72,21 @@ class GriddedPopulationSource:
 
     def attach(self, villages: Any, config: dict[str, Any], table_path: Path | None,
                osm_places: list[dict[str, Any]] | None) -> Any:
-        raise NotImplementedError("gridded population is a documented future source")
+        import pandas as pd
+
+        if table_path is None:
+            raise ValueError("gridded population requires the verified PR-05b output table")
+        id_column = config["village_boundaries"]["id_column"]
+        _require_columns(villages, [id_column])
+        estimates = pd.read_parquet(load_verified(table_path))
+        _require_columns(estimates, ["village_id", "population_worldpop", "method",
+                                     "population_known", "source"])
+        if estimates["village_id"].duplicated().any():
+            raise ValueError("duplicate village IDs in gridded population table")
+        result = villages.copy()
+        result[id_column] = result[id_column].astype(str)
+        return result.merge(estimates, left_on=id_column, right_on="village_id",
+                            how="left", validate="one_to_one")
 
 
 def population_source(name: str) -> PopulationSource:
