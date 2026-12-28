@@ -40,13 +40,15 @@ def test_population_null_and_centroid_fallback_keep_method() -> None:
 
 
 def test_population_output_has_known_flag_and_constant_label() -> None:
-    synthetic_villages = pd.DataFrame({"Vill_LGD": [1, 2, 3], "population": [100, None, None]})
+    synthetic_villages = pd.DataFrame({"OBJECTID": [1, 2, 3], "Vill_LGD": [9, 9, None],
+                                       "population": [100, None, None]})
     results = combine_polygon_centroid({"1": 5.0, "2": None}, {"2": 0.0})
-    result = build_output_table(synthetic_villages, results, "Vill_LGD",
+    result = build_output_table(synthetic_villages, results, "OBJECTID",
                                 "worldpop_2020_100m_modelled")
     assert result["population_known"].tolist() == [True, True, False]
     assert result["source"].unique().tolist() == ["worldpop_2020_100m_modelled"]
     assert "population" not in result
+    assert result["village_id"].tolist() == ["1", "2", "3"]
     assert result.loc[1, "population_worldpop"] == 0
     assert pd.isna(result.loc[2, "population_worldpop"])
 
@@ -67,12 +69,12 @@ def test_fractional_zonal_sum_for_tiny_synthetic_raster_and_polygon() -> None:
 
 def test_population_summary_reports_unknown_and_osm_ratio() -> None:
     synthetic_villages = pd.DataFrame({
-        "Vill_LGD": [1, 2, 3, 4], "District": ["Jaisalmer", "Barmer", "Bikaner", "Jodhpur"],
+        "OBJECTID": [1, 2, 3, 4], "District": ["Jaisalmer", "Barmer", "Bikaner", "Jodhpur"],
         "population": [10, 20, None, None],
     })
     synthetic_results = combine_polygon_centroid({"1": 20, "2": 10, "3": 0, "4": None}, {})
-    output = build_output_table(synthetic_villages, synthetic_results, "Vill_LGD", "label")
-    summary = summarize_population(synthetic_villages, output, "Vill_LGD", "District",
+    output = build_output_table(synthetic_villages, synthetic_results, "OBJECTID", "label")
+    summary = summarize_population(synthetic_villages, output, "OBJECTID", "District",
                                    ["Jaisalmer", "Barmer", "Bikaner", "Jodhpur"])
     assert summary["population_known_share"] == 0.75
     assert summary["modelled_total_study_box"] == 30

@@ -19,7 +19,7 @@ village_boundaries:
   retrieved_utc: '2026-12-26T17:55:38Z' # Downloaded file LastWriteTimeUtc from the user's Downloads folder.
   census_code_column: VILLAGE_CODE # Not present: this file has Vill_LGD; do not treat LGD as Census code.
   name_column: Vill_name # Field read from RAJASTHAN.dbf.
-  id_column: Vill_LGD # Observed in the verified PR-05 GeoPackage; join key, not a Census 2011 code.
+  id_column: OBJECTID # Source row ID retained in PR-05 output; Vill_LGD is duplicated or null in the full table. Verify uniqueness at runtime.
   district_column: District # Observed in the verified PR-05 GeoPackage.
   centroid_crs: EPSG:6933 # Equal-area CRS for centroid calculation; source: https://epsg.io/6933
 population:

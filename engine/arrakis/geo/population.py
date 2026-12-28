@@ -137,9 +137,12 @@ def load_population_inputs(village_path: str | Path, boundary_path: str | Path,
     id_column = geo_config["village_boundaries"]["id_column"]
     if id_column not in villages or id_column not in polygons:
         raise ValueError(f"{id_column} is absent from a PR-05 input")
+    null_count = int(villages[id_column].isna().sum())
     ids = villages[id_column].astype(str)
-    if villages[id_column].isna().any() or ids.duplicated().any():
-        raise ValueError(f"processed village IDs in {id_column} must be unique and non-null")
+    duplicate_count = int(ids[~villages[id_column].isna()].duplicated().sum())
+    if null_count or duplicate_count:
+        raise ValueError(f"processed {id_column} has {null_count} null and "
+                         f"{duplicate_count} duplicate IDs; choose a verified unique source key")
     polygons = polygons[polygons[id_column].astype(str).isin(set(ids))].copy()
     if polygons.crs is None:
         raise ValueError("village polygons have no CRS")
@@ -149,8 +152,8 @@ def load_population_inputs(village_path: str | Path, boundary_path: str | Path,
     polygons.geometry = polygons.geometry.intersection(clip)
     polygons = polygons[polygons.geometry.notna() & ~polygons.geometry.is_empty].copy()
     polygon_ids = polygons[id_column].astype(str)
-    if polygon_ids.duplicated().any() or set(polygon_ids) != set(ids):
-        raise ValueError("verified boundary polygons do not match processed village IDs one-to-one")
+    if polygons[id_column].isna().any() or polygon_ids.duplicated().any() or set(polygon_ids) != set(ids):
+        raise ValueError(f"verified boundary {id_column} values do not match processed villages one-to-one")
     return villages, polygons
 
 
