@@ -16,6 +16,7 @@ from arrakis.geo.population import (
     combine_polygon_centroid,
     ee_centroid_coordinates,
     ee_polygon_geojson,
+    earth_engine_batch,
     fractional_zonal_sum,
     summarize_population,
     validate_values,
@@ -30,6 +31,48 @@ def test_population_batches_cover_each_village_once() -> None:
     assert [item for part in parts for item in part] == synthetic_ids
     with pytest.raises(ValueError, match="positive"):
         list(batches(synthetic_ids, 0))
+
+
+def test_earth_engine_payload_retry_splits_and_preserves_order(monkeypatch: pytest.MonkeyPatch) -> None:
+    import ee
+
+    synthetic_villages = pd.DataFrame({"OBJECTID": [1, 2, 3, 4, 5]})
+    attempted = []
+
+    def fake_once(villages: pd.DataFrame, id_column: str, settings: dict) -> list[dict]:
+        attempted.append(villages[id_column].tolist())
+        if len(villages) > 2:
+            raise ee.EEException("Request payload size exceeds the limit: 10485760 bytes.")
+        return [{"village_id": str(value)} for value in villages[id_column]]
+
+    monkeypatch.setattr("arrakis.geo.population._earth_engine_batch_once", fake_once)
+    output = earth_engine_batch(synthetic_villages, "OBJECTID", {})
+    assert [row["village_id"] for row in output] == ["1", "2", "3", "4", "5"]
+    assert attempted == [[1, 2, 3, 4, 5], [1, 2], [3, 4, 5], [3], [4, 5]]
+
+
+def test_earth_engine_payload_retry_does_not_hide_other_errors(monkeypatch: pytest.MonkeyPatch) -> None:
+    import ee
+
+    def fake_once(villages: pd.DataFrame, id_column: str, settings: dict) -> list[dict]:
+        raise ee.EEException("Permission denied")
+
+    monkeypatch.setattr("arrakis.geo.population._earth_engine_batch_once", fake_once)
+    with pytest.raises(ee.EEException, match="Permission denied"):
+        earth_engine_batch(pd.DataFrame({"OBJECTID": [1, 2]}), "OBJECTID", {})
+
+
+def test_earth_engine_payload_retry_names_single_oversized_village(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import ee
+
+    def fake_once(villages: pd.DataFrame, id_column: str, settings: dict) -> list[dict]:
+        raise ee.EEException("Request payload size exceeds the limit: 10485760 bytes.")
+
+    monkeypatch.setattr("arrakis.geo.population._earth_engine_batch_once", fake_once)
+    with pytest.raises(ValueError, match="village 902 alone exceeds"):
+        earth_engine_batch(pd.DataFrame({"OBJECTID": [902]}), "OBJECTID", {})
 
 
 def test_population_null_and_centroid_fallback_keep_method() -> None:

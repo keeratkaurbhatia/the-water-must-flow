@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 import json
+import logging
 import shutil
 from collections.abc import Iterable, Iterator, Sequence
 from datetime import datetime, timezone
@@ -192,8 +193,28 @@ def load_population_inputs(village_path: str | Path, boundary_path: str | Path,
 
 
 def earth_engine_batch(polygons: Any, id_column: str, settings: dict[str, Any]) -> list[dict[str, Any]]:
+    """Split only requests rejected for exceeding Earth Engine's payload limit."""
+    import ee
+
+    try:
+        return _earth_engine_batch_once(polygons, id_column, settings)
+    except ee.EEException as error:
+        if "Request payload size exceeds the limit" not in str(error):
+            raise
+        if len(polygons) < 2:
+            village_id = polygons[id_column].iloc[0]
+            raise ValueError(f"village {village_id} alone exceeds the Earth Engine payload limit") from error
+        midpoint = len(polygons) // 2
+        logging.warning("Earth Engine payload limit at %s polygons; splitting request", len(polygons))
+        return (earth_engine_batch(polygons.iloc[:midpoint], id_column, settings)
+                + earth_engine_batch(polygons.iloc[midpoint:], id_column, settings))
+
+
+def _earth_engine_batch_once(polygons: Any, id_column: str,
+                             settings: dict[str, Any]) -> list[dict[str, Any]]:
     """Only Earth Engine boundary: weighted polygon sums, then centroid samples for nulls."""
     import ee
+
     collection = (ee.ImageCollection(settings["dataset_id"])
                   .filter(ee.Filter.eq("year", int(settings["year"])))
                   .filter(ee.Filter.eq("country", settings["country"])))
