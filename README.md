@@ -23,9 +23,43 @@ Heat-related harm rates are planning assumptions anchored on IMD thresholds, not
 Only about 1% of PR-05 villages have OSM population tags. The boundary file uses LGD codes while the Census 2011 table uses Census codes, so that join did not attach population. The full village table also has duplicate or null `Vill_LGD` values; PR-05b joins polygons by the retained source `OBJECTID` and verifies that key is unique. Run `notebooks/02b_village_population.ipynb` in Colab to sum the [WorldPop 2020 100 m model](https://developers.google.com/earth-engine/datasets/catalog/WorldPop_GP_100m_pop) over each verified village polygon. The output table keeps `population_worldpop`, its polygon or centroid method, and `population_known` separate from the original OSM `population`. WorldPop is a modelled 2020 estimate, not Census or observed 2026 population; null remains unknown and zero is a valid modelled value. The requested WorldPop collection is deprecated in the Earth Engine catalog; the notebook fails if its 2020 India image is unavailable.
 
 ## How to reproduce
-Run `make setup`, `make test`, and `make reproduce`.
-Verify integrity with `arrakis verify`.
-Run the mock API directly with `python -m uvicorn api.main:app --port 8000`.
+On Windows PowerShell, use the project venv directly; GNU Make is optional:
+
+```powershell
+& .\.venv\Scripts\python.exe -m pip install -e '.[dev]'
+& .\.venv\Scripts\python.exe -m ruff check engine tests tools
+& .\.venv\Scripts\python.exe tools/check_notebooks.py
+& .\.venv\Scripts\python.exe -m pytest --cov=arrakis.integrity
+& .\.venv\Scripts\python.exe -m pytest --cov=arrakis.integrity --fail-on-skip
+& .\.venv\Scripts\python.exe -m pytest --fail-on-skip -q
+& .\.venv\Scripts\python.exe -m uvicorn api.main:app --port 8000
+& .\.venv\Scripts\python.exe tools/export_openapi.py
+```
+
+PR-11 runs in Colab via `notebooks/08_router_ablation.ipynb`. It builds a separate
+major-road graph from the manifest-verified OSM PBF, runs 10 real depot-village
+pairs on three issue dates, then checkpoints the API route cache. The candidate
+search approximates time-dependent risk at free-flow arrival hours; the final
+CVaR score uses each edge's true arrival time. The benchmark prints real times
+against the two-second search and 90-second plan targets:
+
+```powershell
+& .\.venv\Scripts\python.exe -m pip install -e '.[data,geo,forecast,routing]'
+$pair = (Get-Content reports/pr11_summary.json -Raw | ConvertFrom-Json).rows[0]
+& .\.venv\Scripts\python.exe tools/bench_route.py --rates X:\arrakis\pr11\rates_2026-05-27.npy --rates-manifest X:\arrakis\pr11\rates_2026-05-27_manifest.json --graph X:\arrakis\pr11\roads_graph_major.npz --graph-manifest X:\arrakis\pr11\roads_graph_major_manifest.json --origin $pair.origin --destination $pair.destination
+```
+
+Use the paths where Drive is mounted locally. The notebook stops after any plan
+over 90 seconds and saves each completed pair. In Colab, the plain command
+`python tools/precompute_routes.py` resumes the 4-depot, 10-village, 10-day
+cache; on Windows use `& .\.venv\Scripts\python.exe tools/precompute_routes.py --drive-root X:\arrakis`.
+Requests outside its manifest-verified cache raise `NotPrecomputed`.
+The original Python search took 23.47 seconds on a 429,933-node corridor;
+the reduced two-pass search requires a new real benchmark before any speed claim.
+The nominal PR-09 90% intervals covered 80.74% on 2025, so
+scenario tail estimates are exploratory and should not be presented as calibrated
+safety bounds. The `reproduce`, `demo`, `video`, and `deck` Make targets remain
+placeholders; they have no runnable plain-command equivalent yet.
 
 ## ERA5-Land
 ERA5-Land is a reanalysis product, not station observation. Daily statistics are updated with a delay of about 6 days. Google Earth Engine is the default source because a tiny CDS request waited five hours and the full CDS batch would require 476 sequential requests; Earth Engine hosts Google-computed daily UTC aggregates from the hourly ERA5-Land data. CDS remains available by setting `source: cds` in `config/era5.yaml`. This project deliberately starts in 2010 rather than 2000 to fit the deadline; PR-06 normals will therefore use 2010 to 2020. If Xee cannot read the native grid, the documented fallback is per-year GeoTIFF exports with `ee.batch.Export`; that path is not implemented unless needed.

@@ -1,0 +1,6 @@
+# User-proposed operational baseline after the first PR-11 ablation.
+# This is a post hoc sensitivity analysis, not a preregistered baseline.
+# IST reference: https://www.timeanddate.com/time/zone/india
+reference_local_hour: 11
+daytime_local_hours: [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]
+analysis_label: post_hoc_operational_sensitivity

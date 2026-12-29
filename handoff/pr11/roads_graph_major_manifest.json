@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "path": "arrakis/pr11/roads_graph_major.npz",
+      "sha256": "b3e7ff4909a7df2c2ffa3ef9e4dc65c6b8b55d2bf944ad979114b4188609d048",
+      "source_url": "https://download.geofabrik.de/asia/india/northern-zone/",
+      "licence": "ODbL-1.0",
+      "retrieved_utc": "2026-12-29T16:09:01Z",
+      "area": "{'north': 29.5, 'west': 69.5, 'south': 24.5, 'east': 74.5}",
+      "period": "current OSM extract",
+      "input_sha256": "fbee09e55e5df85ce8c794568c9a9e2191d87fa4c91aed0837b826d686c32b4a"
+    }
+  ]
+}

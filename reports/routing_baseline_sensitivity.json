@@ -1,0 +1,989 @@
+{
+  "analysis": "post_hoc_operational_sensitivity",
+  "original_summary_sha256": "becd5a3b62ddd105bbaff31592fbee3d961067607d910cde31ad9be78ee368c9",
+  "assumptions": {
+    "reference_local_hour": 11,
+    "daytime_local_hours": [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18
+    ],
+    "analysis_label": "post_hoc_operational_sensitivity"
+  },
+  "ist_utc_offset_hours": 5.5,
+  "daytime_mean_definition": "Mean of the 11 hourly departure CVaR scores, 08:00\u201318:00 IST inclusive",
+  "pair_days": 30,
+  "path_better_than_timing_pair_days": 0,
+  "comparisons": {
+    "original_fastest": {
+      "best_hour": {
+        "positive_scenario_baseline_pair_days": 1,
+        "median_scenario_cvar_reduction": 1.0,
+        "scenario_reduction_q25": 1.0,
+        "scenario_reduction_q75": 1.0,
+        "median_arrival_change_hours": 0.0,
+        "positive_realised_baseline_pair_days": 0,
+        "median_realised_harm_reduction": null
+      },
+      "best_hour_and_path": {
+        "positive_scenario_baseline_pair_days": 1,
+        "median_scenario_cvar_reduction": 1.0,
+        "scenario_reduction_q25": 1.0,
+        "scenario_reduction_q75": 1.0,
+        "median_arrival_change_hours": 0.0,
+        "positive_realised_baseline_pair_days": 0,
+        "median_realised_harm_reduction": null
+      }
+    },
+    "fixed_11_ist": {
+      "best_hour": {
+        "positive_scenario_baseline_pair_days": 30,
+        "median_scenario_cvar_reduction": 1.0,
+        "scenario_reduction_q25": 1.0,
+        "scenario_reduction_q75": 1.0,
+        "median_arrival_change_hours": -5.5,
+        "positive_realised_baseline_pair_days": 13,
+        "median_realised_harm_reduction": 1.0
+      },
+      "best_hour_and_path": {
+        "positive_scenario_baseline_pair_days": 30,
+        "median_scenario_cvar_reduction": 1.0,
+        "scenario_reduction_q25": 1.0,
+        "scenario_reduction_q75": 1.0,
+        "median_arrival_change_hours": -5.5,
+        "positive_realised_baseline_pair_days": 13,
+        "median_realised_harm_reduction": 1.0
+      }
+    },
+    "daytime_mean_ist": {
+      "best_hour": {
+        "positive_scenario_baseline_pair_days": 30,
+        "median_scenario_cvar_reduction": 1.0,
+        "scenario_reduction_q25": 1.0,
+        "scenario_reduction_q75": 1.0,
+        "median_arrival_change_hours": -7.499999999999999,
+        "positive_realised_baseline_pair_days": 27,
+        "median_realised_harm_reduction": 1.0
+      },
+      "best_hour_and_path": {
+        "positive_scenario_baseline_pair_days": 30,
+        "median_scenario_cvar_reduction": 1.0,
+        "scenario_reduction_q25": 1.0,
+        "scenario_reduction_q75": 1.0,
+        "median_arrival_change_hours": -7.499999999999999,
+        "positive_realised_baseline_pair_days": 27,
+        "median_realised_harm_reduction": 1.0
+      }
+    }
+  },
+  "rows": [
+    {
+      "issue_date": "2026-05-27",
+      "depot": "Jaisalmer",
+      "village_id": "19261",
+      "original_fastest": {
+        "cvar": 0.06289355124710401,
+        "arrival": 4.3580178254681705,
+        "realised_harm": 0.0
+      },
+      "fixed_11_ist": {
+        "cvar": 9.427870452838958,
+        "realised_harm": 1.7734498883530587,
+        "arrival": 9.858017825468172
+      },
+      "daytime_mean_ist": {
+        "cvar": 8.682531447343704,
+        "realised_harm": 2.554496106462072,
+        "arrival": 11.85801782546817
+      },
+      "best_hour": {
+        "cvar": 0.0,
+        "arrival": 22.35801782546817,
+        "realised_harm": 0.0
+      },
+      "best_hour_and_path": {
+        "cvar": 0.0,
+        "arrival": 22.35801782546817,
+        "realised_harm": 0.0
+      }
+    },
+    {
+      "issue_date": "2026-05-27",
+      "depot": "Barmer",
+      "village_id": "43479",
+      "original_fastest": {
+        "cvar": 0.0,
+        "arrival": 3.629246717164364,
+        "realised_harm": 0.0
+      },
+      "fixed_11_ist": {
+        "cvar": 4.05637185135426,
+        "realised_harm": 0.6206487824294928,
+        "arrival": 9.129246717164364
+      },
+      "daytime_mean_ist": {
+        "cvar": 4.457665349951249,
+        "realised_harm": 1.7877739807297426,
+        "arrival": 11.129246717164364
+      },
+      "best_hour": {
+        "cvar": 0.0,
+        "arrival": 3.629246717164364,
+        "realised_harm": 0.0
+      },
+      "best_hour_and_path": {
+        "cvar": 0.0,
+        "arrival": 3.629246717164364,
+        "realised_harm": 0.0
+      }
+    },
+    {
+      "issue_date": "2026-05-27",
+      "depot": "Bikaner",
+      "village_id": "38501",
+      "original_fastest": {
+        "cvar": 0.0,
+        "arrival": 2.063658378420538,
+        "realised_harm": 0.0
+      },
+      "fixed_11_ist": {
+        "cvar": 7.262542433229853,
+        "realised_harm": 0.9900650137497194,
+        "arrival": 7.563658378420538
+      },
+      "daytime_mean_ist": {
+        "cvar": 9.084914706429243,
+        "realised_harm": 2.2929254354417115,
+        "arrival": 9.56365837842054
+      },
+      "best_hour": {
+        "cvar": 0.0,
+        "arrival": 2.063658378420538,
+        "realised_harm": 0.0
+      },
+      "best_hour_and_path": {
+        "cvar": 0.0,
+        "arrival": 2.063658378420538,
+        "realised_harm": 0.0
+      }
+    },
+    {
+      "issue_date": "2026-05-27",
+      "depot": "Jodhpur",
+      "village_id": "30757",
+      "original_fastest": {
+        "cvar": 0.0,
+        "arrival": 1.7896910444503795,
+        "realised_harm": 0.0
+      },
+      "fixed_11_ist": {
+        "cvar": 1.710490846646792,
+        "realised_harm": 0.0,
+        "arrival": 7.289691044450379
+      },
+      "daytime_mean_ist": {
+        "cvar": 1.8276689122121068,
+        "realised_harm": 0.7514269438376203,
+        "arrival": 9.289691044450379
+      },
+      "best_hour": {
+        "cvar": 0.0,
+        "arrival": 1.7896910444503795,
+        "realised_harm": 0.0
+      },
+      "best_hour_and_path": {
+        "cvar": 0.0,
+        "arrival": 1.7896910444503795,
+        "realised_harm": 0.0
+      }
+    },
+    {
+      "issue_date": "2026-05-27",
+      "depot": "Bikaner",
+      "village_id": "18950",
+      "original_fastest": {
+        "cvar": 0.0,
+        "arrival": 2.2459596230148318,
+        "realised_harm": 0.0
+      },
+      "fixed_11_ist": {
+        "cvar": 2.3273359936188904,
+        "realised_harm": 0.0,
+        "arrival": 7.745959623014831
+      },
+      "daytime_mean_ist": {
+        "cvar": 4.6518634429864445,
+        "realised_harm": 1.2252476704480266,
+        "arrival": 9.74595962301483
+      },
+      "best_hour": {
+        "cvar": 0.0,
+        "arrival": 2.2459596230148318,
+        "realised_harm": 0.0
+      },
+      "best_hour_and_path": {
+        "cvar": 0.0,
+        "arrival": 2.2459596230148318,
+        "realised_harm": 0.0
+      }
+    },
+    {
+      "issue_date": "2026-05-27",
+      "depot": "Jodhpur",
+      "village_id": "33546",
+      "original_fastest": {
+        "cvar": 0.0,
+        "arrival": 3.767678205496797,
+        "realised_harm": 0.0
+      },
+      "fixed_11_ist": {
+        "cvar": 3.525339458408078,
+        "realised_harm": 1.254026720461391,
+        "arrival": 9.267678205496797
+      },
+      "daytime_mean_ist": {
+        "cvar": 2.6299033896545057,
+        "realised_harm": 1.3710090739483982,
+        "arrival": 11.267678205496795
+      },
+      "best_hour": {
+        "cvar": 0.0,
+        "arrival": 3.767678205496797,
+        "realised_harm": 0.0
+      },
+      "best_hour_and_path": {
+        "cvar": 0.0,
+        "arrival": 3.767678205496797,
+        "realised_harm": 0.0
+      }
+    },
+    {
+      "issue_date": "2026-05-27",
+      "depot": "Jaisalmer",
+      "village_id": "43214",
+      "original_fastest": {
+        "cvar": 0.0,
+        "arrival": 3.2550798585029463,
+        "realised_harm": 0.0
+      },
+      "fixed_11_ist": {
+        "cvar": 6.26520250998739,
+        "realised_harm": 0.6038127390600544,
+        "arrival": 8.755079858502945
+      },
+      "daytime_mean_ist": {
+        "cvar": 6.936802566900756,
+        "realised_harm": 1.8972908624979796,
+        "arrival": 10.755079858502944
+      },
+      "best_hour": {
+        "cvar": 0.0,
+        "arrival": 3.2550798585029463,
+        "realised_harm": 0.0
+      },
+      "best_hour_and_path": {
+        "cvar": 0.0,
+        "arrival": 3.2550798585029463,
+        "realised_harm": 0.0
+      }
+    },
+    {
+      "issue_date": "2026-05-27",
+      "depot": "Jaisalmer",
+      "village_id": "42962",
+      "original_fastest": {
+        "cvar": 0.0,
+        "arrival": 2.835814610090098,
+        "realised_harm": 0.0
+      },
+      "fixed_11_ist": {
+        "cvar": 5.925529809037392,
+        "realised_harm": 0.5279752597928532,
+        "arrival": 8.335814610090097
+      },
+      "daytime_mean_ist": {
+        "cvar": 6.706864141518057,
+        "realised_harm": 1.6968034109303964,
+        "arrival": 10.335814610090097
+      },
+      "best_hour": {
+        "cvar": 0.0,
+        "arrival": 2.835814610090098,
+        "realised_harm": 0.0
+      },
+      "best_hour_and_path": {
+        "cvar": 0.0,
+        "arrival": 2.835814610090098,
+        "realised_harm": 0.0
+      }
+    },
+    {
+      "issue_date": "2026-05-27",
+      "depot": "Jaisalmer",
+      "village_id": "46810",
+      "original_fastest": {
+        "cvar": 0.0,
+        "arrival": 3.587989849276899,
+        "realised_harm": 0.0
+      },
+      "fixed_11_ist": {
+        "cvar": 3.586243711951808,
+        "realised_harm": 0.08403094353559189,
+        "arrival": 9.0879898492769
+      },
+      "daytime_mean_ist": {
+        "cvar": 4.509528335183518,
+        "realised_harm": 1.709547821929075,
+        "arrival": 11.087989849276898
+      },
+      "best_hour": {
+        "cvar": 0.0,
+        "arrival": 3.587989849276899,
+        "realised_harm": 0.0
+      },
+      "best_hour_and_path": {
+        "cvar": 0.0,
+        "arrival": 3.587989849276899,
+        "realised_harm": 0.0
+      }
+    },
+    {
+      "issue_date": "2026-05-27",
+      "depot": "Jodhpur",
+      "village_id": "25152",
+      "original_fastest": {
+        "cvar": 0.0,
+        "arrival": 3.493730864239848,
+        "realised_harm": 0.0
+      },
+      "fixed_11_ist": {
+        "cvar": 3.2062431161724265,
+        "realised_harm": 0.3973666221491987,
+        "arrival": 8.993730864239849
+      },
+      "daytime_mean_ist": {
+        "cvar": 2.321776207901796,
+        "realised_harm": 1.0615967202214813,
+        "arrival": 10.993730864239849
+      },
+      "best_hour": {
+        "cvar": 0.0,
+        "arrival": 3.493730864239848,
+        "realised_harm": 0.0
+      },
+      "best_hour_and_path": {
+        "cvar": 0.0,
+        "arrival": 3.493730864239848,
+        "realised_harm": 0.0
+      }
+    },
+    {
+      "issue_date": "2026-05-28",
+      "depot": "Jaisalmer",
+      "village_id": "19261",
+      "original_fastest": {
+        "cvar": 0.0,
+        "arrival": 4.3580178254681705,
+        "realised_harm": 0.0
+      },
+      "fixed_11_ist": {
+        "cvar": 4.257351608717011,
+        "realised_harm": 0.21967690906655502,
+        "arrival": 9.858017825468172
+      },
+      "daytime_mean_ist": {
+        "cvar": 3.834895483229906,
+        "realised_harm": 2.267030391742617,
+        "arrival": 11.85801782546817
+      },
+      "best_hour": {
+        "cvar": 0.0,
+        "arrival": 4.3580178254681705,
+        "realised_harm": 0.0
+      },
+      "best_hour_and_path": {
+        "cvar": 0.0,
+        "arrival": 4.3580178254681705,
+        "realised_harm": 0.0
+      }
+    },
+    {
+      "issue_date": "2026-05-28",
+      "depot": "Barmer",
+      "village_id": "43479",
+      "original_fastest": {
+        "cvar": 0.0,
+        "arrival": 3.629246717164364,
+        "realised_harm": 0.0
+      },
+      "fixed_11_ist": {
+        "cvar": 3.16941010623294,
+        "realised_harm": 0.0,
+        "arrival": 9.129246717164364
+      },
+      "daytime_mean_ist": {
+        "cvar": 2.55102002662236,
+        "realised_harm": 1.7309097279501109,
+        "arrival": 11.129246717164364
+      },
+      "best_hour": {
+        "cvar": 0.0,
+        "arrival": 3.629246717164364,
+        "realised_harm": 0.0
+      },
+      "best_hour_and_path": {
+        "cvar": 0.0,
+        "arrival": 3.629246717164364,
+        "realised_harm": 0.0
+      }
+    },
+    {
+      "issue_date": "2026-05-28",
+      "depot": "Bikaner",
+      "village_id": "38501",
+      "original_fastest": {
+        "cvar": 0.0,
+        "arrival": 2.063658378420538,
+        "realised_harm": 0.0
+      },
+      "fixed_11_ist": {
+        "cvar": 3.1596284313540077,
+        "realised_harm": 0.5534226933297244,
+        "arrival": 7.563658378420538
+      },
+      "daytime_mean_ist": {
+        "cvar": 4.6810537964243695,
+        "realised_harm": 1.262553861193168,
+        "arrival": 9.56365837842054
+      },
+      "best_hour": {
+        "cvar": 0.0,
+        "arrival": 2.063658378420538,
+        "realised_harm": 0.0
+      },
+      "best_hour_and_path": {
+        "cvar": 0.0,
+        "arrival": 2.063658378420538,
+        "realised_harm": 0.0
+      }
+    },
+    {
+      "issue_date": "2026-05-28",
+      "depot": "Jodhpur",
+      "village_id": "30757",
+      "original_fastest": {
+        "cvar": 0.0,
+        "arrival": 1.7896910444503795,
+        "realised_harm": 0.0
+      },
+      "fixed_11_ist": {
+        "cvar": 1.2116768961195292,
+        "realised_harm": 0.0,
+        "arrival": 7.289691044450379
+      },
+      "daytime_mean_ist": {
+        "cvar": 1.2276446383345636,
+        "realised_harm": 0.6673708351876901,
+        "arrival": 9.289691044450379
+      },
+      "best_hour": {
+        "cvar": 0.0,
+        "arrival": 1.7896910444503795,
+        "realised_harm": 0.0
+      },
+      "best_hour_and_path": {
+        "cvar": 0.0,
+        "arrival": 1.7896910444503795,
+        "realised_harm": 0.0
+      }
+    },
+    {
+      "issue_date": "2026-05-28",
+      "depot": "Bikaner",
+      "village_id": "18950",
+      "original_fastest": {
+        "cvar": 0.0,
+        "arrival": 2.2459596230148318,
+        "realised_harm": 0.0
+      },
+      "fixed_11_ist": {
+        "cvar": 2.175192547920637,
+        "realised_harm": 0.0,
+        "arrival": 7.745959623014831
+      },
+      "daytime_mean_ist": {
+        "cvar": 2.1065310434457625,
+        "realised_harm": 0.867724273643956,
+        "arrival": 9.74595962301483
+      },
+      "best_hour": {
+        "cvar": 0.0,
+        "arrival": 2.2459596230148318,
+        "realised_harm": 0.0
+      },
+      "best_hour_and_path": {
+        "cvar": 0.0,
+        "arrival": 2.2459596230148318,
+        "realised_harm": 0.0
+      }
+    },
+    {
+      "issue_date": "2026-05-28",
+      "depot": "Jodhpur",
+      "village_id": "33546",
+      "original_fastest": {
+        "cvar": 0.0,
+        "arrival": 3.767678205496797,
+        "realised_harm": 0.0
+      },
+      "fixed_11_ist": {
+        "cvar": 2.9086414556770235,
+        "realised_harm": 0.0,
+        "arrival": 9.267678205496797
+      },
+      "daytime_mean_ist": {
+        "cvar": 2.469929649823318,
+        "realised_harm": 0.23171991665651426,
+        "arrival": 11.267678205496795
+      },
+      "best_hour": {
+        "cvar": 0.0,
+        "arrival": 3.767678205496797,
+        "realised_harm": 0.0
+      },
+      "best_hour_and_path": {
+        "cvar": 0.0,
+        "arrival": 3.767678205496797,
+        "realised_harm": 0.0
+      }
+    },
+    {
+      "issue_date": "2026-05-28",
+      "depot": "Jaisalmer",
+      "village_id": "43214",
+      "original_fastest": {
+        "cvar": 0.0,
+        "arrival": 3.2550798585029463,
+        "realised_harm": 0.0
+      },
+      "fixed_11_ist": {
+        "cvar": 3.3001609688045552,
+        "realised_harm": 0.5132695146778379,
+        "arrival": 8.755079858502945
+      },
+      "daytime_mean_ist": {
+        "cvar": 3.2347063153704423,
+        "realised_harm": 1.8688516464497011,
+        "arrival": 10.755079858502944
+      },
+      "best_hour": {
+        "cvar": 0.0,
+        "arrival": 3.2550798585029463,
+        "realised_harm": 0.0
+      },
+      "best_hour_and_path": {
+        "cvar": 0.0,
+        "arrival": 3.2550798585029463,
+        "realised_harm": 0.0
+      }
+    },
+    {
+      "issue_date": "2026-05-28",
+      "depot": "Jaisalmer",
+      "village_id": "42962",
+      "original_fastest": {
+        "cvar": 0.0,
+        "arrival": 2.835814610090098,
+        "realised_harm": 0.0
+      },
+      "fixed_11_ist": {
+        "cvar": 3.135744572518634,
+        "realised_harm": 0.267656943394648,
+        "arrival": 8.335814610090097
+      },
+      "daytime_mean_ist": {
+        "cvar": 3.0145393375212475,
+        "realised_harm": 1.6468154402123558,
+        "arrival": 10.335814610090097
+      },
+      "best_hour": {
+        "cvar": 0.0,
+        "arrival": 2.835814610090098,
+        "realised_harm": 0.0
+      },
+      "best_hour_and_path": {
+        "cvar": 0.0,
+        "arrival": 2.835814610090098,
+        "realised_harm": 0.0
+      }
+    },
+    {
+      "issue_date": "2026-05-28",
+      "depot": "Jaisalmer",
+      "village_id": "46810",
+      "original_fastest": {
+        "cvar": 0.0,
+        "arrival": 3.587989849276899,
+        "realised_harm": 0.0
+      },
+      "fixed_11_ist": {
+        "cvar": 3.793842014388142,
+        "realised_harm": 0.05197425188219368,
+        "arrival": 9.0879898492769
+      },
+      "daytime_mean_ist": {
+        "cvar": 3.026835336523723,
+        "realised_harm": 1.9710530252306646,
+        "arrival": 11.087989849276898
+      },
+      "best_hour": {
+        "cvar": 0.0,
+        "arrival": 3.587989849276899,
+        "realised_harm": 0.0
+      },
+      "best_hour_and_path": {
+        "cvar": 0.0,
+        "arrival": 3.587989849276899,
+        "realised_harm": 0.0
+      }
+    },
+    {
+      "issue_date": "2026-05-28",
+      "depot": "Jodhpur",
+      "village_id": "25152",
+      "original_fastest": {
+        "cvar": 0.0,
+        "arrival": 3.493730864239848,
+        "realised_harm": 0.0
+      },
+      "fixed_11_ist": {
+        "cvar": 2.610904007612113,
+        "realised_harm": 0.0,
+        "arrival": 8.993730864239849
+      },
+      "daytime_mean_ist": {
+        "cvar": 2.143941585555754,
+        "realised_harm": 0.23171991665651426,
+        "arrival": 10.993730864239849
+      },
+      "best_hour": {
+        "cvar": 0.0,
+        "arrival": 3.493730864239848,
+        "realised_harm": 0.0
+      },
+      "best_hour_and_path": {
+        "cvar": 0.0,
+        "arrival": 3.493730864239848,
+        "realised_harm": 0.0
+      }
+    },
+    {
+      "issue_date": "2026-05-29",
+      "depot": "Jaisalmer",
+      "village_id": "19261",
+      "original_fastest": {
+        "cvar": 0.0,
+        "arrival": 4.3580178254681705,
+        "realised_harm": 0.0
+      },
+      "fixed_11_ist": {
+        "cvar": 4.257351608717011,
+        "realised_harm": 0.0,
+        "arrival": 9.858017825468172
+      },
+      "daytime_mean_ist": {
+        "cvar": 3.9736367238263854,
+        "realised_harm": 0.44304320187430063,
+        "arrival": 11.85801782546817
+      },
+      "best_hour": {
+        "cvar": 0.0,
+        "arrival": 4.3580178254681705,
+        "realised_harm": 0.0
+      },
+      "best_hour_and_path": {
+        "cvar": 0.0,
+        "arrival": 4.3580178254681705,
+        "realised_harm": 0.0
+      }
+    },
+    {
+      "issue_date": "2026-05-29",
+      "depot": "Barmer",
+      "village_id": "43479",
+      "original_fastest": {
+        "cvar": 0.0,
+        "arrival": 3.629246717164364,
+        "realised_harm": 0.0
+      },
+      "fixed_11_ist": {
+        "cvar": 3.4405164622172895,
+        "realised_harm": 0.0,
+        "arrival": 9.129246717164364
+      },
+      "daytime_mean_ist": {
+        "cvar": 3.117356211139359,
+        "realised_harm": 0.0,
+        "arrival": 11.129246717164364
+      },
+      "best_hour": {
+        "cvar": 0.0,
+        "arrival": 3.629246717164364,
+        "realised_harm": 0.0
+      },
+      "best_hour_and_path": {
+        "cvar": 0.0,
+        "arrival": 3.629246717164364,
+        "realised_harm": 0.0
+      }
+    },
+    {
+      "issue_date": "2026-05-29",
+      "depot": "Bikaner",
+      "village_id": "38501",
+      "original_fastest": {
+        "cvar": 0.0,
+        "arrival": 2.063658378420538,
+        "realised_harm": 0.0
+      },
+      "fixed_11_ist": {
+        "cvar": 1.9875197482639826,
+        "realised_harm": 0.0,
+        "arrival": 7.563658378420538
+      },
+      "daytime_mean_ist": {
+        "cvar": 2.61182463864828,
+        "realised_harm": 0.0,
+        "arrival": 9.56365837842054
+      },
+      "best_hour": {
+        "cvar": 0.0,
+        "arrival": 2.063658378420538,
+        "realised_harm": 0.0
+      },
+      "best_hour_and_path": {
+        "cvar": 0.0,
+        "arrival": 2.063658378420538,
+        "realised_harm": 0.0
+      }
+    },
+    {
+      "issue_date": "2026-05-29",
+      "depot": "Jodhpur",
+      "village_id": "30757",
+      "original_fastest": {
+        "cvar": 0.0,
+        "arrival": 1.7896910444503795,
+        "realised_harm": 0.0
+      },
+      "fixed_11_ist": {
+        "cvar": 1.065653452951125,
+        "realised_harm": 0.0,
+        "arrival": 7.289691044450379
+      },
+      "daytime_mean_ist": {
+        "cvar": 1.1710670778200947,
+        "realised_harm": 0.0110600933649751,
+        "arrival": 9.289691044450379
+      },
+      "best_hour": {
+        "cvar": 0.0,
+        "arrival": 1.7896910444503795,
+        "realised_harm": 0.0
+      },
+      "best_hour_and_path": {
+        "cvar": 0.0,
+        "arrival": 1.7896910444503795,
+        "realised_harm": 0.0
+      }
+    },
+    {
+      "issue_date": "2026-05-29",
+      "depot": "Bikaner",
+      "village_id": "18950",
+      "original_fastest": {
+        "cvar": 0.0,
+        "arrival": 2.2459596230148318,
+        "realised_harm": 0.0
+      },
+      "fixed_11_ist": {
+        "cvar": 1.3613840823488763,
+        "realised_harm": 0.0,
+        "arrival": 7.745959623014831
+      },
+      "daytime_mean_ist": {
+        "cvar": 1.3428360073225365,
+        "realised_harm": 0.0,
+        "arrival": 9.74595962301483
+      },
+      "best_hour": {
+        "cvar": 0.0,
+        "arrival": 2.2459596230148318,
+        "realised_harm": 0.0
+      },
+      "best_hour_and_path": {
+        "cvar": 0.0,
+        "arrival": 2.2459596230148318,
+        "realised_harm": 0.0
+      }
+    },
+    {
+      "issue_date": "2026-05-29",
+      "depot": "Jodhpur",
+      "village_id": "33546",
+      "original_fastest": {
+        "cvar": 0.0,
+        "arrival": 3.767678205496797,
+        "realised_harm": 0.0
+      },
+      "fixed_11_ist": {
+        "cvar": 0.8470726384129285,
+        "realised_harm": 0.0,
+        "arrival": 9.267678205496797
+      },
+      "daytime_mean_ist": {
+        "cvar": 1.201706546040703,
+        "realised_harm": 0.23662284368041073,
+        "arrival": 11.267678205496795
+      },
+      "best_hour": {
+        "cvar": 0.0,
+        "arrival": 3.767678205496797,
+        "realised_harm": 0.0
+      },
+      "best_hour_and_path": {
+        "cvar": 0.0,
+        "arrival": 3.767678205496797,
+        "realised_harm": 0.0
+      }
+    },
+    {
+      "issue_date": "2026-05-29",
+      "depot": "Jaisalmer",
+      "village_id": "43214",
+      "original_fastest": {
+        "cvar": 0.0,
+        "arrival": 3.2550798585029463,
+        "realised_harm": 0.0
+      },
+      "fixed_11_ist": {
+        "cvar": 3.0993528580577108,
+        "realised_harm": 0.0,
+        "arrival": 8.755079858502945
+      },
+      "daytime_mean_ist": {
+        "cvar": 3.3214743703113503,
+        "realised_harm": 0.5359859805050875,
+        "arrival": 10.755079858502944
+      },
+      "best_hour": {
+        "cvar": 0.0,
+        "arrival": 3.2550798585029463,
+        "realised_harm": 0.0
+      },
+      "best_hour_and_path": {
+        "cvar": 0.0,
+        "arrival": 3.2550798585029463,
+        "realised_harm": 0.0
+      }
+    },
+    {
+      "issue_date": "2026-05-29",
+      "depot": "Jaisalmer",
+      "village_id": "42962",
+      "original_fastest": {
+        "cvar": 0.0,
+        "arrival": 2.835814610090098,
+        "realised_harm": 0.0
+      },
+      "fixed_11_ist": {
+        "cvar": 2.847073668547947,
+        "realised_harm": 0.0,
+        "arrival": 8.335814610090097
+      },
+      "daytime_mean_ist": {
+        "cvar": 3.2138139004710835,
+        "realised_harm": 0.5290059767743654,
+        "arrival": 10.335814610090097
+      },
+      "best_hour": {
+        "cvar": 0.0,
+        "arrival": 2.835814610090098,
+        "realised_harm": 0.0
+      },
+      "best_hour_and_path": {
+        "cvar": 0.0,
+        "arrival": 2.835814610090098,
+        "realised_harm": 0.0
+      }
+    },
+    {
+      "issue_date": "2026-05-29",
+      "depot": "Jaisalmer",
+      "village_id": "46810",
+      "original_fastest": {
+        "cvar": 0.0,
+        "arrival": 3.587989849276899,
+        "realised_harm": 0.0
+      },
+      "fixed_11_ist": {
+        "cvar": 3.9034915512587487,
+        "realised_harm": 0.0,
+        "arrival": 9.0879898492769
+      },
+      "daytime_mean_ist": {
+        "cvar": 4.250755719824098,
+        "realised_harm": 0.18018345835079133,
+        "arrival": 11.087989849276898
+      },
+      "best_hour": {
+        "cvar": 0.0,
+        "arrival": 3.587989849276899,
+        "realised_harm": 0.0
+      },
+      "best_hour_and_path": {
+        "cvar": 0.0,
+        "arrival": 3.587989849276899,
+        "realised_harm": 0.0
+      }
+    },
+    {
+      "issue_date": "2026-05-29",
+      "depot": "Jodhpur",
+      "village_id": "25152",
+      "original_fastest": {
+        "cvar": 0.0,
+        "arrival": 3.493730864239848,
+        "realised_harm": 0.0
+      },
+      "fixed_11_ist": {
+        "cvar": 0.10226962156427279,
+        "realised_harm": 0.0,
+        "arrival": 8.993730864239849
+      },
+      "daytime_mean_ist": {
+        "cvar": 0.8966146840660657,
+        "realised_harm": 0.23662284368041073,
+        "arrival": 10.993730864239849
+      },
+      "best_hour": {
+        "cvar": 0.0,
+        "arrival": 3.493730864239848,
+        "realised_harm": 0.0
+      },
+      "best_hour_and_path": {
+        "cvar": 0.0,
+        "arrival": 3.493730864239848,
+        "realised_harm": 0.0
+      }
+    }
+  ]
+}
