@@ -21,9 +21,9 @@ from arrakis.models.backtest import issue_features
 from arrakis.models.pipeline import prepare
 from arrakis.models.splits import issue_dates, years_for
 from arrakis.routing.cvar import route_harms
-from arrakis.routing.graph import corridor, load_graph
+from arrakis.routing.graph import load_graph
 from arrakis.routing.plan import plan
-from arrakis.routing.td_dijkstra import tail_rate, warm_search
+from arrakis.routing.td_dijkstra import tail_rate
 
 
 def calibration_residual_maps(ds: Any, anomaly: Any, forecast: dict[int, Any],
@@ -101,42 +101,70 @@ def realised_rates(hourly_path: Path, issue: date, harm: dict, shape: tuple[int,
         return hourly_harm_rate(selected.values.reshape(horizon, -1), harm)[None, :, :]
 
 
-def select_pairs(villages: Any, graph: Any, depots: list[dict], config: dict) -> list[dict]:
+def select_pairs(villages: Any, graph: Any, depots: list[dict],
+                 config: dict, sample: bool = True) -> tuple[list[dict], dict[str, int]]:
+    """Snap real locations to major roads and sample connected trips."""
     import pandas as pd
     from scipy.sparse import csr_matrix
     from scipy.sparse.csgraph import connected_components
+    from scipy.spatial import cKDTree
 
-    valid = villages[villages.snap_node.notna()].copy()
-    order = np.argsort(graph.node_id)
-    sorted_id = graph.node_id[order]
-    ids = valid.snap_node.astype(np.int64).to_numpy()
-    positions = np.searchsorted(sorted_id, ids)
-    in_graph = positions < len(sorted_id)
-    candidate_positions = np.flatnonzero(in_graph)
-    in_graph[candidate_positions] = sorted_id[positions[candidate_positions]] == ids[candidate_positions]
-    valid = valid.iloc[np.flatnonzero(in_graph)].copy()
-    node_index = order[positions[in_graph]]
+    if villages.crs is None:
+        raise ValueError("village table has no coordinate reference system")
+    points = villages.to_crs("EPSG:4326")
+    scale = np.cos(np.deg2rad(np.mean(graph.lat)))
+    tree = cKDTree(np.column_stack((graph.lon * scale, graph.lat)))
+    xy = np.column_stack((points.geometry.x * scale, points.geometry.y))
+    _, node_index = tree.query(xy)
+    village_last_mile = config["km_per_degree"] * np.hypot(
+        (graph.lon[node_index] - points.geometry.x.to_numpy()) * scale,
+        graph.lat[node_index] - points.geometry.y.to_numpy())
     adjacency = csr_matrix((np.ones(len(graph.source), dtype=np.int8),
                             (graph.source, graph.target)), shape=(len(graph.node_id),) * 2)
     _, component = connected_components(adjacency, directed=True, connection="strong")
-    pool = []
+    pool: list[dict] = []
+    connected_counts: dict[str, int] = {}
     for depot in depots:
-        origin = graph.nearest(float(depot["lat"]), float(depot["lon"]))
-        scale = np.cos(np.deg2rad(float(depot["lat"])))
-        distance = config["km_per_degree"] * np.hypot((graph.lon[node_index] - graph.lon[origin]) * scale,
-                                    graph.lat[node_index] - graph.lat[origin])
-        for row, target, km in zip(valid.itertuples(), node_index, distance, strict=True):
-            if (config["minimum_pair_km"] < km <= config["maximum_pair_km"] and
-                    component[int(target)] == component[origin]):
-                pool.append({"depot": depot["district"], "village_id": str(row.OBJECTID),
-                             "origin": origin, "destination": int(target),
-                             "distance_km": float(km),
-                             "population_unknown": bool(pd.isna(getattr(row, "population", np.nan)))})
+        _, origin = tree.query([float(depot["lon"]) * scale, float(depot["lat"])])
+        origin = int(origin)
+        depot_km = float(config["km_per_degree"] * np.hypot(
+            (graph.lon[origin] - float(depot["lon"])) * scale,
+            graph.lat[origin] - float(depot["lat"])))
+        connected = component[node_index] == component[origin]
+        connected_counts[depot["district"]] = int(connected.sum())
+        distance = config["km_per_degree"] * np.hypot(
+            (graph.lon[node_index] - graph.lon[origin]) * scale,
+            graph.lat[node_index] - graph.lat[origin])
+        for index in np.flatnonzero(connected & (distance > config["minimum_pair_km"]) &
+                                    (distance <= config["maximum_pair_km"])):
+            row = points.iloc[int(index)]
+            village_km = float(village_last_mile[index])
+            pool.append({"depot": depot["district"], "village_id": str(row.OBJECTID),
+                         "origin": origin, "destination": int(node_index[index]),
+                         "distance_km": float(distance[index]),
+                         "depot_last_mile_km": depot_km,
+                         "village_last_mile_km": village_km,
+                         "last_mile_hours": (depot_km + village_km) /
+                         config["last_mile_speed_kmh"],
+                         "population_unknown": bool(pd.isna(row.get("population", np.nan)))})
+    if not sample:
+        return pool, connected_counts
     if len(pool) < config["minimum_pairs"]:
         raise ValueError("fewer than required real depot-village pairs exceed 100 km")
-    chosen = np.random.default_rng(config["seed"]).choice(
-        len(pool), size=config["minimum_pairs"], replace=False)
-    return [pool[int(index)] for index in chosen]
+    rng = np.random.default_rng(config["seed"])
+    chosen: list[int] = []
+    for depot in depots:
+        eligible = [index for index, pair in enumerate(pool)
+                    if pair["depot"] == depot["district"]]
+        if not eligible:
+            raise ValueError(f"no connected >100 km villages for {depot['district']}")
+        chosen.append(int(rng.choice(eligible)))
+    if len(chosen) > config["minimum_pairs"]:
+        raise ValueError("pair budget is smaller than the number of depots")
+    remaining = np.setdiff1d(np.arange(len(pool)), chosen)
+    chosen.extend(int(index) for index in rng.choice(
+        remaining, size=config["minimum_pairs"] - len(chosen), replace=False))
+    return [pool[index] for index in chosen], connected_counts
 
 
 def run_ablation(root: Path, split: dict, router: dict, conformal: dict,
@@ -145,11 +173,14 @@ def run_ablation(root: Path, split: dict, router: dict, conformal: dict,
     import lightgbm as lgb
     import pandas as pd
 
-    graph = load_graph(Path("data/processed/roads_graph.npz"), era5["grid"], era5["study_box"])
-    villages = pd.read_parquet(load_verified(Path("data/processed/villages.parquet")))
-    pairs = select_pairs(villages, graph, depots, router)
+    import geopandas as gpd
+
+    graph = load_graph(root / "pr11/roads_graph_major.npz", era5["grid"],
+                       era5["study_box"], root / "pr11/roads_graph_major_manifest.json")
+    villages = gpd.read_parquet(load_verified(Path("data/processed/villages.parquet")))
+    pairs, connected_counts = select_pairs(villages, graph, depots, router)
     ds = load_era5(root / "pr04/era5_daily.zarr").load()
-    normal, anomaly, heat, _ = prepare(ds)
+    normal, anomaly, _, _ = prepare(ds)
     ranges = monthly_diurnal_range(ds, harm["range_base_years"])
     forecast = {lead: lgb.Booster(model_file=str(load_verified(
         root / f"pr08/models/lead_{lead}.txt"))) for lead in router["scenario_leads"]}
@@ -157,13 +188,12 @@ def run_ablation(root: Path, split: dict, router: dict, conformal: dict,
         root / f"pr09/scale_models/lead_{lead}.txt"))) for lead in router["scenario_leads"]}
     _, maps = calibration_residual_maps(ds, anomaly, forecast, scales, split, conformal,
                                          (era5["grid"]["n_lat"], era5["grid"]["n_lon"]))
-    window = split["replay_window"]
-    issue_days = [day for day in issue_dates(ds.time.values, years_for(split, "replay"), split)
-                  if window["start"] <= day.isoformat() <= window["end"] and
-                  bool(heat.sel(time=day.isoformat()).compute().values.any())]
-    if not issue_days:
-        raise ValueError("replay window has no real labelled heat-wave days")
-    print(f"Routing {len(pairs)} pairs across {len(issue_days)} heat-wave issue days", flush=True)
+    available = set(issue_dates(ds.time.values, years_for(split, "replay"), split))
+    issue_days = [date.fromisoformat(str(day)) for day in router["ablation_issue_days"]]
+    if not set(issue_days) <= available:
+        raise ValueError("configured ablation issue date absent from verified ERA5 store")
+    print(f"Routing {len(pairs)} pairs across {len(issue_days)} issue days; "
+          f"connected villages by depot: {connected_counts}", flush=True)
     output = []
     timings = []
     checkpoint.mkdir(parents=True, exist_ok=True)
@@ -171,9 +201,11 @@ def run_ablation(root: Path, split: dict, router: dict, conformal: dict,
         "config/router.yaml", "engine/arrakis/routing/graph.py",
         "engine/arrakis/routing/td_dijkstra.py", "engine/arrakis/routing/candidates.py",
         "engine/arrakis/routing/cvar.py", "engine/arrakis/routing/plan.py",
-        "engine/arrakis/routing/ablation.py", "data/MANIFEST.json",
+        "engine/arrakis/routing/ablation.py", "data/processed/villages.parquet",
         "config/era5.yaml", "config/splits.yaml", "config/conformal.yaml",
-        "config/harm.yaml", "config/depots.yaml"))
+        "config/harm.yaml", "config/depots.yaml", root / "pr11/roads_graph_major.npz",
+        *(root / f"pr08/models/lead_{lead}.txt" for lead in router["scenario_leads"]),
+        *(root / f"pr09/scale_models/lead_{lead}.txt" for lead in router["scenario_leads"])))
         .encode("ascii")).hexdigest()
     for index, issue in enumerate(issue_days):
         path = checkpoint / f"{issue.isoformat()}_{fingerprint[:12]}.json"
@@ -185,11 +217,13 @@ def run_ablation(root: Path, split: dict, router: dict, conformal: dict,
             output.extend(saved["rows"])
             timings.extend(saved["timings"])
             continue
-        rate_path = checkpoint.parent / "benchmark_rates.npy"
-        rate_manifest = checkpoint.parent / "benchmark_rates_manifest.json"
-        if index == 0 and rate_path.exists() != rate_manifest.exists():
-            raise ValueError("benchmark rate cube and its manifest must both exist")
-        if index == 0 and rate_path.exists() and rate_manifest.exists():
+        rate_path = checkpoint.parent / f"rates_{issue.isoformat()}.npy"
+        rate_manifest = checkpoint.parent / f"rates_{issue.isoformat()}_manifest.json"
+        if rate_path.exists() and not rate_manifest.exists():
+            rate_path.unlink() # Interrupted, unverified output; recompute.
+        if rate_manifest.exists() and not rate_path.exists():
+            raise ValueError("rate manifest exists without its data file")
+        if rate_path.exists() and rate_manifest.exists():
             rates = np.load(load_verified(rate_path, rate_manifest), allow_pickle=False)
             print(f"Reusing verified scenario rates for {issue}", flush=True)
             if read_manifest(rate_manifest)["entries"][0]["period"] != issue.isoformat():
@@ -201,19 +235,19 @@ def run_ablation(root: Path, split: dict, router: dict, conformal: dict,
         else:
             rates = scenario_rate_cube(issue, ds, normal, anomaly, ranges, forecast, scales,
                                        maps, split, conformal, router, harm)
-        if index == 0:
-            if not rate_path.exists():
-                np.save(rate_path, rates)
-                write_manifest({"entries": [{"path": "arrakis/pr11/benchmark_rates.npy",
-                    "sha256": sha256_file(rate_path), "source_url":
-                    era5["earth_engine"]["daily_source_url"], "licence": "Copernicus Licence",
-                    "retrieved_utc": pd.Timestamp.utcnow().isoformat().replace("+00:00", "Z"),
-                    "area": str(era5["study_box"]), "period": issue.isoformat()}]}, rate_manifest)
+        if not rate_path.exists():
+            np.save(rate_path, rates)
+            write_manifest({"entries": [{"path": f"arrakis/pr11/{rate_path.name}",
+                "sha256": sha256_file(rate_path), "source_url":
+                era5["earth_engine"]["daily_source_url"], "licence": "Copernicus Licence",
+                "retrieved_utc": pd.Timestamp.utcnow().isoformat().replace("+00:00", "Z"),
+                "area": str(era5["study_box"]), "period": issue.isoformat()}]}, rate_manifest)
         observed = realised_rates(root / "pr04/era5_hourly_2026-05-01_2026-06-30.nc",
                                   issue, harm, (ds.sizes["latitude"], ds.sizes["longitude"]),
                                   24 * max(router["scenario_leads"]))
+        risk_tail = tail_rate(rates, router["edge_tail_fraction"])
         day_rows, day_times = [], []
-        for pair_number, pair in enumerate(pairs[index::len(issue_days)]):
+        for pair_number, pair in enumerate(pairs):
             pair_path = checkpoint / (f"{issue.isoformat()}_{pair['depot']}_"
                                       f"{pair['village_id']}_{fingerprint[:12]}.json")
             pair_patch = checkpoint / f"{pair_path.stem}_manifest.json"
@@ -227,16 +261,9 @@ def run_ablation(root: Path, split: dict, router: dict, conformal: dict,
                     raise RuntimeError(f"cached plan took {saved_pair['seconds']:.2f} s, "
                                        "exceeding target; do not continue full ablation")
                 continue
-            if index == pair_number == 0:
-                small, _, _ = corridor(graph, pair["origin"], pair["destination"],
-                                        router["corridor_stretch"], router["corridor_padding_km"],
-                                        router["km_per_degree"])
-                warm_seconds = warm_search(small, tail_rate(rates, router["edge_tail_fraction"]),
-                                           router)
-                print(f"Router compile warm-up: {warm_seconds:.2f} s", flush=True)
-                print("Timing one real route plan before the full ablation", flush=True)
             started = time.perf_counter()
-            decision = plan(graph, pair["origin"], pair["destination"], rates, router)
+            decision = plan(graph, pair["origin"], pair["destination"], rates, router,
+                            risk_tail=risk_tail)
             seconds = time.perf_counter() - started
             day_times.append(seconds)
             small = decision["graph"]
@@ -244,10 +271,13 @@ def run_ablation(root: Path, split: dict, router: dict, conformal: dict,
             for name in ("fastest_hour", "timing_only", "timing_and_path"):
                 option = decision[name]
                 actual, _ = route_harms(small, option["route"], option["departure_hour"], observed)
-                variants[name] = {"cvar": option["cvar_harm"], "arrival": option["arrival_hour"],
+                variants[name] = {"cvar": option["cvar_harm"],
+                                  "arrival": option["arrival_hour"] + pair["last_mile_hours"],
                                   "realised_harm": float(actual[0])}
             row = {**pair, "issue_date": issue.isoformat(), "variants": variants,
-                   "candidate_count_used": decision["candidate_count_used"]}
+                   "candidate_count_used": decision["candidate_count_used"],
+                   "corridor_nodes": decision["corridor_nodes"],
+                   "corridor_edges": decision["corridor_edges"]}
             day_rows.append(row)
             pair_path.write_text(json.dumps({"row": row, "seconds": seconds,
                                              "routing_fingerprint": fingerprint}, indent=2))
@@ -256,8 +286,8 @@ def run_ablation(root: Path, split: dict, router: dict, conformal: dict,
                 era5["earth_engine"]["daily_source_url"], "licence": "Copernicus Licence",
                 "retrieved_utc": pd.Timestamp.utcnow().isoformat().replace("+00:00", "Z"),
                 "area": str(era5["study_box"]), "period": issue.isoformat()}]}, pair_patch)
-            print(f"Completed pair {len(output) + len(day_rows)}/{router['minimum_pairs']}: "
-                  f"{seconds:.2f} s", flush=True)
+            print(f"Completed pair-day {len(output) + len(day_rows)}/"
+                  f"{router['minimum_pairs'] * len(issue_days)}: {seconds:.2f} s", flush=True)
             if seconds >= router["plan_target_seconds"]:
                 raise RuntimeError(f"one plan took {seconds:.2f} s, exceeding target; "
                                    "do not continue full ablation")
@@ -270,9 +300,10 @@ def run_ablation(root: Path, split: dict, router: dict, conformal: dict,
             "area": str(era5["study_box"]), "period": issue.isoformat()}]}, patch)
         output.extend(day_rows)
         timings.extend(day_times)
-    if len(output) < router["minimum_pairs"]:
-        raise ValueError("fewer than required pairs were evaluated")
-    return {"rows": output, "plan_seconds": timings, "pair_count": len(output),
+    if len(output) != router["minimum_pairs"] * len(issue_days):
+        raise ValueError("fewer than required pair-days were evaluated")
+    return {"rows": output, "plan_seconds": timings, "pair_count": len(pairs),
+            "evaluated_pairs": len(output), "connected_villages_by_depot": connected_counts,
             "heatwave_issue_days": [day.isoformat() for day in issue_days],
             "scenario_count": router["scenario_count_report"],
             "calibration_maps_per_lead": {lead: len(values) for lead, values in maps.items()}}
@@ -281,7 +312,17 @@ def run_ablation(root: Path, split: dict, router: dict, conformal: dict,
 def summarize(result: dict) -> dict:
     """Real ablation medians and quartiles, with timing-only versus path gain."""
     rows = result["rows"]
-    summary = {"pair_count": len(rows), "heatwave_issue_days": result["heatwave_issue_days"],
+    summary = {"pair_count": result["pair_count"], "evaluated_pairs": len(rows),
+               "benchmark": result.get("benchmark"),
+               "issue_day_count": len(result["heatwave_issue_days"]),
+               "heatwave_issue_days": result["heatwave_issue_days"],
+               "connected_villages_by_depot": result["connected_villages_by_depot"],
+               "corridor_nodes_min_max": [min(row["corridor_nodes"] for row in rows),
+                                          max(row["corridor_nodes"] for row in rows)],
+               "corridor_edges_min_max": [min(row["corridor_edges"] for row in rows),
+                                          max(row["corridor_edges"] for row in rows)],
+               "last_mile_km_median": float(np.median([
+                   row["depot_last_mile_km"] + row["village_last_mile_km"] for row in rows])),
                "scenario_count": result["scenario_count"],
                "calibration_maps_per_lead": result["calibration_maps_per_lead"],
                "population_unknown_pairs": sum(row["population_unknown"] for row in rows),
@@ -318,10 +359,20 @@ def write_report(summary: dict, path: Path) -> None:
              "PR-10 cosine hourly shape had 2.342 C RMSE; realised harm uses real 2026 hourly data.",
              f"Scenarios per forecast: {summary['scenario_count']}, sampled with replacement from "
              f"2024 whole-day maps {summary['calibration_maps_per_lead']}.",
-             f"Real pairs: {summary['pair_count']}; population unknown: "
+             "Candidate search is a two-pass approximation: risk uses free-flow arrival hours. "
+             "Every candidate's final CVaR uses true edge arrival times over all scenarios.",
+             f"Real pairs: {summary['pair_count']}; evaluated pair-days: "
+             f"{summary['evaluated_pairs']}; population unknown: "
              f"{summary['population_unknown_pairs']}; issue days: {summary['heatwave_issue_days']}.",
+             f"Connected candidate villages by depot: {summary['connected_villages_by_depot']}.",
+             f"Corridor nodes min/max: {summary['corridor_nodes_min_max']}; "
+             f"edges min/max: {summary['corridor_edges_min_max']}.",
+             f"Median extra snap distance: {summary['last_mile_km_median']:.3f} km; "
+             "last-mile travel time uses config/router.yaml and is included in arrival; "
+             "harm scoring covers graph edges only.",
              f"One-plan median/max seconds: {summary['plan_seconds_median']:.3f}/"
-             f"{summary['plan_seconds_max']:.3f}.", "",
+             f"{summary['plan_seconds_max']:.3f}.",
+             f"Single-search and full-plan benchmark: {summary['benchmark']}", "",
              "| Variant | CVaR reduction median [Q25,Q75] vs fastest | "
              "Arrival increase h median [Q25,Q75] | Realised harm median |",
              "|---|---:|---:|---:|"]

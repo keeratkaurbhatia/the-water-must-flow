@@ -16,7 +16,7 @@ dev = ["ruff==0.11.2", "pytest==8.3.5", "pytest-cov==6.0.0", "httpx==0.28.1"]
 data = ["xarray==2025.1.2", "zarr==3.0.10", "numcodecs==0.15.1", "netCDF4==1.7.2", "numpy==2.2.3", "pandas==2.2.3", "matplotlib==3.10.0", "dask[array]==2025.1.0", "cdsapi==0.7.6", "PyYAML==6.0.2", "earthengine-api==1.7.57", "xee==0.0.14"]
 geo = ["geopandas==1.0.1", "shapely==2.0.7", "pyproj==3.7.0", "pyarrow==19.0.1", "networkx==3.4.2", "osmium==4.0.2", "scipy==1.15.1"]
 forecast = ["lightgbm==4.6.0", "pyarrow==19.0.1"]
-routing = ["numba==0.68.1"] # Python 3.11/3.13 and NumPy 2.2: https://numba.readthedocs.io/en/stable/user/installing.html
+routing = ["scipy==1.15.1"] # SciPy sparse C Dijkstra; source: https://docs.scipy.org/doc/scipy/reference/generated/scipy.sparse.csgraph.dijkstra.html
 
 [tool.setuptools]
 package-dir = {"" = "engine"}

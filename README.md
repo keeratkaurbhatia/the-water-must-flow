@@ -36,23 +36,27 @@ On Windows PowerShell, use the project venv directly; GNU Make is optional:
 & .\.venv\Scripts\python.exe tools/export_openapi.py
 ```
 
-PR-11 routing ablation runs in Colab via `notebooks/08_router_ablation.ipynb` after
-copying the manifest-matching PR-05 graph and village table from Drive. It writes
-`reports/routing_ablation.md` and `reports/pr11_summary.json`. Its plain-command
-route benchmark, after the notebook has written the scenario-rate checkpoint, is:
+PR-11 runs in Colab via `notebooks/08_router_ablation.ipynb`. It builds a separate
+major-road graph from the manifest-verified OSM PBF, runs 10 real depot-village
+pairs on three issue dates, then checkpoints the API route cache. The candidate
+search approximates time-dependent risk at free-flow arrival hours; the final
+CVaR score uses each edge's true arrival time. The benchmark prints real times
+against the two-second search and 90-second plan targets:
 
 ```powershell
-& .\.venv\Scripts\python.exe -m pip install -e '.[routing]'
+& .\.venv\Scripts\python.exe -m pip install -e '.[data,geo,forecast,routing]'
 $pair = (Get-Content reports/pr11_summary.json -Raw | ConvertFrom-Json).rows[0]
-& .\.venv\Scripts\python.exe tools/bench_route.py --rates X:\arrakis\pr11\benchmark_rates.npy --rates-manifest X:\arrakis\pr11\benchmark_rates_manifest.json --origin $pair.origin --destination $pair.destination
+& .\.venv\Scripts\python.exe tools/bench_route.py --rates X:\arrakis\pr11\rates_2026-05-27.npy --rates-manifest X:\arrakis\pr11\rates_2026-05-27_manifest.json --graph X:\arrakis\pr11\roads_graph_major.npz --graph-manifest X:\arrakis\pr11\roads_graph_major_manifest.json --origin $pair.origin --destination $pair.destination
 ```
 
-Use the paths where Drive is mounted locally and place the verified PR-05 files in
-`data/processed/`. The notebook now times one warmed plan before its full run,
-stops if that plan misses the five-second target, and saves each completed pair
-with a manifest sidecar. The original Python search took 23.47 seconds for one
-search on a 429,933-node real corridor; the compiled path requires a new real
-benchmark before making a speed claim. The nominal PR-09 90% intervals covered 80.74% on 2025, so
+Use the paths where Drive is mounted locally. The notebook stops after any plan
+over 90 seconds and saves each completed pair. In Colab, the plain command
+`python tools/precompute_routes.py` resumes the 4-depot, 10-village, 10-day
+cache; on Windows use `& .\.venv\Scripts\python.exe tools/precompute_routes.py --drive-root X:\arrakis`.
+Requests outside its manifest-verified cache raise `NotPrecomputed`.
+The original Python search took 23.47 seconds on a 429,933-node corridor;
+the reduced two-pass search requires a new real benchmark before any speed claim.
+The nominal PR-09 90% intervals covered 80.74% on 2025, so
 scenario tail estimates are exploratory and should not be presented as calibrated
 safety bounds. The `reproduce`, `demo`, `video`, and `deck` Make targets remain
 placeholders; they have no runnable plain-command equivalent yet.

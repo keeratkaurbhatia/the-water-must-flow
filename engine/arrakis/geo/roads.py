@@ -101,6 +101,7 @@ def edge_arrays(graph: Any) -> dict[str, np.ndarray]:
         "length_m": np.asarray([edge[2]["length_m"] for edge in edges], dtype=np.float64),
         "speed_kmh": np.asarray([edge[2]["speed_kmh"] for edge in edges], dtype=np.float64),
         "travel_time_s": np.asarray([edge[2]["travel_time_s"] for edge in edges], dtype=np.float64),
+        "highway": np.asarray([edge[2]["highway"] for edge in edges], dtype="U32"),
     }
 
 
@@ -221,11 +222,13 @@ def load_graph_arrays(path: str | Path) -> Any:
     with np.load(load_verified(path), allow_pickle=False) as arrays:
         for node, latitude, longitude in zip(arrays["node_id"], arrays["node_lat"], arrays["node_lon"]):
             graph.add_node(int(node), x=float(longitude), y=float(latitude))
-        for source, target, length, speed, duration in zip(
-            arrays["from"], arrays["to"], arrays["length_m"], arrays["speed_kmh"], arrays["travel_time_s"]
+        highway = arrays["highway"] if "highway" in arrays else [None] * len(arrays["from"])
+        for source, target, length, speed, duration, road_class in zip(
+            arrays["from"], arrays["to"], arrays["length_m"], arrays["speed_kmh"],
+            arrays["travel_time_s"], highway, strict=True
         ):
             graph.add_edge(int(source), int(target), length_m=float(length),
-                           speed_kmh=float(speed), travel_time_s=float(duration))
+                           speed_kmh=float(speed), travel_time_s=float(duration), highway=road_class)
     return graph
 
 

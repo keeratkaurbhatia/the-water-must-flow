@@ -1,3 +1,4 @@
 handoff/** -text
 reports/*.json -text
 data/MANIFEST.json -text
+data/processed/replay/routes/*.json -text

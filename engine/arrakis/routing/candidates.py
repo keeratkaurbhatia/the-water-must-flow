@@ -1,27 +1,26 @@
-"""Repeated time-dependent searches with penalties for already used edges."""
+"""Penalise reused edges between approximate candidate searches."""
 from __future__ import annotations
 
 import numpy as np
 
 from arrakis.routing.graph import RoadGraph
-from arrakis.routing.td_dijkstra import shortest
+from arrakis.routing.td_dijkstra import estimated_weights, free_flow, static_route
 
 
-def candidate_routes(graph: RoadGraph, origin: int, destination: int, hour: int,
-                     edge_tail: np.ndarray, config: dict) -> list[list[int]]:
-    penalties = np.zeros(len(graph.source), dtype=float)
+def candidate_routes(graph: RoadGraph, origin: int, destination: int, hour: float,
+                     edge_tail: np.ndarray, config: dict,
+                     arrival: np.ndarray | None = None) -> list[list[int]]:
+    arrival = free_flow(graph, origin) if arrival is None else arrival
+    weights = estimated_weights(graph, arrival, hour, edge_tail, config["tie_time_weight"])
     found: list[list[int]] = []
     seen: set[tuple[int, ...]] = set()
     for _ in range(config["candidate_count"]):
-        result = shortest(graph, origin, destination, hour, edge_tail,
-                          config["max_road_hours"], config["time_bin_minutes"],
-                          config["tie_time_weight"], penalties)
-        if result is None:
+        route = static_route(graph, origin, destination, weights)
+        if route is None or graph.hours[route].sum() > config["max_road_hours"]:
             break
-        route, _ = result
         key = tuple(route)
         if key not in seen:
             found.append(route)
             seen.add(key)
-        penalties[route] += config["penalty_step"] * graph.hours[route]
+        weights[route] *= config["penalty_factor"]
     return found

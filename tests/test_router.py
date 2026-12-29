@@ -9,9 +9,10 @@ import yaml
 
 from arrakis.integrity.manifest import load_verified
 from arrakis.routing.cvar import cvar, route_harms
-from arrakis.routing.graph import RoadGraph, from_arrays
+from arrakis.routing.cache import NotPrecomputed, get_route
+from arrakis.routing.graph import RoadGraph, from_arrays, reduce_classes
 from arrakis.routing.plan import plan
-from arrakis.routing.td_dijkstra import _search_arrays, fifo, shortest, tail_rate
+from arrakis.routing.td_dijkstra import fifo, shortest, static_route, tail_rate
 
 
 def synthetic_test_graph() -> RoadGraph:
@@ -37,8 +38,8 @@ def test_arrival_hour_and_near_zero_alpha_choose_expected_harm() -> None:
     harms, duration = route_harms(graph, [0], 0, rates)
     np.testing.assert_array_equal(harms, [0, 0, 0, 20])
     assert duration == 1.0
-    config = {"candidate_count": 2, "penalty_step": 10.0, "max_road_hours": 14.0,
-              "departure_hours": 1, "time_bin_minutes": 15, "tie_time_weight": 1e-6,
+    config = {"candidate_count": 2, "penalty_factor": 10.0, "max_road_hours": 14.0,
+              "departure_hours": 1, "departure_step_hours": 1, "tie_time_weight": 1e-6,
               "corridor_stretch": 2.0, "corridor_padding_km": 20.0, "km_per_degree": 111.0,
               "edge_tail_fraction": 0.25, "alpha": 0.001}
     answer = plan(graph, 0, 2, rates, config)
@@ -52,19 +53,27 @@ def test_time_dependent_path_uses_arrival_hour() -> None:
     graph = synthetic_test_graph()
     risk = np.ones((72, 3))
     risk[1, 0] = 10
-    result = shortest(graph, 0, 2, 0, risk, 14, 15, 1e-6)
+    result = shortest(graph, 0, 2, 0, risk, 14, 1e-6)
     assert result is not None and result[0] == [1, 2]
     assert tail_rate(np.stack([risk, risk * 2]), 0.5).shape == risk.shape
 
 
-def test_compiled_and_plain_search_agree_on_tiny_arithmetic_graph() -> None:
+def test_two_pass_equals_static_path_for_uniform_risk() -> None:
     graph = synthetic_test_graph()
     risk = np.ones((72, 3))
-    risk[1, 0] = 10
-    expected = _search_arrays(graph.offsets, graph.target, graph.hours, graph.cell,
-                              0, 2, 0, risk, 14.0, 15, 1e-6,
-                              np.zeros(len(graph.source)), 1.0)
-    assert shortest(graph, 0, 2, 0, risk, 14.0, 15, 1e-6) == expected
+    expected = static_route(graph, 0, 2, graph.hours)
+    assert shortest(graph, 0, 2, 0, risk, 14.0, 1e-6)[0] == expected
+
+
+def test_legacy_graph_without_highway_cannot_be_reduced_by_speed() -> None:
+    with pytest.raises(ValueError, match="no highway field"):
+        reduce_classes(synthetic_test_graph(), ["primary"])
+
+
+def test_not_precomputed_is_explicit() -> None:
+    cache = {"format": "arrakis.routes.v1", "entries": []}
+    with pytest.raises(NotPrecomputed, match="not precomputed"):
+        get_route(cache, "2026-05-21", "Jaisalmer", "1")
 
 
 def test_real_osm_excerpt_one_edge_schema() -> None:
@@ -83,9 +92,12 @@ def test_real_osm_excerpt_one_edge_schema() -> None:
               "from": np.array([int(row["from"])]),
               "to": np.array([int(row["to"])]),
               "length_m": np.array([row["length_m"]]), "speed_kmh": np.array([row["speed_kmh"]]),
-              "travel_time_s": np.array([row["travel_time_s"]])}
+              "travel_time_s": np.array([row["travel_time_s"]]),
+              "highway": np.array([str(row["highway"])])}
     era5 = yaml.safe_load(Path("config/era5.yaml").read_text())
     graph = from_arrays(arrays, era5["grid"], era5["study_box"])
     rates = np.ones((72, 2500))
-    result = shortest(graph, 0, 1, 0, rates, 14, 15, 1e-6)
+    reduced = reduce_classes(graph, [str(row["highway"])])
+    assert len(reduced.node_id) == 2 and len(reduced.source) == 1
+    result = shortest(reduced, 0, 1, 0, rates, 14, 1e-6)
     assert result is not None and len(result[0]) == 1
