@@ -6,8 +6,9 @@ import pandas as pd
 import pytest
 
 from api.schemas import Dispatch
-from arrakis.dispatch.assign import assign, plan_json
+from arrakis.dispatch.assign import assign, plan_json, preferred_trip
 from arrakis.dispatch.need import heatwave_probability, village_needs
+from arrakis.dispatch.report import interpretation
 
 
 WATER = {"population_column_preference": ["population"], "unknown_population_demand_weight": 1.0,
@@ -65,3 +66,29 @@ def test_baseline_requires_fastest_trip() -> None:
     with pytest.raises(ValueError, match="fastest-hour"):
         assign(needs, cache, "2026-05-20", ["Jaisalmer"], 1, WATER, FLEET,
                baseline=True)
+
+
+def test_interpretation_reports_negative_realised_result() -> None:
+    synthetic_summary = {"rows": [
+        {"fleet_per_depot": 1, "variant": "nearest_fastest", "person_days": 77,
+         "cvar_harm": 0, "realised_harm": 0, "population_unknown_assignments": 0},
+        {"fleet_per_depot": 1, "variant": "planner", "person_days": 77,
+         "cvar_harm": 0, "realised_harm": 1, "population_unknown_assignments": 0}]}
+    report = interpretation(synthetic_summary)
+    assert "undefined" in report
+    assert "It did not beat the baseline" in report
+
+
+def test_zero_harm_tie_uses_shorter_trip_without_future_weather() -> None:
+    needs, cache = synthetic_inputs()
+    needs["water_demand_litres"] = 5500.0
+    cache["entries"][0].update(road_hours=10.0, cvar_road_harm=0.0)
+    cache["entries"][0]["fastest_hour"].update(road_hours=10.0, cvar_road_harm=0.0)
+    cache["entries"][1].update(road_hours=4.0, cvar_road_harm=0.0)
+    cache["entries"][1]["fastest_hour"].update(road_hours=2.0, cvar_road_harm=0.0)
+    chosen = assign(needs, cache, "2026-05-20", ["Jaisalmer"], 1, WATER, FLEET)
+    assert chosen["assignments"][0]["village"] == "2"
+    assert chosen["assignments"][0]["depart_utc"].endswith("00:00:00Z")
+    assert preferred_trip(cache["entries"][1])[1]
+    cache["entries"][1]["fastest_hour"]["cvar_road_harm"] = 1.0
+    assert not preferred_trip(cache["entries"][1])[1]

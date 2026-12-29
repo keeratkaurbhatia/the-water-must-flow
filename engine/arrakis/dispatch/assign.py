@@ -11,6 +11,16 @@ class MultiStopPlanner(Protocol):
     def plan(self, *args: Any, **kwargs: Any) -> dict[str, Any]: ...
 
 
+def preferred_trip(trip: dict[str, Any]) -> tuple[dict[str, Any], bool]:
+    """Discard a cached route dominated by its fastest-path alternative."""
+    fastest = trip.get("fastest_hour")
+    if (fastest is not None
+            and float(fastest["cvar_road_harm"]) <= float(trip["cvar_road_harm"])
+            and float(fastest["road_hours"]) <= float(trip["road_hours"])):
+        return fastest, True
+    return trip, False
+
+
 def assign(villages: Any, routes: dict[str, Any], issue_date: str,
            depots: list[str], fleet_per_depot: int, water: dict[str, Any],
            fleet: dict[str, Any], *, baseline: bool = False) -> dict[str, Any]:
@@ -32,7 +42,8 @@ def assign(villages: Any, routes: dict[str, Any], issue_date: str,
     selected: dict[str, list[str]] = {}
     for depot in depots:
         available = [vid for vid in rows.index if (issue_date, depot, vid) in cache]
-        available.sort(key=lambda vid: (-float(rows.loc[vid, "need_score"]), vid))
+        available.sort(key=lambda vid: (-float(rows.loc[vid, "need_score"]),
+                                        -float(rows.loc[vid, "water_demand_litres"]), vid))
         selected[depot] = available[:int(fleet["top_villages_per_depot"])]
     assignments = []
     capacity = min(float(fleet["person_days_per_tanker"]),
@@ -42,7 +53,7 @@ def assign(villages: Any, routes: dict[str, Any], issue_date: str,
             options = []
             for vid in selected[depot]:
                 trip = cache[(issue_date, depot, vid)]
-                route = trip.get("fastest_hour") if baseline else trip
+                route = trip.get("fastest_hour") if baseline else preferred_trip(trip)[0]
                 if route is None:
                     if baseline:
                         raise ValueError("cache lacks fastest-hour baseline; generate it from verified road and weather inputs")
@@ -56,7 +67,8 @@ def assign(villages: Any, routes: dict[str, Any], issue_date: str,
                 if baseline:
                     key = (float(route["road_hours"]), vid)
                 else:
-                    key = (-delivered / max(harm, fleet["harm_floor"]), vid)
+                    key = (-delivered / max(harm, fleet["harm_floor"]),
+                           float(route["road_hours"]), vid)
                 options.append((key, vid, route, delivered, harm))
             if not options:
                 continue

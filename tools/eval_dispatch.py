@@ -12,8 +12,9 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from arrakis.dispatch.assign import assign, plan_json
+from arrakis.dispatch.assign import assign, plan_json, preferred_trip
 from arrakis.dispatch.need import issue_heat_probability, village_needs
+from arrakis.dispatch.report import interpretation
 from arrakis.ingest.era5 import load_era5
 from arrakis.integrity.manifest import add_entry, load_verified, read_manifest, sha256_file, verify, write_manifest
 from arrakis.models.pipeline import prepare
@@ -69,16 +70,22 @@ def _baseline(cache: dict, graph: object, rates: np.ndarray, actual: np.ndarray,
 def _observed_assignment_harm(assignments: list[dict], entries: list[dict],
                               baseline: bool) -> float:
     by_trip = {(e["depot"], e["village_id"]): e for e in entries}
-    return sum(float(by_trip[(a["depot"], a["village"])]["fastest_hour"]["realised_harm"]
-               if baseline else by_trip[(a["depot"], a["village"])]["realised_harm"])
-               for a in assignments)
+    total = 0.0
+    for assignment in assignments:
+        trip = by_trip[(assignment["depot"], assignment["village"])]
+        fastest_selected = baseline or preferred_trip(trip)[1]
+        total += float(trip["fastest_hour"]["realised_harm"] if fastest_selected
+                       else trip["realised_harm"])
+    return total
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--drive-root", type=Path, required=True)
+    parser.add_argument("--run-id", default="pareto_tie_v2")
     args = parser.parse_args()
     root = args.drive_root
+    run_root = root / f"pr12_{args.run_id}"
     fleet = yaml.safe_load(Path("config/fleet.yaml").read_text())
     water = yaml.safe_load(Path("config/water.yaml").read_text())
     router = yaml.safe_load(Path("config/router.yaml").read_text())
@@ -116,12 +123,12 @@ def main() -> None:
     rows = []
     for day in fleet["replay_dates"]:
         issue = date.fromisoformat(str(day))
-        checkpoint = root / "pr12/checkpoints" / f"{issue}.json"
+        checkpoint = run_root / "checkpoints" / f"{issue}.json"
         checkpoint_manifest = checkpoint.with_suffix(".manifest.json")
-        plan_manifest = root / "pr12/plans" / f"{issue}.manifest.json"
+        plan_manifest = run_root / "plans" / f"{issue}.manifest.json"
         if checkpoint.exists() and checkpoint_manifest.exists():
             rows.extend(json.loads(load_verified(checkpoint, checkpoint_manifest).read_text())["rows"])
-            for plan_file in sorted((root / "pr12/plans").glob(f"{issue}_*.json")):
+            for plan_file in sorted((run_root / "plans").glob(f"{issue}_*.json")):
                 load_verified(plan_file, plan_manifest)
             print(f"Skipped verified {issue}", flush=True)
             continue
@@ -135,12 +142,18 @@ def main() -> None:
         known_by_village = need.set_index("village_id").population_known.to_dict()
         day_cache = _baseline({**cache, "entries": [e for e in cache["entries"]
                                                  if e["issue_date"] == str(issue)]}, graph, rates, actual, router)
+        cached_ids = {e["village_id"] for e in day_cache["entries"]}
+        cached_need = need[need.village_id.isin(cached_ids)]
+        if cached_need.empty:
+            raise ValueError(f"no cached villages for {issue}")
+        positive_need_candidates = int((cached_need.need_score > 0).sum())
+        max_cached_heat_probability = float(cached_need.p_any_heatwave.max())
         day_rows = []
         for size in fleet["fleet_sizes_per_depot"]:
             for name, baseline in (("planner", False), ("nearest_fastest", True)):
                 result = assign(need, day_cache, str(issue), depots, size, water, fleet,
                                 baseline=baseline)
-                path = root / "pr12/plans" / f"{issue}_{name}_{size}.json"
+                path = run_root / "plans" / f"{issue}_{name}_{size}.json"
                 path.parent.mkdir(parents=True, exist_ok=True)
                 payload = plan_json(result)
                 if path.exists() and path.read_bytes() != payload:
@@ -156,20 +169,22 @@ def main() -> None:
                                  result["assignments"], day_cache["entries"], baseline),
                              "population_unknown_assignments": result["totals"][
                                  "population_unknown_assignments"],
+                             "positive_need_candidates": positive_need_candidates,
+                             "max_cached_heat_probability": max_cached_heat_probability,
                              "assignment_population_known": [
                                  {"village": a["village"], "population_known": bool(known_by_village[a["village"]])}
                                  for a in result["assignments"]]})
         checkpoint.parent.mkdir(parents=True, exist_ok=True)
         stamp = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
-        write_manifest({"entries": [{"path": f"arrakis/pr12/plans/{path.name}",
+        write_manifest({"entries": [{"path": f"{run_root.name}/plans/{path.name}",
                         "sha256": sha256_file(path),
                         "source_url": era5["earth_engine"]["daily_source_url"],
                         "licence": "Copernicus Licence", "retrieved_utc": stamp,
                         "area": str(era5["study_box"]), "period": str(issue)}
-                       for path in sorted((root / "pr12/plans").glob(f"{issue}_*.json"))]},
+                       for path in sorted((run_root / "plans").glob(f"{issue}_*.json"))]},
                        plan_manifest)
         checkpoint.write_text(json.dumps({"rows": day_rows}, allow_nan=False) + "\n")
-        write_manifest({"entries": [{"path": f"arrakis/pr12/checkpoints/{checkpoint.name}",
+        write_manifest({"entries": [{"path": f"{run_root.name}/checkpoints/{checkpoint.name}",
                        "sha256": sha256_file(checkpoint),
                        "source_url": era5["earth_engine"]["daily_source_url"],
                        "licence": "Copernicus Licence", "retrieved_utc": stamp,
@@ -177,9 +192,10 @@ def main() -> None:
         rows.extend(day_rows)
         print(f"Evaluated {issue}", flush=True)
     summary = {"rows": rows, "fleet_sizes_per_depot": fleet["fleet_sizes_per_depot"],
+               "run_id": args.run_id,
                "issue_days": len(fleet["replay_dates"]),
                "note": "Scenario CVaR is a planning score, not an observed health outcome."}
-    summary_path = output / "pr12_summary.json"
+    summary_path = output / f"pr12_{args.run_id}_summary.json"
     summary_path.write_text(json.dumps(summary, indent=2, allow_nan=False) + "\n")
     table = pd.DataFrame(rows).groupby(["fleet_per_depot", "variant"])[
         ["person_days", "cvar_harm", "person_days_per_cvar", "realised_harm"]].median().reset_index()
@@ -194,10 +210,13 @@ def main() -> None:
         ratio = "n/a" if pd.isna(item.person_days_per_cvar) else f"{item.person_days_per_cvar:.3f}"
         report.append(f"| {item.fleet_per_depot} | {item.variant} | {item.person_days:.3f} | "
                       f"{item.cvar_harm:.3f} | {ratio} | {item.realised_harm:.3f} |")
-    (output / "dispatch_eval.md").write_text("\n".join(report) + "\n")
+    report_path = output / f"dispatch_eval_{args.run_id}.md"
+    report_path.write_text("\n".join(report) + "\n")
+    interpretation_path = output / f"dispatch_eval_{args.run_id}_interpretation.md"
+    interpretation_path.write_text(interpretation(summary), encoding="utf-8", newline="\n")
     stamp = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
     existing = {entry["path"] for entry in read_manifest().get("entries", [])}
-    for path in (summary_path, output / "dispatch_eval.md"):
+    for path in (summary_path, report_path, interpretation_path):
         if path.as_posix() in existing:
             verify(path)
         else:
@@ -208,8 +227,8 @@ def main() -> None:
                    "source_url": era5["earth_engine"]["daily_source_url"],
                    "licence": "Copernicus Licence", "retrieved_utc": stamp,
                    "area": str(era5["study_box"]), "period": "2026-05-20/2026-05-29"}
-                  for path in (summary_path, output / "dispatch_eval.md")]},
-                   root / "pr12/report_manifest_patch.json")
+                  for path in (summary_path, report_path, interpretation_path)]},
+                   run_root / "report_manifest_patch.json")
 
 
 if __name__ == "__main__":
