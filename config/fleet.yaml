@@ -1,0 +1,14 @@
+# Planning parameter, not an observed fleet inventory. Source: PR-12 protocol.
+# https://github.com/keeratkaurbhatia/the-water-must-flow
+fleet_sizes_per_depot: [1, 2, 4]
+# The verified PR-11 cache contains ten ranked villages for each depot.
+top_villages_per_depot: 10
+# Source: PR-11 cache protocol; use the same road-time ceiling.
+max_road_hours: 14.0
+# Numerical denominator only when scenario harm is zero. Source: PR-12 planning assumption.
+harm_floor: 0.000001
+# Conservative cap rounded down from 4,236 / 55 = 77.018 person-days.
+# Sources: config/water.yaml tanker capacity and service level.
+person_days_per_tanker: 77.0
+# Source: PR-12 replay evaluation window, reports/replay_window.md.
+replay_dates: [2026-05-20, 2026-05-21, 2026-05-22, 2026-05-23, 2026-05-24, 2026-05-25, 2026-05-26, 2026-05-27, 2026-05-28, 2026-05-29]
