@@ -68,6 +68,7 @@ def assign(villages: Any, routes: dict[str, Any], issue_date: str,
                     key = (float(route["road_hours"]), vid)
                 else:
                     key = (-delivered / max(harm, fleet["harm_floor"]),
+                           -float(rows.loc[vid, "need_score"]),
                            float(route["road_hours"]), vid)
                 options.append((key, vid, route, delivered, harm))
             if not options:
@@ -83,6 +84,9 @@ def assign(villages: Any, routes: dict[str, Any], issue_date: str,
             "assignments": assignments,
             "totals": {"person_days": sum(a["person_days"] for a in assignments),
                        "cvar_harm": sum(a["cvar_harm"] for a in assignments),
+                       "heat_weighted_person_days": sum(
+                           a["person_days"] * float(rows.loc[a["village"], "p_any_heatwave"])
+                           for a in assignments),
                        "population_unknown_assignments": float(sum(
                            not bool(rows.loc[a["village"], "population_known"])
                            for a in assignments))}}

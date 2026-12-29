@@ -82,7 +82,7 @@ def _observed_assignment_harm(assignments: list[dict], entries: list[dict],
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--drive-root", type=Path, required=True)
-    parser.add_argument("--run-id", default="pareto_tie_v2")
+    parser.add_argument("--run-id", default="heat_need_tie_v3")
     args = parser.parse_args()
     root = args.drive_root
     run_root = root / f"pr12_{args.run_id}"
@@ -161,6 +161,7 @@ def main() -> None:
                 path.write_bytes(payload)
                 day_rows.append({"issue_date": str(issue), "fleet_per_depot": size,
                              "variant": name, "person_days": result["totals"]["person_days"],
+                             "heat_weighted_person_days": result["totals"]["heat_weighted_person_days"],
                              "cvar_harm": result["totals"]["cvar_harm"],
                              "person_days_per_cvar": (result["totals"]["person_days"] /
                                  result["totals"]["cvar_harm"] if result["totals"]["cvar_harm"] > 0
@@ -198,17 +199,20 @@ def main() -> None:
     summary_path = output / f"pr12_{args.run_id}_summary.json"
     summary_path.write_text(json.dumps(summary, indent=2, allow_nan=False) + "\n")
     table = pd.DataFrame(rows).groupby(["fleet_per_depot", "variant"])[
-        ["person_days", "cvar_harm", "person_days_per_cvar", "realised_harm"]].median().reset_index()
+        ["person_days", "heat_weighted_person_days", "cvar_harm",
+         "person_days_per_cvar", "realised_harm"]].median().reset_index()
     report = ["# PR-12 dispatch evaluation", "", summary["note"],
               "PR-09 intervals undercovered in 2025 (80.74% for nominal 90%); scenario tails are exploratory.",
               "Lead-wise scenario maps preserve spatial correlation but do not calibrate correlation across days.",
               "Person-days per CVaR is undefined when CVaR is zero; those rows are excluded from that median.",
+              "Heat-weighted person-days are delivered person-days times forecast heat-wave probability; this is a planning measure, not observed benefit.",
               "The PR-11 cache covers ten globally ranked villages; the analysis does not represent all villages.", "",
-              "| Fleet per depot | Variant | Median person-days | Median CVaR harm | Median person-days per CVaR | Median realised harm |",
-              "|---:|---|---:|---:|---:|---:|"]
+              "| Fleet per depot | Variant | Median person-days | Median heat-weighted person-days | Median CVaR harm | Median person-days per CVaR | Median realised harm |",
+              "|---:|---|---:|---:|---:|---:|---:|"]
     for item in table.itertuples():
         ratio = "n/a" if pd.isna(item.person_days_per_cvar) else f"{item.person_days_per_cvar:.3f}"
         report.append(f"| {item.fleet_per_depot} | {item.variant} | {item.person_days:.3f} | "
+                      f"{item.heat_weighted_person_days:.3f} | "
                       f"{item.cvar_harm:.3f} | {ratio} | {item.realised_harm:.3f} |")
     report_path = output / f"dispatch_eval_{args.run_id}.md"
     report_path.write_text("\n".join(report) + "\n")

@@ -79,13 +79,17 @@ def test_interpretation_reports_negative_realised_result() -> None:
     assert "It did not beat the baseline" in report
 
 
-def test_zero_harm_tie_uses_shorter_trip_without_future_weather() -> None:
+def test_zero_harm_tie_uses_heat_need_then_shorter_trip() -> None:
     needs, cache = synthetic_inputs()
     needs["water_demand_litres"] = 5500.0
     cache["entries"][0].update(road_hours=10.0, cvar_road_harm=0.0)
     cache["entries"][0]["fastest_hour"].update(road_hours=10.0, cvar_road_harm=0.0)
     cache["entries"][1].update(road_hours=4.0, cvar_road_harm=0.0)
     cache["entries"][1]["fastest_hour"].update(road_hours=2.0, cvar_road_harm=0.0)
+    chosen = assign(needs, cache, "2026-05-20", ["Jaisalmer"], 1, WATER, FLEET)
+    assert chosen["assignments"][0]["village"] == "1"
+    assert chosen["totals"]["heat_weighted_person_days"] == 77 * 0.5
+    needs.loc[1, "need_score"] = needs.loc[0, "need_score"]
     chosen = assign(needs, cache, "2026-05-20", ["Jaisalmer"], 1, WATER, FLEET)
     assert chosen["assignments"][0]["village"] == "2"
     assert chosen["assignments"][0]["depart_utc"].endswith("00:00:00Z")

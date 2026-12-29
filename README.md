@@ -62,8 +62,8 @@ each completed issue day on Drive and writes `reports/pr12_summary.json` and
 `reports/dispatch_eval.md`; it reports negative comparisons without changing targets.
 To refresh the explicit comparison from an existing manifest-verified summary
 without rerunning routes, use `& .\.venv\Scripts\python.exe tools/refresh_dispatch_interpretation.py`.
-The tie-rule evaluation uses `& .\.venv\Scripts\python.exe tools/eval_dispatch.py --drive-root X:\arrakis --run-id pareto_tie_v2`;
-it writes separate checkpoints and reports, preserving the first real run.
+The heat-need tie evaluation uses `& .\.venv\Scripts\python.exe tools/eval_dispatch.py --drive-root X:\arrakis --run-id heat_need_tie_v3`;
+it writes separate checkpoints and reports, preserving both earlier real runs.
 Requests outside its manifest-verified cache raise `NotPrecomputed`.
 The original Python search took 23.47 seconds on a 429,933-node corridor;
 the reduced two-pass search requires a new real benchmark before any speed claim.

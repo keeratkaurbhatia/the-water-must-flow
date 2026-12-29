@@ -35,6 +35,12 @@ def interpretation(summary: dict[str, Any]) -> str:
         planner = [row for row in rows if row["fleet_per_depot"] == size and row["variant"] == "planner"]
         base_delivery = sum(float(row["person_days"]) for row in baseline)
         plan_delivery = sum(float(row["person_days"]) for row in planner)
+        if all("heat_weighted_person_days" in row for row in baseline + planner):
+            base_weighted = sum(float(row["heat_weighted_person_days"]) for row in baseline)
+            plan_weighted = sum(float(row["heat_weighted_person_days"]) for row in planner)
+            lines.append(f"\nAt {size} tanker(s) per depot, forecast heat-weighted delivery was "
+                         f"{base_weighted:.3f} for the baseline and {plan_weighted:.3f} for the planner "
+                         "person-days. This is a planning measure, not an observed health outcome.")
         base_harm = sum(float(row["realised_harm"]) for row in baseline)
         plan_harm = sum(float(row["realised_harm"]) for row in planner)
         if plan_delivery <= base_delivery and plan_harm > base_harm:
