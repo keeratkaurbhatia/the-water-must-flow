@@ -349,6 +349,18 @@ def summarize(result: dict) -> dict:
                    row["variants"]["timing_and_path"]["cvar"] for row in rows]
     summary["path_gain_over_timing_median"] = float(np.median(differences))
     summary["candidate_count_used"] = sorted({row["candidate_count_used"] for row in rows})
+    return add_evidence_counts(summary, rows)
+
+
+def add_evidence_counts(summary: dict, rows: list[dict]) -> dict:
+    """Expose denominators and zero-harm cases behind the ablation medians."""
+    summary["positive_baseline_pair_days"] = sum(
+        row["variants"]["fastest_hour"]["cvar"] > 0 for row in rows)
+    summary["path_better_than_timing_pair_days"] = sum(
+        row["variants"]["timing_and_path"]["cvar"] <
+        row["variants"]["timing_only"]["cvar"] for row in rows)
+    summary["nonzero_realised_fastest_pair_days"] = sum(
+        row["variants"]["fastest_hour"]["realised_harm"] > 0 for row in rows)
     return summary
 
 
@@ -364,6 +376,12 @@ def write_report(summary: dict, path: Path) -> None:
              f"Real pairs: {summary['pair_count']}; evaluated pair-days: "
              f"{summary['evaluated_pairs']}; population unknown: "
              f"{summary['population_unknown_pairs']}; issue days: {summary['heatwave_issue_days']}.",
+             f"Positive fastest-route CVaR: {summary['positive_baseline_pair_days']}/"
+             f"{summary['evaluated_pairs']} pair-days. Percentage reductions below use only "
+             "that positive-baseline subset.",
+             f"Path better than timing alone: {summary['path_better_than_timing_pair_days']}/"
+             f"{summary['evaluated_pairs']}; nonzero realised fastest-route harm: "
+             f"{summary['nonzero_realised_fastest_pair_days']}/{summary['evaluated_pairs']}.",
              f"Connected candidate villages by depot: {summary['connected_villages_by_depot']}.",
              f"Corridor nodes min/max: {summary['corridor_nodes_min_max']}; "
              f"edges min/max: {summary['corridor_edges_min_max']}.",
@@ -387,5 +405,10 @@ def write_report(summary: dict, path: Path) -> None:
                      f"{values['realised_harm_median']:.3f} |")
     lines.append(f"\nMedian path gain over timing alone: {summary['path_gain_over_timing_median']:.3f}. "
                  "A nonpositive value means the path optimiser did not improve this sample.")
+    if summary["path_better_than_timing_pair_days"] == 0:
+        lines.append("No sampled path improved CVaR beyond departure timing.")
+    if summary["nonzero_realised_fastest_pair_days"] == 0:
+        lines.append("All sampled fastest-route realised harm scores were zero; "
+                     "this ablation cannot establish a realised harm reduction.")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
