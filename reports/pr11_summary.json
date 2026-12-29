@@ -1,0 +1,1048 @@
+{
+  "pair_count": 10,
+  "evaluated_pairs": 30,
+  "benchmark": {
+    "search_seconds": 0.058305694999944535,
+    "plan_seconds": 3.2557420900000125,
+    "corridor_nodes": 82205,
+    "corridor_edges": 150306
+  },
+  "issue_day_count": 3,
+  "heatwave_issue_days": [
+    "2026-05-27",
+    "2026-05-28",
+    "2026-05-29"
+  ],
+  "connected_villages_by_depot": {
+    "Jaisalmer": 16800,
+    "Barmer": 16800,
+    "Bikaner": 16800,
+    "Jodhpur": 16800
+  },
+  "corridor_nodes_min_max": [
+    14939,
+    212035
+  ],
+  "corridor_edges_min_max": [
+    28685,
+    386499
+  ],
+  "last_mile_km_median": 2.1173178505408057,
+  "scenario_count": 200,
+  "calibration_maps_per_lead": {
+    "1": 122,
+    "2": 122,
+    "3": 122
+  },
+  "population_unknown_pairs": 30,
+  "plan_seconds_median": 1.9544213579999905,
+  "plan_seconds_max": 9.643311728000072,
+  "variants": {
+    "fastest_hour": {
+      "cvar_reduction_median": 0.0,
+      "cvar_reduction_q25": 0.0,
+      "cvar_reduction_q75": 0.0,
+      "arrival_increase_h_median": 0.0,
+      "arrival_increase_h_q25": 0.0,
+      "arrival_increase_h_q75": 0.0,
+      "realised_harm_median": 0.0
+    },
+    "timing_only": {
+      "cvar_reduction_median": 1.0,
+      "cvar_reduction_q25": 1.0,
+      "cvar_reduction_q75": 1.0,
+      "arrival_increase_h_median": 0.0,
+      "arrival_increase_h_q25": 0.0,
+      "arrival_increase_h_q75": 0.0,
+      "realised_harm_median": 0.0
+    },
+    "timing_and_path": {
+      "cvar_reduction_median": 1.0,
+      "cvar_reduction_q25": 1.0,
+      "cvar_reduction_q75": 1.0,
+      "arrival_increase_h_median": 0.0,
+      "arrival_increase_h_q25": 0.0,
+      "arrival_increase_h_q75": 0.0,
+      "realised_harm_median": 0.0
+    }
+  },
+  "path_gain_over_timing_median": 0.0,
+  "candidate_count_used": [
+    5
+  ],
+  "rows": [
+    {
+      "depot": "Jaisalmer",
+      "village_id": "19261",
+      "origin": 30103,
+      "destination": 202133,
+      "distance_km": 240.26145831658346,
+      "depot_last_mile_km": 0.20719421271237884,
+      "village_last_mile_km": 2.812792289822394,
+      "last_mile_hours": 0.1006662167511591,
+      "population_unknown": true,
+      "issue_date": "2026-05-27",
+      "variants": {
+        "fastest_hour": {
+          "cvar": 0.06289355124710401,
+          "arrival": 4.3580178254681705,
+          "realised_harm": 0.0
+        },
+        "timing_only": {
+          "cvar": 0.0,
+          "arrival": 22.35801782546817,
+          "realised_harm": 0.0
+        },
+        "timing_and_path": {
+          "cvar": 0.0,
+          "arrival": 22.35801782546817,
+          "realised_harm": 0.0
+        }
+      },
+      "candidate_count_used": 5,
+      "corridor_nodes": 82205,
+      "corridor_edges": 150306
+    },
+    {
+      "depot": "Barmer",
+      "village_id": "43479",
+      "origin": 380010,
+      "destination": 24943,
+      "distance_km": 153.1686068730653,
+      "depot_last_mile_km": 0.0652881592559113,
+      "village_last_mile_km": 5.596619489156313,
+      "last_mile_hours": 0.18873025494707416,
+      "population_unknown": true,
+      "issue_date": "2026-05-27",
+      "variants": {
+        "fastest_hour": {
+          "cvar": 0.0,
+          "arrival": 3.629246717164364,
+          "realised_harm": 0.0
+        },
+        "timing_only": {
+          "cvar": 0.0,
+          "arrival": 3.629246717164364,
+          "realised_harm": 0.0
+        },
+        "timing_and_path": {
+          "cvar": 0.0,
+          "arrival": 3.629246717164364,
+          "realised_harm": 0.0
+        }
+      },
+      "candidate_count_used": 5,
+      "corridor_nodes": 32914,
+      "corridor_edges": 64692
+    },
+    {
+      "depot": "Bikaner",
+      "village_id": "38501",
+      "origin": 378075,
+      "destination": 192847,
+      "distance_km": 110.46374619681374,
+      "depot_last_mile_km": 0.11365359312800637,
+      "village_last_mile_km": 0.21260641865132945,
+      "last_mile_hours": 0.01087533372597786,
+      "population_unknown": true,
+      "issue_date": "2026-05-27",
+      "variants": {
+        "fastest_hour": {
+          "cvar": 0.0,
+          "arrival": 2.063658378420538,
+          "realised_harm": 0.0
+        },
+        "timing_only": {
+          "cvar": 0.0,
+          "arrival": 2.063658378420538,
+          "realised_harm": 0.0
+        },
+        "timing_and_path": {
+          "cvar": 0.0,
+          "arrival": 2.063658378420538,
+          "realised_harm": 0.0
+        }
+      },
+      "candidate_count_used": 5,
+      "corridor_nodes": 29154,
+      "corridor_edges": 54527
+    },
+    {
+      "depot": "Jodhpur",
+      "village_id": "30757",
+      "origin": 6541,
+      "destination": 14296,
+      "distance_km": 108.16600101747572,
+      "depot_last_mile_km": 0.05542446109505784,
+      "village_last_mile_km": 2.320581473012563,
+      "last_mile_hours": 0.07920019780358738,
+      "population_unknown": true,
+      "issue_date": "2026-05-27",
+      "variants": {
+        "fastest_hour": {
+          "cvar": 0.0,
+          "arrival": 1.7896910444503795,
+          "realised_harm": 0.0
+        },
+        "timing_only": {
+          "cvar": 0.0,
+          "arrival": 1.7896910444503795,
+          "realised_harm": 0.0
+        },
+        "timing_and_path": {
+          "cvar": 0.0,
+          "arrival": 1.7896910444503795,
+          "realised_harm": 0.0
+        }
+      },
+      "candidate_count_used": 5,
+      "corridor_nodes": 54345,
+      "corridor_edges": 95860
+    },
+    {
+      "depot": "Bikaner",
+      "village_id": "18950",
+      "origin": 378075,
+      "destination": 80069,
+      "distance_km": 129.0773730929336,
+      "depot_last_mile_km": 0.11365359312800637,
+      "village_last_mile_km": 2.009358659697847,
+      "last_mile_hours": 0.07076707509419512,
+      "population_unknown": true,
+      "issue_date": "2026-05-27",
+      "variants": {
+        "fastest_hour": {
+          "cvar": 0.0,
+          "arrival": 2.2459596230148318,
+          "realised_harm": 0.0
+        },
+        "timing_only": {
+          "cvar": 0.0,
+          "arrival": 2.2459596230148318,
+          "realised_harm": 0.0
+        },
+        "timing_and_path": {
+          "cvar": 0.0,
+          "arrival": 2.2459596230148318,
+          "realised_harm": 0.0
+        }
+      },
+      "candidate_count_used": 5,
+      "corridor_nodes": 40448,
+      "corridor_edges": 75724
+    },
+    {
+      "depot": "Jodhpur",
+      "village_id": "33546",
+      "origin": 6541,
+      "destination": 117520,
+      "distance_km": 226.4367357581432,
+      "depot_last_mile_km": 0.05542446109505784,
+      "village_last_mile_km": 0.326905246143901,
+      "last_mile_hours": 0.01274432357463196,
+      "population_unknown": true,
+      "issue_date": "2026-05-27",
+      "variants": {
+        "fastest_hour": {
+          "cvar": 0.0,
+          "arrival": 3.767678205496797,
+          "realised_harm": 0.0
+        },
+        "timing_only": {
+          "cvar": 0.0,
+          "arrival": 3.767678205496797,
+          "realised_harm": 0.0
+        },
+        "timing_and_path": {
+          "cvar": 0.0,
+          "arrival": 3.767678205496797,
+          "realised_harm": 0.0
+        }
+      },
+      "candidate_count_used": 5,
+      "corridor_nodes": 212035,
+      "corridor_edges": 386499
+    },
+    {
+      "depot": "Jaisalmer",
+      "village_id": "43214",
+      "origin": 30103,
+      "destination": 63797,
+      "distance_km": 170.08084857934819,
+      "depot_last_mile_km": 0.20719421271237884,
+      "village_last_mile_km": 4.464615800644682,
+      "last_mile_hours": 0.15572700044523538,
+      "population_unknown": true,
+      "issue_date": "2026-05-27",
+      "variants": {
+        "fastest_hour": {
+          "cvar": 0.0,
+          "arrival": 3.2550798585029463,
+          "realised_harm": 0.0
+        },
+        "timing_only": {
+          "cvar": 0.0,
+          "arrival": 3.2550798585029463,
+          "realised_harm": 0.0
+        },
+        "timing_and_path": {
+          "cvar": 0.0,
+          "arrival": 3.2550798585029463,
+          "realised_harm": 0.0
+        }
+      },
+      "candidate_count_used": 5,
+      "corridor_nodes": 19766,
+      "corridor_edges": 38350
+    },
+    {
+      "depot": "Jaisalmer",
+      "village_id": "42962",
+      "origin": 30103,
+      "destination": 63455,
+      "distance_km": 144.67907861441594,
+      "depot_last_mile_km": 0.20719421271237884,
+      "village_last_mile_km": 1.9044292355433785,
+      "last_mile_hours": 0.0703874482751919,
+      "population_unknown": true,
+      "issue_date": "2026-05-27",
+      "variants": {
+        "fastest_hour": {
+          "cvar": 0.0,
+          "arrival": 2.835814610090098,
+          "realised_harm": 0.0
+        },
+        "timing_only": {
+          "cvar": 0.0,
+          "arrival": 2.835814610090098,
+          "realised_harm": 0.0
+        },
+        "timing_and_path": {
+          "cvar": 0.0,
+          "arrival": 2.835814610090098,
+          "realised_harm": 0.0
+        }
+      },
+      "candidate_count_used": 5,
+      "corridor_nodes": 14939,
+      "corridor_edges": 28685
+    },
+    {
+      "depot": "Jaisalmer",
+      "village_id": "46810",
+      "origin": 30103,
+      "destination": 21491,
+      "distance_km": 197.55241056815944,
+      "depot_last_mile_km": 0.20719421271237884,
+      "village_last_mile_km": 0.9791735844700096,
+      "last_mile_hours": 0.03954559323941295,
+      "population_unknown": true,
+      "issue_date": "2026-05-27",
+      "variants": {
+        "fastest_hour": {
+          "cvar": 0.0,
+          "arrival": 3.587989849276899,
+          "realised_harm": 0.0
+        },
+        "timing_only": {
+          "cvar": 0.0,
+          "arrival": 3.587989849276899,
+          "realised_harm": 0.0
+        },
+        "timing_and_path": {
+          "cvar": 0.0,
+          "arrival": 3.587989849276899,
+          "realised_harm": 0.0
+        }
+      },
+      "candidate_count_used": 5,
+      "corridor_nodes": 41914,
+      "corridor_edges": 82195
+    },
+    {
+      "depot": "Jodhpur",
+      "village_id": "25152",
+      "origin": 6541,
+      "destination": 206261,
+      "distance_km": 191.7773875278881,
+      "depot_last_mile_km": 0.05542446109505784,
+      "village_last_mile_km": 1.040608450382818,
+      "last_mile_hours": 0.03653443038259586,
+      "population_unknown": true,
+      "issue_date": "2026-05-27",
+      "variants": {
+        "fastest_hour": {
+          "cvar": 0.0,
+          "arrival": 3.493730864239848,
+          "realised_harm": 0.0
+        },
+        "timing_only": {
+          "cvar": 0.0,
+          "arrival": 3.493730864239848,
+          "realised_harm": 0.0
+        },
+        "timing_and_path": {
+          "cvar": 0.0,
+          "arrival": 3.493730864239848,
+          "realised_harm": 0.0
+        }
+      },
+      "candidate_count_used": 5,
+      "corridor_nodes": 174083,
+      "corridor_edges": 315026
+    },
+    {
+      "depot": "Jaisalmer",
+      "village_id": "19261",
+      "origin": 30103,
+      "destination": 202133,
+      "distance_km": 240.26145831658346,
+      "depot_last_mile_km": 0.20719421271237884,
+      "village_last_mile_km": 2.812792289822394,
+      "last_mile_hours": 0.1006662167511591,
+      "population_unknown": true,
+      "issue_date": "2026-05-28",
+      "variants": {
+        "fastest_hour": {
+          "cvar": 0.0,
+          "arrival": 4.3580178254681705,
+          "realised_harm": 0.0
+        },
+        "timing_only": {
+          "cvar": 0.0,
+          "arrival": 4.3580178254681705,
+          "realised_harm": 0.0
+        },
+        "timing_and_path": {
+          "cvar": 0.0,
+          "arrival": 4.3580178254681705,
+          "realised_harm": 0.0
+        }
+      },
+      "candidate_count_used": 5,
+      "corridor_nodes": 82205,
+      "corridor_edges": 150306
+    },
+    {
+      "depot": "Barmer",
+      "village_id": "43479",
+      "origin": 380010,
+      "destination": 24943,
+      "distance_km": 153.1686068730653,
+      "depot_last_mile_km": 0.0652881592559113,
+      "village_last_mile_km": 5.596619489156313,
+      "last_mile_hours": 0.18873025494707416,
+      "population_unknown": true,
+      "issue_date": "2026-05-28",
+      "variants": {
+        "fastest_hour": {
+          "cvar": 0.0,
+          "arrival": 3.629246717164364,
+          "realised_harm": 0.0
+        },
+        "timing_only": {
+          "cvar": 0.0,
+          "arrival": 3.629246717164364,
+          "realised_harm": 0.0
+        },
+        "timing_and_path": {
+          "cvar": 0.0,
+          "arrival": 3.629246717164364,
+          "realised_harm": 0.0
+        }
+      },
+      "candidate_count_used": 5,
+      "corridor_nodes": 32914,
+      "corridor_edges": 64692
+    },
+    {
+      "depot": "Bikaner",
+      "village_id": "38501",
+      "origin": 378075,
+      "destination": 192847,
+      "distance_km": 110.46374619681374,
+      "depot_last_mile_km": 0.11365359312800637,
+      "village_last_mile_km": 0.21260641865132945,
+      "last_mile_hours": 0.01087533372597786,
+      "population_unknown": true,
+      "issue_date": "2026-05-28",
+      "variants": {
+        "fastest_hour": {
+          "cvar": 0.0,
+          "arrival": 2.063658378420538,
+          "realised_harm": 0.0
+        },
+        "timing_only": {
+          "cvar": 0.0,
+          "arrival": 2.063658378420538,
+          "realised_harm": 0.0
+        },
+        "timing_and_path": {
+          "cvar": 0.0,
+          "arrival": 2.063658378420538,
+          "realised_harm": 0.0
+        }
+      },
+      "candidate_count_used": 5,
+      "corridor_nodes": 29154,
+      "corridor_edges": 54527
+    },
+    {
+      "depot": "Jodhpur",
+      "village_id": "30757",
+      "origin": 6541,
+      "destination": 14296,
+      "distance_km": 108.16600101747572,
+      "depot_last_mile_km": 0.05542446109505784,
+      "village_last_mile_km": 2.320581473012563,
+      "last_mile_hours": 0.07920019780358738,
+      "population_unknown": true,
+      "issue_date": "2026-05-28",
+      "variants": {
+        "fastest_hour": {
+          "cvar": 0.0,
+          "arrival": 1.7896910444503795,
+          "realised_harm": 0.0
+        },
+        "timing_only": {
+          "cvar": 0.0,
+          "arrival": 1.7896910444503795,
+          "realised_harm": 0.0
+        },
+        "timing_and_path": {
+          "cvar": 0.0,
+          "arrival": 1.7896910444503795,
+          "realised_harm": 0.0
+        }
+      },
+      "candidate_count_used": 5,
+      "corridor_nodes": 54345,
+      "corridor_edges": 95860
+    },
+    {
+      "depot": "Bikaner",
+      "village_id": "18950",
+      "origin": 378075,
+      "destination": 80069,
+      "distance_km": 129.0773730929336,
+      "depot_last_mile_km": 0.11365359312800637,
+      "village_last_mile_km": 2.009358659697847,
+      "last_mile_hours": 0.07076707509419512,
+      "population_unknown": true,
+      "issue_date": "2026-05-28",
+      "variants": {
+        "fastest_hour": {
+          "cvar": 0.0,
+          "arrival": 2.2459596230148318,
+          "realised_harm": 0.0
+        },
+        "timing_only": {
+          "cvar": 0.0,
+          "arrival": 2.2459596230148318,
+          "realised_harm": 0.0
+        },
+        "timing_and_path": {
+          "cvar": 0.0,
+          "arrival": 2.2459596230148318,
+          "realised_harm": 0.0
+        }
+      },
+      "candidate_count_used": 5,
+      "corridor_nodes": 40448,
+      "corridor_edges": 75724
+    },
+    {
+      "depot": "Jodhpur",
+      "village_id": "33546",
+      "origin": 6541,
+      "destination": 117520,
+      "distance_km": 226.4367357581432,
+      "depot_last_mile_km": 0.05542446109505784,
+      "village_last_mile_km": 0.326905246143901,
+      "last_mile_hours": 0.01274432357463196,
+      "population_unknown": true,
+      "issue_date": "2026-05-28",
+      "variants": {
+        "fastest_hour": {
+          "cvar": 0.0,
+          "arrival": 3.767678205496797,
+          "realised_harm": 0.0
+        },
+        "timing_only": {
+          "cvar": 0.0,
+          "arrival": 3.767678205496797,
+          "realised_harm": 0.0
+        },
+        "timing_and_path": {
+          "cvar": 0.0,
+          "arrival": 3.767678205496797,
+          "realised_harm": 0.0
+        }
+      },
+      "candidate_count_used": 5,
+      "corridor_nodes": 212035,
+      "corridor_edges": 386499
+    },
+    {
+      "depot": "Jaisalmer",
+      "village_id": "43214",
+      "origin": 30103,
+      "destination": 63797,
+      "distance_km": 170.08084857934819,
+      "depot_last_mile_km": 0.20719421271237884,
+      "village_last_mile_km": 4.464615800644682,
+      "last_mile_hours": 0.15572700044523538,
+      "population_unknown": true,
+      "issue_date": "2026-05-28",
+      "variants": {
+        "fastest_hour": {
+          "cvar": 0.0,
+          "arrival": 3.2550798585029463,
+          "realised_harm": 0.0
+        },
+        "timing_only": {
+          "cvar": 0.0,
+          "arrival": 3.2550798585029463,
+          "realised_harm": 0.0
+        },
+        "timing_and_path": {
+          "cvar": 0.0,
+          "arrival": 3.2550798585029463,
+          "realised_harm": 0.0
+        }
+      },
+      "candidate_count_used": 5,
+      "corridor_nodes": 19766,
+      "corridor_edges": 38350
+    },
+    {
+      "depot": "Jaisalmer",
+      "village_id": "42962",
+      "origin": 30103,
+      "destination": 63455,
+      "distance_km": 144.67907861441594,
+      "depot_last_mile_km": 0.20719421271237884,
+      "village_last_mile_km": 1.9044292355433785,
+      "last_mile_hours": 0.0703874482751919,
+      "population_unknown": true,
+      "issue_date": "2026-05-28",
+      "variants": {
+        "fastest_hour": {
+          "cvar": 0.0,
+          "arrival": 2.835814610090098,
+          "realised_harm": 0.0
+        },
+        "timing_only": {
+          "cvar": 0.0,
+          "arrival": 2.835814610090098,
+          "realised_harm": 0.0
+        },
+        "timing_and_path": {
+          "cvar": 0.0,
+          "arrival": 2.835814610090098,
+          "realised_harm": 0.0
+        }
+      },
+      "candidate_count_used": 5,
+      "corridor_nodes": 14939,
+      "corridor_edges": 28685
+    },
+    {
+      "depot": "Jaisalmer",
+      "village_id": "46810",
+      "origin": 30103,
+      "destination": 21491,
+      "distance_km": 197.55241056815944,
+      "depot_last_mile_km": 0.20719421271237884,
+      "village_last_mile_km": 0.9791735844700096,
+      "last_mile_hours": 0.03954559323941295,
+      "population_unknown": true,
+      "issue_date": "2026-05-28",
+      "variants": {
+        "fastest_hour": {
+          "cvar": 0.0,
+          "arrival": 3.587989849276899,
+          "realised_harm": 0.0
+        },
+        "timing_only": {
+          "cvar": 0.0,
+          "arrival": 3.587989849276899,
+          "realised_harm": 0.0
+        },
+        "timing_and_path": {
+          "cvar": 0.0,
+          "arrival": 3.587989849276899,
+          "realised_harm": 0.0
+        }
+      },
+      "candidate_count_used": 5,
+      "corridor_nodes": 41914,
+      "corridor_edges": 82195
+    },
+    {
+      "depot": "Jodhpur",
+      "village_id": "25152",
+      "origin": 6541,
+      "destination": 206261,
+      "distance_km": 191.7773875278881,
+      "depot_last_mile_km": 0.05542446109505784,
+      "village_last_mile_km": 1.040608450382818,
+      "last_mile_hours": 0.03653443038259586,
+      "population_unknown": true,
+      "issue_date": "2026-05-28",
+      "variants": {
+        "fastest_hour": {
+          "cvar": 0.0,
+          "arrival": 3.493730864239848,
+          "realised_harm": 0.0
+        },
+        "timing_only": {
+          "cvar": 0.0,
+          "arrival": 3.493730864239848,
+          "realised_harm": 0.0
+        },
+        "timing_and_path": {
+          "cvar": 0.0,
+          "arrival": 3.493730864239848,
+          "realised_harm": 0.0
+        }
+      },
+      "candidate_count_used": 5,
+      "corridor_nodes": 174083,
+      "corridor_edges": 315026
+    },
+    {
+      "depot": "Jaisalmer",
+      "village_id": "19261",
+      "origin": 30103,
+      "destination": 202133,
+      "distance_km": 240.26145831658346,
+      "depot_last_mile_km": 0.20719421271237884,
+      "village_last_mile_km": 2.812792289822394,
+      "last_mile_hours": 0.1006662167511591,
+      "population_unknown": true,
+      "issue_date": "2026-05-29",
+      "variants": {
+        "fastest_hour": {
+          "cvar": 0.0,
+          "arrival": 4.3580178254681705,
+          "realised_harm": 0.0
+        },
+        "timing_only": {
+          "cvar": 0.0,
+          "arrival": 4.3580178254681705,
+          "realised_harm": 0.0
+        },
+        "timing_and_path": {
+          "cvar": 0.0,
+          "arrival": 4.3580178254681705,
+          "realised_harm": 0.0
+        }
+      },
+      "candidate_count_used": 5,
+      "corridor_nodes": 82205,
+      "corridor_edges": 150306
+    },
+    {
+      "depot": "Barmer",
+      "village_id": "43479",
+      "origin": 380010,
+      "destination": 24943,
+      "distance_km": 153.1686068730653,
+      "depot_last_mile_km": 0.0652881592559113,
+      "village_last_mile_km": 5.596619489156313,
+      "last_mile_hours": 0.18873025494707416,
+      "population_unknown": true,
+      "issue_date": "2026-05-29",
+      "variants": {
+        "fastest_hour": {
+          "cvar": 0.0,
+          "arrival": 3.629246717164364,
+          "realised_harm": 0.0
+        },
+        "timing_only": {
+          "cvar": 0.0,
+          "arrival": 3.629246717164364,
+          "realised_harm": 0.0
+        },
+        "timing_and_path": {
+          "cvar": 0.0,
+          "arrival": 3.629246717164364,
+          "realised_harm": 0.0
+        }
+      },
+      "candidate_count_used": 5,
+      "corridor_nodes": 32914,
+      "corridor_edges": 64692
+    },
+    {
+      "depot": "Bikaner",
+      "village_id": "38501",
+      "origin": 378075,
+      "destination": 192847,
+      "distance_km": 110.46374619681374,
+      "depot_last_mile_km": 0.11365359312800637,
+      "village_last_mile_km": 0.21260641865132945,
+      "last_mile_hours": 0.01087533372597786,
+      "population_unknown": true,
+      "issue_date": "2026-05-29",
+      "variants": {
+        "fastest_hour": {
+          "cvar": 0.0,
+          "arrival": 2.063658378420538,
+          "realised_harm": 0.0
+        },
+        "timing_only": {
+          "cvar": 0.0,
+          "arrival": 2.063658378420538,
+          "realised_harm": 0.0
+        },
+        "timing_and_path": {
+          "cvar": 0.0,
+          "arrival": 2.063658378420538,
+          "realised_harm": 0.0
+        }
+      },
+      "candidate_count_used": 5,
+      "corridor_nodes": 29154,
+      "corridor_edges": 54527
+    },
+    {
+      "depot": "Jodhpur",
+      "village_id": "30757",
+      "origin": 6541,
+      "destination": 14296,
+      "distance_km": 108.16600101747572,
+      "depot_last_mile_km": 0.05542446109505784,
+      "village_last_mile_km": 2.320581473012563,
+      "last_mile_hours": 0.07920019780358738,
+      "population_unknown": true,
+      "issue_date": "2026-05-29",
+      "variants": {
+        "fastest_hour": {
+          "cvar": 0.0,
+          "arrival": 1.7896910444503795,
+          "realised_harm": 0.0
+        },
+        "timing_only": {
+          "cvar": 0.0,
+          "arrival": 1.7896910444503795,
+          "realised_harm": 0.0
+        },
+        "timing_and_path": {
+          "cvar": 0.0,
+          "arrival": 1.7896910444503795,
+          "realised_harm": 0.0
+        }
+      },
+      "candidate_count_used": 5,
+      "corridor_nodes": 54345,
+      "corridor_edges": 95860
+    },
+    {
+      "depot": "Bikaner",
+      "village_id": "18950",
+      "origin": 378075,
+      "destination": 80069,
+      "distance_km": 129.0773730929336,
+      "depot_last_mile_km": 0.11365359312800637,
+      "village_last_mile_km": 2.009358659697847,
+      "last_mile_hours": 0.07076707509419512,
+      "population_unknown": true,
+      "issue_date": "2026-05-29",
+      "variants": {
+        "fastest_hour": {
+          "cvar": 0.0,
+          "arrival": 2.2459596230148318,
+          "realised_harm": 0.0
+        },
+        "timing_only": {
+          "cvar": 0.0,
+          "arrival": 2.2459596230148318,
+          "realised_harm": 0.0
+        },
+        "timing_and_path": {
+          "cvar": 0.0,
+          "arrival": 2.2459596230148318,
+          "realised_harm": 0.0
+        }
+      },
+      "candidate_count_used": 5,
+      "corridor_nodes": 40448,
+      "corridor_edges": 75724
+    },
+    {
+      "depot": "Jodhpur",
+      "village_id": "33546",
+      "origin": 6541,
+      "destination": 117520,
+      "distance_km": 226.4367357581432,
+      "depot_last_mile_km": 0.05542446109505784,
+      "village_last_mile_km": 0.326905246143901,
+      "last_mile_hours": 0.01274432357463196,
+      "population_unknown": true,
+      "issue_date": "2026-05-29",
+      "variants": {
+        "fastest_hour": {
+          "cvar": 0.0,
+          "arrival": 3.767678205496797,
+          "realised_harm": 0.0
+        },
+        "timing_only": {
+          "cvar": 0.0,
+          "arrival": 3.767678205496797,
+          "realised_harm": 0.0
+        },
+        "timing_and_path": {
+          "cvar": 0.0,
+          "arrival": 3.767678205496797,
+          "realised_harm": 0.0
+        }
+      },
+      "candidate_count_used": 5,
+      "corridor_nodes": 212035,
+      "corridor_edges": 386499
+    },
+    {
+      "depot": "Jaisalmer",
+      "village_id": "43214",
+      "origin": 30103,
+      "destination": 63797,
+      "distance_km": 170.08084857934819,
+      "depot_last_mile_km": 0.20719421271237884,
+      "village_last_mile_km": 4.464615800644682,
+      "last_mile_hours": 0.15572700044523538,
+      "population_unknown": true,
+      "issue_date": "2026-05-29",
+      "variants": {
+        "fastest_hour": {
+          "cvar": 0.0,
+          "arrival": 3.2550798585029463,
+          "realised_harm": 0.0
+        },
+        "timing_only": {
+          "cvar": 0.0,
+          "arrival": 3.2550798585029463,
+          "realised_harm": 0.0
+        },
+        "timing_and_path": {
+          "cvar": 0.0,
+          "arrival": 3.2550798585029463,
+          "realised_harm": 0.0
+        }
+      },
+      "candidate_count_used": 5,
+      "corridor_nodes": 19766,
+      "corridor_edges": 38350
+    },
+    {
+      "depot": "Jaisalmer",
+      "village_id": "42962",
+      "origin": 30103,
+      "destination": 63455,
+      "distance_km": 144.67907861441594,
+      "depot_last_mile_km": 0.20719421271237884,
+      "village_last_mile_km": 1.9044292355433785,
+      "last_mile_hours": 0.0703874482751919,
+      "population_unknown": true,
+      "issue_date": "2026-05-29",
+      "variants": {
+        "fastest_hour": {
+          "cvar": 0.0,
+          "arrival": 2.835814610090098,
+          "realised_harm": 0.0
+        },
+        "timing_only": {
+          "cvar": 0.0,
+          "arrival": 2.835814610090098,
+          "realised_harm": 0.0
+        },
+        "timing_and_path": {
+          "cvar": 0.0,
+          "arrival": 2.835814610090098,
+          "realised_harm": 0.0
+        }
+      },
+      "candidate_count_used": 5,
+      "corridor_nodes": 14939,
+      "corridor_edges": 28685
+    },
+    {
+      "depot": "Jaisalmer",
+      "village_id": "46810",
+      "origin": 30103,
+      "destination": 21491,
+      "distance_km": 197.55241056815944,
+      "depot_last_mile_km": 0.20719421271237884,
+      "village_last_mile_km": 0.9791735844700096,
+      "last_mile_hours": 0.03954559323941295,
+      "population_unknown": true,
+      "issue_date": "2026-05-29",
+      "variants": {
+        "fastest_hour": {
+          "cvar": 0.0,
+          "arrival": 3.587989849276899,
+          "realised_harm": 0.0
+        },
+        "timing_only": {
+          "cvar": 0.0,
+          "arrival": 3.587989849276899,
+          "realised_harm": 0.0
+        },
+        "timing_and_path": {
+          "cvar": 0.0,
+          "arrival": 3.587989849276899,
+          "realised_harm": 0.0
+        }
+      },
+      "candidate_count_used": 5,
+      "corridor_nodes": 41914,
+      "corridor_edges": 82195
+    },
+    {
+      "depot": "Jodhpur",
+      "village_id": "25152",
+      "origin": 6541,
+      "destination": 206261,
+      "distance_km": 191.7773875278881,
+      "depot_last_mile_km": 0.05542446109505784,
+      "village_last_mile_km": 1.040608450382818,
+      "last_mile_hours": 0.03653443038259586,
+      "population_unknown": true,
+      "issue_date": "2026-05-29",
+      "variants": {
+        "fastest_hour": {
+          "cvar": 0.0,
+          "arrival": 3.493730864239848,
+          "realised_harm": 0.0
+        },
+        "timing_only": {
+          "cvar": 0.0,
+          "arrival": 3.493730864239848,
+          "realised_harm": 0.0
+        },
+        "timing_and_path": {
+          "cvar": 0.0,
+          "arrival": 3.493730864239848,
+          "realised_harm": 0.0
+        }
+      },
+      "candidate_count_used": 5,
+      "corridor_nodes": 174083,
+      "corridor_edges": 315026
+    }
+  ],
+  "checks": {
+    "pairs": true,
+    "pair_days": true,
+    "issue_days": true,
+    "distance": true,
+    "one_plan_seconds": true,
+    "bench_search_seconds": true,
+    "bench_plan_seconds": true,
+    "cached_routes": true
+  },
+  "positive_baseline_pair_days": 1,
+  "path_better_than_timing_pair_days": 0,
+  "nonzero_realised_fastest_pair_days": 0
+}
