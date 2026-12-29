@@ -1,6 +1,7 @@
 """Real-data PR-11 ablation; scenario choice never uses realised 2026 temperatures."""
 from __future__ import annotations
 
+import hashlib
 import json
 import time
 from datetime import date, timedelta
@@ -15,13 +16,14 @@ from arrakis.features.climatology import _clim_day
 from arrakis.harm.diurnal import hourly_temperature, monthly_diurnal_range
 from arrakis.harm.rate import hourly_harm_rate
 from arrakis.ingest.era5 import load_era5
-from arrakis.integrity.manifest import load_verified, sha256_file, write_manifest
+from arrakis.integrity.manifest import load_verified, read_manifest, sha256_file, write_manifest
 from arrakis.models.backtest import issue_features
 from arrakis.models.pipeline import prepare
 from arrakis.models.splits import issue_dates, years_for
 from arrakis.routing.cvar import route_harms
-from arrakis.routing.graph import load_graph
+from arrakis.routing.graph import corridor, load_graph
 from arrakis.routing.plan import plan
+from arrakis.routing.td_dijkstra import tail_rate, warm_search
 
 
 def calibration_residual_maps(ds: Any, anomaly: Any, forecast: dict[int, Any],
@@ -161,36 +163,82 @@ def run_ablation(root: Path, split: dict, router: dict, conformal: dict,
                   bool(heat.sel(time=day.isoformat()).compute().values.any())]
     if not issue_days:
         raise ValueError("replay window has no real labelled heat-wave days")
+    print(f"Routing {len(pairs)} pairs across {len(issue_days)} heat-wave issue days", flush=True)
     output = []
     timings = []
     checkpoint.mkdir(parents=True, exist_ok=True)
+    fingerprint = hashlib.sha256("|".join(sha256_file(Path(path)) for path in (
+        "config/router.yaml", "engine/arrakis/routing/graph.py",
+        "engine/arrakis/routing/td_dijkstra.py", "engine/arrakis/routing/candidates.py",
+        "engine/arrakis/routing/cvar.py", "engine/arrakis/routing/plan.py",
+        "engine/arrakis/routing/ablation.py", "data/MANIFEST.json",
+        "config/era5.yaml", "config/splits.yaml", "config/conformal.yaml",
+        "config/harm.yaml", "config/depots.yaml"))
+        .encode("ascii")).hexdigest()
     for index, issue in enumerate(issue_days):
-        path = checkpoint / f"{issue.isoformat()}.json"
-        patch = checkpoint / f"{issue.isoformat()}_manifest.json"
+        path = checkpoint / f"{issue.isoformat()}_{fingerprint[:12]}.json"
+        patch = checkpoint / f"{path.stem}_manifest.json"
         if path.exists() and patch.exists():
             saved = json.loads(load_verified(path, patch).read_text())
+            if saved.get("routing_fingerprint") != fingerprint:
+                raise ValueError(f"{path} was produced by different routing code or config")
             output.extend(saved["rows"])
             timings.extend(saved["timings"])
             continue
-        rates = scenario_rate_cube(issue, ds, normal, anomaly, ranges, forecast, scales,
-                                   maps, split, conformal, router, harm)
+        rate_path = checkpoint.parent / "benchmark_rates.npy"
+        rate_manifest = checkpoint.parent / "benchmark_rates_manifest.json"
+        if index == 0 and rate_path.exists() != rate_manifest.exists():
+            raise ValueError("benchmark rate cube and its manifest must both exist")
+        if index == 0 and rate_path.exists() and rate_manifest.exists():
+            rates = np.load(load_verified(rate_path, rate_manifest), allow_pickle=False)
+            print(f"Reusing verified scenario rates for {issue}", flush=True)
+            if read_manifest(rate_manifest)["entries"][0]["period"] != issue.isoformat():
+                raise ValueError("saved benchmark rates belong to a different issue date")
+            if rates.shape != (router["scenario_count_report"],
+                               24 * max(router["scenario_leads"]),
+                               ds.sizes["latitude"] * ds.sizes["longitude"]):
+                raise ValueError("saved benchmark rate cube has the wrong shape")
+        else:
+            rates = scenario_rate_cube(issue, ds, normal, anomaly, ranges, forecast, scales,
+                                       maps, split, conformal, router, harm)
         if index == 0:
-            rate_path = checkpoint.parent / "benchmark_rates.npy"
-            np.save(rate_path, rates)
-            write_manifest({"entries": [{"path": "arrakis/pr11/benchmark_rates.npy",
-                "sha256": sha256_file(rate_path), "source_url":
-                era5["earth_engine"]["daily_source_url"], "licence": "Copernicus Licence",
-                "retrieved_utc": pd.Timestamp.utcnow().isoformat().replace("+00:00", "Z"),
-                "area": str(era5["study_box"]), "period": issue.isoformat()}]},
-                checkpoint.parent / "benchmark_rates_manifest.json")
+            if not rate_path.exists():
+                np.save(rate_path, rates)
+                write_manifest({"entries": [{"path": "arrakis/pr11/benchmark_rates.npy",
+                    "sha256": sha256_file(rate_path), "source_url":
+                    era5["earth_engine"]["daily_source_url"], "licence": "Copernicus Licence",
+                    "retrieved_utc": pd.Timestamp.utcnow().isoformat().replace("+00:00", "Z"),
+                    "area": str(era5["study_box"]), "period": issue.isoformat()}]}, rate_manifest)
         observed = realised_rates(root / "pr04/era5_hourly_2026-05-01_2026-06-30.nc",
                                   issue, harm, (ds.sizes["latitude"], ds.sizes["longitude"]),
                                   24 * max(router["scenario_leads"]))
         day_rows, day_times = [], []
-        for pair in pairs[index::len(issue_days)]:
+        for pair_number, pair in enumerate(pairs[index::len(issue_days)]):
+            pair_path = checkpoint / (f"{issue.isoformat()}_{pair['depot']}_"
+                                      f"{pair['village_id']}_{fingerprint[:12]}.json")
+            pair_patch = checkpoint / f"{pair_path.stem}_manifest.json"
+            if pair_path.exists() and pair_patch.exists():
+                saved_pair = json.loads(load_verified(pair_path, pair_patch).read_text())
+                if saved_pair.get("routing_fingerprint") != fingerprint:
+                    raise ValueError(f"{pair_path} was produced by different routing code or config")
+                day_rows.append(saved_pair["row"])
+                day_times.append(saved_pair["seconds"])
+                if saved_pair["seconds"] >= router["plan_target_seconds"]:
+                    raise RuntimeError(f"cached plan took {saved_pair['seconds']:.2f} s, "
+                                       "exceeding target; do not continue full ablation")
+                continue
+            if index == pair_number == 0:
+                small, _, _ = corridor(graph, pair["origin"], pair["destination"],
+                                        router["corridor_stretch"], router["corridor_padding_km"],
+                                        router["km_per_degree"])
+                warm_seconds = warm_search(small, tail_rate(rates, router["edge_tail_fraction"]),
+                                           router)
+                print(f"Router compile warm-up: {warm_seconds:.2f} s", flush=True)
+                print("Timing one real route plan before the full ablation", flush=True)
             started = time.perf_counter()
             decision = plan(graph, pair["origin"], pair["destination"], rates, router)
-            day_times.append(time.perf_counter() - started)
+            seconds = time.perf_counter() - started
+            day_times.append(seconds)
             small = decision["graph"]
             variants = {}
             for name in ("fastest_hour", "timing_only", "timing_and_path"):
@@ -198,9 +246,23 @@ def run_ablation(root: Path, split: dict, router: dict, conformal: dict,
                 actual, _ = route_harms(small, option["route"], option["departure_hour"], observed)
                 variants[name] = {"cvar": option["cvar_harm"], "arrival": option["arrival_hour"],
                                   "realised_harm": float(actual[0])}
-            day_rows.append({**pair, "issue_date": issue.isoformat(), "variants": variants,
-                             "candidate_count_used": decision["candidate_count_used"]})
-        path.write_text(json.dumps({"rows": day_rows, "timings": day_times}, indent=2))
+            row = {**pair, "issue_date": issue.isoformat(), "variants": variants,
+                   "candidate_count_used": decision["candidate_count_used"]}
+            day_rows.append(row)
+            pair_path.write_text(json.dumps({"row": row, "seconds": seconds,
+                                             "routing_fingerprint": fingerprint}, indent=2))
+            write_manifest({"entries": [{"path": f"arrakis/pr11/checkpoints/{pair_path.name}",
+                "sha256": sha256_file(pair_path), "source_url":
+                era5["earth_engine"]["daily_source_url"], "licence": "Copernicus Licence",
+                "retrieved_utc": pd.Timestamp.utcnow().isoformat().replace("+00:00", "Z"),
+                "area": str(era5["study_box"]), "period": issue.isoformat()}]}, pair_patch)
+            print(f"Completed pair {len(output) + len(day_rows)}/{router['minimum_pairs']}: "
+                  f"{seconds:.2f} s", flush=True)
+            if seconds >= router["plan_target_seconds"]:
+                raise RuntimeError(f"one plan took {seconds:.2f} s, exceeding target; "
+                                   "do not continue full ablation")
+        path.write_text(json.dumps({"rows": day_rows, "timings": day_times,
+                                    "routing_fingerprint": fingerprint}, indent=2))
         write_manifest({"entries": [{"path": f"arrakis/pr11/checkpoints/{path.name}",
             "sha256": sha256_file(path), "source_url": era5["earth_engine"]["daily_source_url"],
             "licence": "Copernicus Licence", "retrieved_utc":

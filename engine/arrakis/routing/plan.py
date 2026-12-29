@@ -35,11 +35,12 @@ def plan(graph: RoadGraph, origin: int, destination: int, rates: np.ndarray,
     options = []
     fastest = []
     candidate_counts = []
+    # Constant road speeds make the fastest path independent of departure hour.
+    quick = shortest(small, start, end, 0, edge_tail, config["max_road_hours"],
+                     config["time_bin_minutes"], config["tie_time_weight"], risk_weight=0.0)
+    if quick is None:
+        raise ValueError("no route within road-time limit in the configured corridor")
     for hour in range(config["departure_hours"]):
-        quick = shortest(small, start, end, hour, edge_tail, config["max_road_hours"],
-                         config["time_bin_minutes"], config["tie_time_weight"], risk_weight=0)
-        if quick is None:
-            continue
         fastest_harms, quick_hours = route_harms(small, quick[0], hour, rates)
         fastest.append({"departure_hour": hour, "arrival_hour": hour + quick_hours,
                         "cvar_harm": cvar(fastest_harms, config["alpha"]),

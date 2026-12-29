@@ -11,7 +11,7 @@ from arrakis.integrity.manifest import load_verified
 from arrakis.routing.cvar import cvar, route_harms
 from arrakis.routing.graph import RoadGraph, from_arrays
 from arrakis.routing.plan import plan
-from arrakis.routing.td_dijkstra import fifo, shortest, tail_rate
+from arrakis.routing.td_dijkstra import _search_arrays, fifo, shortest, tail_rate
 
 
 def synthetic_test_graph() -> RoadGraph:
@@ -55,6 +55,16 @@ def test_time_dependent_path_uses_arrival_hour() -> None:
     result = shortest(graph, 0, 2, 0, risk, 14, 15, 1e-6)
     assert result is not None and result[0] == [1, 2]
     assert tail_rate(np.stack([risk, risk * 2]), 0.5).shape == risk.shape
+
+
+def test_compiled_and_plain_search_agree_on_tiny_arithmetic_graph() -> None:
+    graph = synthetic_test_graph()
+    risk = np.ones((72, 3))
+    risk[1, 0] = 10
+    expected = _search_arrays(graph.offsets, graph.target, graph.hours, graph.cell,
+                              0, 2, 0, risk, 14.0, 15, 1e-6,
+                              np.zeros(len(graph.source)), 1.0)
+    assert shortest(graph, 0, 2, 0, risk, 14.0, 15, 1e-6) == expected
 
 
 def test_real_osm_excerpt_one_edge_schema() -> None:

@@ -42,12 +42,17 @@ copying the manifest-matching PR-05 graph and village table from Drive. It write
 route benchmark, after the notebook has written the scenario-rate checkpoint, is:
 
 ```powershell
+& .\.venv\Scripts\python.exe -m pip install -e '.[routing]'
 $pair = (Get-Content reports/pr11_summary.json -Raw | ConvertFrom-Json).rows[0]
 & .\.venv\Scripts\python.exe tools/bench_route.py --rates X:\arrakis\pr11\benchmark_rates.npy --rates-manifest X:\arrakis\pr11\benchmark_rates_manifest.json --origin $pair.origin --destination $pair.destination
 ```
 
 Use the paths where Drive is mounted locally and place the verified PR-05 files in
-`data/processed/`. The nominal PR-09 90% intervals covered 80.74% on 2025, so
+`data/processed/`. The notebook now times one warmed plan before its full run,
+stops if that plan misses the five-second target, and saves each completed pair
+with a manifest sidecar. The original Python search took 23.47 seconds for one
+search on a 429,933-node real corridor; the compiled path requires a new real
+benchmark before making a speed claim. The nominal PR-09 90% intervals covered 80.74% on 2025, so
 scenario tail estimates are exploratory and should not be presented as calibrated
 safety bounds. The `reproduce`, `demo`, `video`, and `deck` Make targets remain
 placeholders; they have no runnable plain-command equivalent yet.
