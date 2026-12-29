@@ -53,6 +53,13 @@ Use the paths where Drive is mounted locally. The notebook stops after any plan
 over 90 seconds and saves each completed pair. In Colab, the plain command
 `python tools/precompute_routes.py` resumes the 4-depot, 10-village, 10-day
 cache; on Windows use `& .\.venv\Scripts\python.exe tools/precompute_routes.py --drive-root X:\arrakis`.
+
+PR-12 evaluates verified replay inputs without `make`. On Windows, after copying
+the PR-11 route cache to Drive, run `& .\.venv\Scripts\python.exe tools/eval_dispatch.py --drive-root X:\arrakis`
+from the repository root, replacing `X:\arrakis` with your mounted Drive path.
+The Colab wrapper is `notebooks/09_dispatch_eval.ipynb`. The evaluator checkpoints
+each completed issue day on Drive and writes `reports/pr12_summary.json` and
+`reports/dispatch_eval.md`; it reports negative comparisons without changing targets.
 Requests outside its manifest-verified cache raise `NotPrecomputed`.
 The original Python search took 23.47 seconds on a 429,933-node corridor;
 the reduced two-pass search requires a new real benchmark before any speed claim.
