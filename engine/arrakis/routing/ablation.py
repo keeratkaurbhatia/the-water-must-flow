@@ -1,0 +1,278 @@
+"""Real-data PR-11 ablation; scenario choice never uses realised 2026 temperatures."""
+from __future__ import annotations
+
+import json
+import time
+from datetime import date, timedelta
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from arrakis.conformal.pipeline import _daily_rows
+from arrakis.conformal.scenarios import calibration_maps
+from arrakis.features.climatology import _clim_day
+from arrakis.harm.diurnal import hourly_temperature, monthly_diurnal_range
+from arrakis.harm.rate import hourly_harm_rate
+from arrakis.ingest.era5 import load_era5
+from arrakis.integrity.manifest import load_verified, sha256_file, write_manifest
+from arrakis.models.backtest import issue_features
+from arrakis.models.pipeline import prepare
+from arrakis.models.splits import issue_dates, years_for
+from arrakis.routing.cvar import route_harms
+from arrakis.routing.graph import load_graph
+from arrakis.routing.plan import plan
+
+
+def calibration_residual_maps(ds: Any, anomaly: Any, forecast: dict[int, Any],
+                              scales: dict[int, Any], split: dict, conformal: dict,
+                              shape: tuple[int, int]) -> tuple[np.ndarray, dict[int, np.ndarray]]:
+    days = issue_dates(ds.time.values, years_for(split, "calibration"), split)
+    values: dict[int, list[tuple[str, np.ndarray, np.ndarray]]] = {
+        lead: [] for lead in split["leads"]}
+    for issue, lead, cells, prediction, spread, actual in _daily_rows(
+            ds, anomaly, days, forecast, scales, split, conformal):
+        values[lead].append((issue.isoformat(), cells, (actual - prediction) / spread))
+    maps = {}
+    shared_days = None
+    for lead, rows in values.items():
+        complete = [(day, cells, score) for day, cells, score in rows if np.isfinite(score).all()]
+        if not complete:
+            raise ValueError(f"lead {lead}: no complete calibration maps")
+        dates, maps[lead] = calibration_maps(
+            np.concatenate([np.repeat(day, len(cells)) for day, cells, _ in complete]),
+            np.concatenate([cells for _, cells, _ in complete]),
+            np.concatenate([score for _, _, score in complete]), shape)
+        if shared_days is not None and not np.array_equal(shared_days, dates):
+            raise ValueError("calibration day maps differ between leads")
+        shared_days = dates
+    return shared_days, maps
+
+
+def scenario_rate_cube(issue: date, ds: Any, normal: Any, anomaly: Any,
+                       ranges: Any, forecast: dict[int, Any], scales: dict[int, Any],
+                       maps: dict[int, np.ndarray], split: dict, conformal: dict, router: dict,
+                       harm: dict) -> np.ndarray:
+    from arrakis.conformal.split import scale_features, sigma
+
+    shape = (ds.sizes["latitude"], ds.sizes["longitude"])
+    count = router["scenario_count_report"]
+    ids = np.arange(shape[0] * shape[1])
+    picked = np.random.default_rng(router["seed"] + issue.toordinal()).integers(
+        len(maps[1]), size=count)
+    x = issue_features(ds, anomaly, issue, split["lookback_days"])
+    daily = {}
+    for lead in router["scenario_leads"]:
+        predicted = np.asarray(forecast[lead].predict(x), dtype=float)
+        spread = sigma(scales[lead], scale_features(
+            np.repeat(issue.isoformat(), len(ids)), ids, predicted, shape[1]),
+            conformal["sigma_floor_c"])
+        target = issue + timedelta(days=lead)
+        clim_day = int(_clim_day([np.datetime64(target)])[0])
+        baseline = normal.sel(clim_day=clim_day).compute().values.reshape(-1)
+        daily[lead] = (baseline + predicted)[None, :] + spread[None, :] * maps[lead][picked].reshape(count, -1)
+    horizon = 24 * max(router["scenario_leads"])
+    cube = np.empty((count, horizon, len(ids)), dtype=np.float32)
+    for hour in range(horizon):
+        lead = hour // 24 + 1
+        target = issue + timedelta(days=lead)
+        month_range = ranges.sel(month=target.month).values.reshape(-1)
+        local_hour = (hour % 24 + harm["local_utc_offset_hours"]) % 24
+        temperature = hourly_temperature(daily[lead], month_range, local_hour)
+        cube[:, hour, :] = hourly_harm_rate(temperature, harm)
+    return cube
+
+
+def realised_rates(hourly_path: Path, issue: date, harm: dict, shape: tuple[int, int],
+                   horizon: int) -> np.ndarray:
+    import xarray as xr
+
+    with xr.open_dataset(load_verified(hourly_path)) as hourly:
+        start = np.datetime64(issue + timedelta(days=1), "h")
+        wanted = start + np.arange(horizon).astype("timedelta64[h]")
+        selected = hourly["temperature_2m"].sel(time=slice(str(wanted[0]), str(wanted[-1]))).load()
+        if selected.shape != (horizon, *shape) or not np.array_equal(
+                selected.time.values.astype("datetime64[h]"), wanted):
+            raise ValueError(f"real hourly observations missing for {issue}")
+        if selected.attrs.get("units") not in {"degC", "C", "°C"}:
+            raise ValueError("real hourly temperature must be Celsius")
+        return hourly_harm_rate(selected.values.reshape(horizon, -1), harm)[None, :, :]
+
+
+def select_pairs(villages: Any, graph: Any, depots: list[dict], config: dict) -> list[dict]:
+    import pandas as pd
+    from scipy.sparse import csr_matrix
+    from scipy.sparse.csgraph import connected_components
+
+    valid = villages[villages.snap_node.notna()].copy()
+    order = np.argsort(graph.node_id)
+    sorted_id = graph.node_id[order]
+    ids = valid.snap_node.astype(np.int64).to_numpy()
+    positions = np.searchsorted(sorted_id, ids)
+    in_graph = positions < len(sorted_id)
+    candidate_positions = np.flatnonzero(in_graph)
+    in_graph[candidate_positions] = sorted_id[positions[candidate_positions]] == ids[candidate_positions]
+    valid = valid.iloc[np.flatnonzero(in_graph)].copy()
+    node_index = order[positions[in_graph]]
+    adjacency = csr_matrix((np.ones(len(graph.source), dtype=np.int8),
+                            (graph.source, graph.target)), shape=(len(graph.node_id),) * 2)
+    _, component = connected_components(adjacency, directed=True, connection="strong")
+    pool = []
+    for depot in depots:
+        origin = graph.nearest(float(depot["lat"]), float(depot["lon"]))
+        scale = np.cos(np.deg2rad(float(depot["lat"])))
+        distance = config["km_per_degree"] * np.hypot((graph.lon[node_index] - graph.lon[origin]) * scale,
+                                    graph.lat[node_index] - graph.lat[origin])
+        for row, target, km in zip(valid.itertuples(), node_index, distance, strict=True):
+            if (config["minimum_pair_km"] < km <= config["maximum_pair_km"] and
+                    component[int(target)] == component[origin]):
+                pool.append({"depot": depot["district"], "village_id": str(row.OBJECTID),
+                             "origin": origin, "destination": int(target),
+                             "distance_km": float(km),
+                             "population_unknown": bool(pd.isna(getattr(row, "population", np.nan)))})
+    if len(pool) < config["minimum_pairs"]:
+        raise ValueError("fewer than required real depot-village pairs exceed 100 km")
+    chosen = np.random.default_rng(config["seed"]).choice(
+        len(pool), size=config["minimum_pairs"], replace=False)
+    return [pool[int(index)] for index in chosen]
+
+
+def run_ablation(root: Path, split: dict, router: dict, conformal: dict,
+                 era5: dict, harm: dict, depots: list[dict], checkpoint: Path) -> dict:
+    """Use real graph, forecasts, hourly observations; checkpoint finished issue days."""
+    import lightgbm as lgb
+    import pandas as pd
+
+    graph = load_graph(Path("data/processed/roads_graph.npz"), era5["grid"], era5["study_box"])
+    villages = pd.read_parquet(load_verified(Path("data/processed/villages.parquet")))
+    pairs = select_pairs(villages, graph, depots, router)
+    ds = load_era5(root / "pr04/era5_daily.zarr").load()
+    normal, anomaly, heat, _ = prepare(ds)
+    ranges = monthly_diurnal_range(ds, harm["range_base_years"])
+    forecast = {lead: lgb.Booster(model_file=str(load_verified(
+        root / f"pr08/models/lead_{lead}.txt"))) for lead in router["scenario_leads"]}
+    scales = {lead: lgb.Booster(model_file=str(load_verified(
+        root / f"pr09/scale_models/lead_{lead}.txt"))) for lead in router["scenario_leads"]}
+    _, maps = calibration_residual_maps(ds, anomaly, forecast, scales, split, conformal,
+                                         (era5["grid"]["n_lat"], era5["grid"]["n_lon"]))
+    window = split["replay_window"]
+    issue_days = [day for day in issue_dates(ds.time.values, years_for(split, "replay"), split)
+                  if window["start"] <= day.isoformat() <= window["end"] and
+                  bool(heat.sel(time=day.isoformat()).compute().values.any())]
+    if not issue_days:
+        raise ValueError("replay window has no real labelled heat-wave days")
+    output = []
+    timings = []
+    checkpoint.mkdir(parents=True, exist_ok=True)
+    for index, issue in enumerate(issue_days):
+        path = checkpoint / f"{issue.isoformat()}.json"
+        patch = checkpoint / f"{issue.isoformat()}_manifest.json"
+        if path.exists() and patch.exists():
+            saved = json.loads(load_verified(path, patch).read_text())
+            output.extend(saved["rows"])
+            timings.extend(saved["timings"])
+            continue
+        rates = scenario_rate_cube(issue, ds, normal, anomaly, ranges, forecast, scales,
+                                   maps, split, conformal, router, harm)
+        if index == 0:
+            rate_path = checkpoint.parent / "benchmark_rates.npy"
+            np.save(rate_path, rates)
+            write_manifest({"entries": [{"path": "arrakis/pr11/benchmark_rates.npy",
+                "sha256": sha256_file(rate_path), "source_url":
+                era5["earth_engine"]["daily_source_url"], "licence": "Copernicus Licence",
+                "retrieved_utc": pd.Timestamp.utcnow().isoformat().replace("+00:00", "Z"),
+                "area": str(era5["study_box"]), "period": issue.isoformat()}]},
+                checkpoint.parent / "benchmark_rates_manifest.json")
+        observed = realised_rates(root / "pr04/era5_hourly_2026-05-01_2026-06-30.nc",
+                                  issue, harm, (ds.sizes["latitude"], ds.sizes["longitude"]),
+                                  24 * max(router["scenario_leads"]))
+        day_rows, day_times = [], []
+        for pair in pairs[index::len(issue_days)]:
+            started = time.perf_counter()
+            decision = plan(graph, pair["origin"], pair["destination"], rates, router)
+            day_times.append(time.perf_counter() - started)
+            small = decision["graph"]
+            variants = {}
+            for name in ("fastest_hour", "timing_only", "timing_and_path"):
+                option = decision[name]
+                actual, _ = route_harms(small, option["route"], option["departure_hour"], observed)
+                variants[name] = {"cvar": option["cvar_harm"], "arrival": option["arrival_hour"],
+                                  "realised_harm": float(actual[0])}
+            day_rows.append({**pair, "issue_date": issue.isoformat(), "variants": variants,
+                             "candidate_count_used": decision["candidate_count_used"]})
+        path.write_text(json.dumps({"rows": day_rows, "timings": day_times}, indent=2))
+        write_manifest({"entries": [{"path": f"arrakis/pr11/checkpoints/{path.name}",
+            "sha256": sha256_file(path), "source_url": era5["earth_engine"]["daily_source_url"],
+            "licence": "Copernicus Licence", "retrieved_utc":
+            pd.Timestamp.utcnow().isoformat().replace("+00:00", "Z"),
+            "area": str(era5["study_box"]), "period": issue.isoformat()}]}, patch)
+        output.extend(day_rows)
+        timings.extend(day_times)
+    if len(output) < router["minimum_pairs"]:
+        raise ValueError("fewer than required pairs were evaluated")
+    return {"rows": output, "plan_seconds": timings, "pair_count": len(output),
+            "heatwave_issue_days": [day.isoformat() for day in issue_days],
+            "scenario_count": router["scenario_count_report"],
+            "calibration_maps_per_lead": {lead: len(values) for lead, values in maps.items()}}
+
+
+def summarize(result: dict) -> dict:
+    """Real ablation medians and quartiles, with timing-only versus path gain."""
+    rows = result["rows"]
+    summary = {"pair_count": len(rows), "heatwave_issue_days": result["heatwave_issue_days"],
+               "scenario_count": result["scenario_count"],
+               "calibration_maps_per_lead": result["calibration_maps_per_lead"],
+               "population_unknown_pairs": sum(row["population_unknown"] for row in rows),
+               "plan_seconds_median": float(np.median(result["plan_seconds"])),
+               "plan_seconds_max": float(np.max(result["plan_seconds"])), "variants": {}}
+    for name in ("fastest_hour", "timing_only", "timing_and_path"):
+        reduction, arrival, realised = [], [], []
+        for row in rows:
+            baseline = row["variants"]["fastest_hour"]
+            variant = row["variants"][name]
+            if baseline["cvar"] > 0:
+                reduction.append((baseline["cvar"] - variant["cvar"]) / baseline["cvar"])
+            arrival.append(variant["arrival"] - baseline["arrival"])
+            realised.append(variant["realised_harm"])
+        summary["variants"][name] = {
+            "cvar_reduction_median": float(np.median(reduction)) if reduction else None,
+            "cvar_reduction_q25": float(np.quantile(reduction, 0.25)) if reduction else None,
+            "cvar_reduction_q75": float(np.quantile(reduction, 0.75)) if reduction else None,
+            "arrival_increase_h_median": float(np.median(arrival)),
+            "arrival_increase_h_q25": float(np.quantile(arrival, 0.25)),
+            "arrival_increase_h_q75": float(np.quantile(arrival, 0.75)),
+            "realised_harm_median": float(np.median(realised))}
+    differences = [row["variants"]["timing_only"]["cvar"] -
+                   row["variants"]["timing_and_path"]["cvar"] for row in rows]
+    summary["path_gain_over_timing_median"] = float(np.median(differences))
+    summary["candidate_count_used"] = sorted({row["candidate_count_used"] for row in rows})
+    return summary
+
+
+def write_report(summary: dict, path: Path) -> None:
+    lines = ["# PR-11 routing ablation", "",
+             "Scenario harm is a planning score, not observed health outcomes.",
+             "PR-09 nominal 90% intervals covered 80.74% on 2025, so scenario tails are exploratory.",
+             "PR-10 cosine hourly shape had 2.342 C RMSE; realised harm uses real 2026 hourly data.",
+             f"Scenarios per forecast: {summary['scenario_count']}, sampled with replacement from "
+             f"2024 whole-day maps {summary['calibration_maps_per_lead']}.",
+             f"Real pairs: {summary['pair_count']}; population unknown: "
+             f"{summary['population_unknown_pairs']}; issue days: {summary['heatwave_issue_days']}.",
+             f"One-plan median/max seconds: {summary['plan_seconds_median']:.3f}/"
+             f"{summary['plan_seconds_max']:.3f}.", "",
+             "| Variant | CVaR reduction median [Q25,Q75] vs fastest | "
+             "Arrival increase h median [Q25,Q75] | Realised harm median |",
+             "|---|---:|---:|---:|"]
+    for name, values in summary["variants"].items():
+        reduction = ("n/a" if values["cvar_reduction_median"] is None else
+                     f"{values['cvar_reduction_median']:.3f} "
+                     f"[{values['cvar_reduction_q25']:.3f},{values['cvar_reduction_q75']:.3f}]")
+        lines.append(f"| {name} | {reduction} | "
+                     f"{values['arrival_increase_h_median']:.2f} "
+                     f"[{values['arrival_increase_h_q25']:.2f},"
+                     f"{values['arrival_increase_h_q75']:.2f}] | "
+                     f"{values['realised_harm_median']:.3f} |")
+    lines.append(f"\nMedian path gain over timing alone: {summary['path_gain_over_timing_median']:.3f}. "
+                 "A nonpositive value means the path optimiser did not improve this sample.")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
