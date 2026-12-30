@@ -1,7 +1,8 @@
+import datetime as dt
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class Response(BaseModel):
@@ -26,6 +27,8 @@ class ForecastCell(BaseModel):
 
 
 class Forecast(Response):
+    run_id: int
+    alpha: float = 0.1
     date: str
     lead_days: int
     cell: ForecastCell
@@ -47,7 +50,8 @@ class VillageItem(BaseModel):
     name: str
     lat: float
     lon: float
-    population: int
+    population: float | None
+    population_known: bool = False
     need_score: float
     district: str
 
@@ -60,17 +64,20 @@ class RouteVariant(BaseModel):
     path: dict[str, object]
     depart_utc: datetime
     arrive_utc: datetime
-    expected_harm: float
+    expected_harm: float | None
     cvar_harm: float
-    water_delivered_person_days: float
+    water_delivered_person_days: float | None
 
 
 class Route(Response):
+    run_id: int
     variants: dict[Literal["fastest", "survivable"], RouteVariant]
 
 
 class DispatchRequest(BaseModel):
-    tanker_count: int = 1
+    date: dt.date | None = None
+    tanker_count: int = Field(default=1, ge=1, le=4)
+    alpha: float = Field(default=0.95, gt=0, lt=1)
 
 
 class Assignment(BaseModel):
@@ -83,6 +90,7 @@ class Assignment(BaseModel):
 
 
 class Dispatch(Response):
+    run_id: int
     assignments: list[Assignment]
     totals: dict[str, float]
 
@@ -103,13 +111,25 @@ class IntegrityStatus(Response):
 
 
 class TamperDemoRequest(BaseModel):
-    seq: int = 1
+    seq: int = Field(default=1, ge=1)
 
 
 class TamperDemo(Response):
     original_ok: bool
     tampered_ok: bool
     first_bad_seq: int | None
+
+
+class IntegrityRecord(BaseModel):
+    seq: int
+    ts_utc: datetime
+    event_type: str
+    params: dict[str, object]
+    output_digest: str
+    model_hash: str
+    manifest_hash: str
+    prev_hash: str
+    hash: str
 
 
 class ChatRequest(BaseModel):

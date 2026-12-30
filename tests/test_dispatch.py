@@ -45,7 +45,7 @@ def test_capacity_time_limit_and_demand_cap() -> None:
     assert all(a["village"] == "1" for a in plan["assignments"])
     assert all(a["person_days"] <= 77 for a in plan["assignments"])
     assert sum(a["person_days"] for a in plan["assignments"]) <= 300
-    Dispatch.model_validate(plan)
+    Dispatch.model_validate({**plan, "run_id": 1})
     needs.loc[0, "water_demand_litres"] = 27.5
     capped = assign(needs, cache, "2026-05-20", ["Jaisalmer"], 2, WATER, FLEET)
     assert sum(a["person_days"] for a in capped["assignments"]) == 0.5

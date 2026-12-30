@@ -65,6 +65,30 @@ without rerunning routes, use `& .\.venv\Scripts\python.exe tools/refresh_dispat
 The heat-need tie evaluation uses `& .\.venv\Scripts\python.exe tools/eval_dispatch.py --drive-root X:\arrakis --run-id heat_need_tie_v3`;
 it writes separate checkpoints and reports, preserving both earlier real runs.
 Requests outside its manifest-verified cache raise `NotPrecomputed`.
+
+PR-13's local replay API requires the verified Drive files listed in
+[docs/data_bundle.md](docs/data_bundle.md). Keep `config/api.yaml` in `mock` mode for
+web development. After the bundle check and replay precompute pass, set `mode: real`
+there and start the same API. The real route cache contains only its optimized
+variant; unavailable routes return 404. The dispatch evaluation remains exploratory:
+its latest replay had equal delivered person-days and higher realised route harm
+than the nearest-fastest baseline, so the API does not claim a safety improvement.
+PowerShell commands from the repository root (no `make` required):
+
+```powershell
+& .\.venv\Scripts\python.exe -m pip install -e '.[dev,data,geo,forecast,routing]'
+& .\.venv\Scripts\python.exe tools/check_bundle.py --before-precompute
+& .\.venv\Scripts\python.exe tools/precompute.py
+& .\.venv\Scripts\python.exe tools/check_bundle.py
+$env:ARRAKIS_API_MODE = "real"
+& .\.venv\Scripts\python.exe -m uvicorn api.main:app --port 8000
+& .\.venv\Scripts\python.exe tools/scripted_session.py
+& .\.venv\Scripts\python.exe tools/latency_check.py
+```
+
+`tools/scripted_session.py` and `tools/latency_check.py` require the real bundle;
+they select real mode for their own process. `npm run gen:types` in `web/` regenerates
+the strict TypeScript client after API schema edits.
 The original Python search took 23.47 seconds on a 429,933-node corridor;
 the reduced two-pass search requires a new real benchmark before any speed claim.
 The nominal PR-09 90% intervals covered 80.74% on 2025, so

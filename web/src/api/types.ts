@@ -55,6 +55,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/integrity/record/{seq}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Integrity Record */
+        get: operations["integrity_record_integrity_record__seq__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/integrity/status": {
         parameters: {
             query?: never;
@@ -243,6 +260,8 @@ export interface components {
             data_as_of: string;
             /** Mock */
             mock: boolean;
+            /** Run Id */
+            run_id: number;
             /** Totals */
             totals: {
                 [key: string]: number;
@@ -251,6 +270,13 @@ export interface components {
         /** DispatchRequest */
         DispatchRequest: {
             /**
+             * Alpha
+             * @default 0.95
+             */
+            alpha: number;
+            /** Date */
+            date?: string | null;
+            /**
              * Tanker Count
              * @default 1
              */
@@ -258,6 +284,11 @@ export interface components {
         };
         /** Forecast */
         Forecast: {
+            /**
+             * Alpha
+             * @default 0.1
+             */
+            alpha: number;
             cell: components["schemas"]["ForecastCell"];
             /**
              * Data As Of
@@ -270,6 +301,8 @@ export interface components {
             lead_days: number;
             /** Mock */
             mock: boolean;
+            /** Run Id */
+            run_id: number;
         };
         /** ForecastCell */
         ForecastCell: {
@@ -290,6 +323,30 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** IntegrityRecord */
+        IntegrityRecord: {
+            /** Event Type */
+            event_type: string;
+            /** Hash */
+            hash: string;
+            /** Manifest Hash */
+            manifest_hash: string;
+            /** Model Hash */
+            model_hash: string;
+            /** Output Digest */
+            output_digest: string;
+            /** Params */
+            params: Record<string, never>;
+            /** Prev Hash */
+            prev_hash: string;
+            /** Seq */
+            seq: number;
+            /**
+             * Ts Utc
+             * Format: date-time
+             */
+            ts_utc: string;
         };
         /** IntegrityStatus */
         IntegrityStatus: {
@@ -387,6 +444,8 @@ export interface components {
             data_as_of: string;
             /** Mock */
             mock: boolean;
+            /** Run Id */
+            run_id: number;
             /** Variants */
             variants: {
                 [key: string]: components["schemas"]["RouteVariant"];
@@ -407,11 +466,11 @@ export interface components {
              */
             depart_utc: string;
             /** Expected Harm */
-            expected_harm: number;
+            expected_harm: number | null;
             /** Path */
             path: Record<string, never>;
             /** Water Delivered Person Days */
-            water_delivered_person_days: number;
+            water_delivered_person_days: number | null;
         };
         /** TamperDemo */
         TamperDemo: {
@@ -461,7 +520,12 @@ export interface components {
             /** Need Score */
             need_score: number;
             /** Population */
-            population: number;
+            population: number | null;
+            /**
+             * Population Known
+             * @default false
+             */
+            population_known: boolean;
         };
         /** Villages */
         Villages: {
@@ -539,7 +603,13 @@ export interface operations {
     };
     forecast_forecast_get: {
         parameters: {
-            query?: never;
+            query?: {
+                date?: string | null;
+                lat?: number | null;
+                lon?: number | null;
+                lead_days?: number;
+                alpha?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -553,6 +623,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Forecast"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    integrity_record_integrity_record__seq__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                seq: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntegrityRecord"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -685,7 +795,9 @@ export interface operations {
     };
     risk_grid_risk_grid_get: {
         parameters: {
-            query?: never;
+            query?: {
+                date?: string | null;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -701,11 +813,25 @@ export interface operations {
                     "application/json": components["schemas"]["RiskGrid"];
                 };
             };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
     };
     route_route_get: {
         parameters: {
-            query?: never;
+            query?: {
+                date?: string | null;
+                depot?: string | null;
+                village_id?: string | null;
+                alpha?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -721,11 +847,22 @@ export interface operations {
                     "application/json": components["schemas"]["Route"];
                 };
             };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
     };
     villages_villages_get: {
         parameters: {
-            query?: never;
+            query?: {
+                date?: string | null;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -739,6 +876,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Villages"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

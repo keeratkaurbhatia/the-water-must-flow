@@ -24,13 +24,14 @@ describe("MapView mock geometry handling", () => {
         lat: 0,
         lon: 0,
         population: 100,
+        population_known: true,
         need_score: 0.5,
         district: "Mock district 1",
       }],
     };
 
     const markup = renderToStaticMarkup(
-      <MapView grid={grid} villages={villages} route={null} placement={null} loading={false} error={null} />,
+      <MapView mode="Forecast" grid={grid} villages={villages} route={null} placement={null} dispatch={null} loading={false} error={null} />,
     );
 
     expect(markup).toContain("1 off-grid mock village omitted");

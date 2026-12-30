@@ -280,6 +280,105 @@
       "retrieved_utc": "2026-12-29T17:04:39Z",
       "area": "N29.5 W69.5 S24.5 E74.5",
       "period": "2026-05-27/2026-05-29"
+    },
+    {
+      "path": "data/processed/era5_daily.zarr",
+      "sha256": "26e6bfd2338c2369ebf1b1001a7c00d1480786121b42faf119a4c6e10ed136d7",
+      "source_url": "https://developers.google.com/earth-engine/datasets/catalog/ECMWF_ERA5_LAND_DAILY_AGGR",
+      "licence": "Copernicus Licence",
+      "retrieved_utc": "2026-12-26T15:42:14Z",
+      "area": "{'north': 29.5, 'west': 69.5, 'south': 24.5, 'east': 74.5}",
+      "period": "2010-2026"
+    },
+    {
+      "path": "data/processed/validation_residuals.parquet",
+      "sha256": "390e1324c0f2275924c6c6c6fc360f837c9275aaa8b137de5be0a05d9dea9a16",
+      "source_url": "https://developers.google.com/earth-engine/datasets/catalog/ECMWF_ERA5_LAND_DAILY_AGGR",
+      "licence": "Copernicus Licence",
+      "retrieved_utc": "2026-12-27T17:49:43Z",
+      "area": "{'lat_first': 29.45, 'lat_order': 'descending', 'lon_first': 69.55, 'step': 0.1, 'n_lat': 50, 'n_lon': 50}",
+      "period": "2010-2023"
+    },
+    {
+      "path": "data/processed/roads_graph_major.npz",
+      "sha256": "b3e7ff4909a7df2c2ffa3ef9e4dc65c6b8b55d2bf944ad979114b4188609d048",
+      "source_url": "https://download.geofabrik.de/asia/india/northern-zone/",
+      "licence": "ODbL-1.0",
+      "retrieved_utc": "2026-12-29T16:09:01Z",
+      "area": "{'north': 29.5, 'west': 69.5, 'south': 24.5, 'east': 74.5}",
+      "period": "current OSM extract"
+    },
+    {
+      "path": "data/processed/replay/routes/routes.json",
+      "sha256": "ddfc57896e1bed2ede0859857f2f819c0e626d78b7ba2353aebb0f202a13d312",
+      "source_url": "https://developers.google.com/earth-engine/datasets/catalog/ECMWF_ERA5_LAND_DAILY_AGGR",
+      "licence": "Copernicus Licence",
+      "retrieved_utc": "2026-12-29T16:49:26Z",
+      "area": "{'north': 29.5, 'west': 69.5, 'south': 24.5, 'east': 74.5}",
+      "period": "2026-05-20/2026-05-29"
+    },
+    {
+      "path": "data/processed/models/lead_1.txt",
+      "sha256": "d329face3e974634816898682970837e10ec42150826816703dafd0cbd811ae2",
+      "source_url": "https://developers.google.com/earth-engine/datasets/catalog/ECMWF_ERA5_LAND_DAILY_AGGR",
+      "licence": "Copernicus Licence",
+      "retrieved_utc": "2026-12-27T17:49:43Z",
+      "area": "{'lat_first': 29.45, 'lat_order': 'descending', 'lon_first': 69.55, 'step': 0.1, 'n_lat': 50, 'n_lon': 50}",
+      "period": "2010-2023"
+    },
+    {
+      "path": "data/processed/models/lead_2.txt",
+      "sha256": "37b6cd7bfe63d3dc90e2ef4b747c581e236456d0570d087f4490e3f879c53583",
+      "source_url": "https://developers.google.com/earth-engine/datasets/catalog/ECMWF_ERA5_LAND_DAILY_AGGR",
+      "licence": "Copernicus Licence",
+      "retrieved_utc": "2026-12-27T17:49:43Z",
+      "area": "{'lat_first': 29.45, 'lat_order': 'descending', 'lon_first': 69.55, 'step': 0.1, 'n_lat': 50, 'n_lon': 50}",
+      "period": "2010-2023"
+    },
+    {
+      "path": "data/processed/models/lead_3.txt",
+      "sha256": "4aa20f288fe8075bba452f49f8598c9cc0c68bbcddcf32f7ee1e120e4adc5647",
+      "source_url": "https://developers.google.com/earth-engine/datasets/catalog/ECMWF_ERA5_LAND_DAILY_AGGR",
+      "licence": "Copernicus Licence",
+      "retrieved_utc": "2026-12-27T17:49:43Z",
+      "area": "{'lat_first': 29.45, 'lat_order': 'descending', 'lon_first': 69.55, 'step': 0.1, 'n_lat': 50, 'n_lon': 50}",
+      "period": "2010-2023"
+    },
+    {
+      "path": "data/processed/scale_models/lead_1.txt",
+      "sha256": "6e483a06374cdd5a4c13f46966b4ab1fe60bc32d7b1f0e0f560518b936581415",
+      "source_url": "https://developers.google.com/earth-engine/datasets/catalog/ECMWF_ERA5_LAND_DAILY_AGGR",
+      "licence": "Copernicus Licence",
+      "retrieved_utc": "2026-12-28T16:08:38Z",
+      "area": "{'lat_first': 29.45, 'lat_order': 'descending', 'lon_first': 69.55, 'step': 0.1, 'n_lat': 50, 'n_lon': 50}",
+      "period": "2022-2023"
+    },
+    {
+      "path": "data/processed/scale_models/lead_2.txt",
+      "sha256": "966931feb05186adb8f34827c57dad19b46532dfc93ad7d85c4f0c1e7de59c1c",
+      "source_url": "https://developers.google.com/earth-engine/datasets/catalog/ECMWF_ERA5_LAND_DAILY_AGGR",
+      "licence": "Copernicus Licence",
+      "retrieved_utc": "2026-12-28T16:08:38Z",
+      "area": "{'lat_first': 29.45, 'lat_order': 'descending', 'lon_first': 69.55, 'step': 0.1, 'n_lat': 50, 'n_lon': 50}",
+      "period": "2022-2023"
+    },
+    {
+      "path": "data/processed/scale_models/lead_3.txt",
+      "sha256": "72c0fb3bf2c64cc5805b2f4b4113936ce6246bf4c37332a54559e3c04b863b6e",
+      "source_url": "https://developers.google.com/earth-engine/datasets/catalog/ECMWF_ERA5_LAND_DAILY_AGGR",
+      "licence": "Copernicus Licence",
+      "retrieved_utc": "2026-12-28T16:08:38Z",
+      "area": "{'lat_first': 29.45, 'lat_order': 'descending', 'lon_first': 69.55, 'step': 0.1, 'n_lat': 50, 'n_lon': 50}",
+      "period": "2022-2023"
+    },
+    {
+      "path": "data/processed/replay/replay.npz",
+      "sha256": "f79825fb9c817dbe1a24ccbd1050a606c0340423380e88b74af14d4a8de0d92d",
+      "source_url": "https://developers.google.com/earth-engine/datasets/catalog/ECMWF_ERA5_LAND_DAILY_AGGR",
+      "licence": "Copernicus Licence",
+      "retrieved_utc": "2026-12-30T16:59:23.668386Z",
+      "area": "{'north': 29.5, 'west': 69.5, 'south': 24.5, 'east': 74.5}",
+      "period": "2026-05-20/2026-05-29"
     }
   ]
 }
