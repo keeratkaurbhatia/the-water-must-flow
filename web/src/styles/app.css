@@ -85,6 +85,7 @@ h2 { margin-bottom: 0.45rem; font-size: 1.18rem; }
 .legend-sietch { color: var(--sand-100); }
 .legend-diamond { width: 7px; height: 7px; display: inline-block; margin: 0 0.25rem; background: var(--sand-500); transform: rotate(45deg); }
 .map-status { position: absolute; z-index: 2; top: 0.7rem; right: 0.7rem; max-width: calc(100% - 1.4rem); padding: 0.4rem 0.55rem; border: 1px solid var(--dust); border-radius: 6px; background: rgba(255, 253, 248, 0.94); color: var(--sand-300); font: 400 0.62rem "JetBrains Mono", monospace; }
+.map-empty { position: absolute; z-index: 2; inset: 0; display: grid; place-items: center; padding: 2rem; color: var(--sand-100); background: rgba(25, 18, 15, .72); text-align: center; font: 600 0.9rem "JetBrains Mono", monospace; }
 .mentat-heading { padding-bottom: 0.7rem; border-bottom: 1px solid var(--dust); }
 .mentat-heading .eyebrow { margin-bottom: 0.2rem; }
 .mentat-heading h2 { margin-bottom: 0; }

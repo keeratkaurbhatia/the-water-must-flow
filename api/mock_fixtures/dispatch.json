@@ -1,1 +1,1 @@
-{"mock":true,"data_as_of":"2026-01-01T00:00:00Z","assignments":[{"tanker":"Mock tanker 1","depot":"Mock depot 1","village":"Mock village 1","depart_utc":"2026-01-01T08:00:00Z","person_days":100.0,"cvar_harm":1.0}],"totals":{"person_days":100.0,"cvar_harm":1.0}}
+{"mock":true,"data_as_of":"2026-01-01T00:00:00Z","run_id":1,"assignments":[{"tanker":"Mock tanker 1","depot":"Mock depot 1","village":"Mock village 1","depart_utc":"2026-01-01T08:00:00Z","person_days":100.0,"cvar_harm":1.0}],"totals":{"person_days":100.0,"cvar_harm":1.0}}

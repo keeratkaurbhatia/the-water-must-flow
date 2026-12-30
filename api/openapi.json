@@ -100,6 +100,10 @@
             "title": "Mock",
             "type": "boolean"
           },
+          "run_id": {
+            "title": "Run Id",
+            "type": "integer"
+          },
           "totals": {
             "additionalProperties": {
               "type": "number"
@@ -111,6 +115,7 @@
         "required": [
           "mock",
           "data_as_of",
+          "run_id",
           "assignments",
           "totals"
         ],
@@ -119,8 +124,29 @@
       },
       "DispatchRequest": {
         "properties": {
+          "alpha": {
+            "default": 0.95,
+            "exclusiveMaximum": 1.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Alpha",
+            "type": "number"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
           "tanker_count": {
             "default": 1,
+            "maximum": 4.0,
+            "minimum": 1.0,
             "title": "Tanker Count",
             "type": "integer"
           }
@@ -131,6 +157,11 @@
       "Forecast": {
         "additionalProperties": false,
         "properties": {
+          "alpha": {
+            "default": 0.1,
+            "title": "Alpha",
+            "type": "number"
+          },
           "cell": {
             "$ref": "#/components/schemas/ForecastCell"
           },
@@ -150,11 +181,16 @@
           "mock": {
             "title": "Mock",
             "type": "boolean"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "integer"
           }
         },
         "required": [
           "mock",
           "data_as_of",
+          "run_id",
           "date",
           "lead_days",
           "cell"
@@ -211,6 +247,60 @@
           }
         },
         "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "IntegrityRecord": {
+        "properties": {
+          "event_type": {
+            "title": "Event Type",
+            "type": "string"
+          },
+          "hash": {
+            "title": "Hash",
+            "type": "string"
+          },
+          "manifest_hash": {
+            "title": "Manifest Hash",
+            "type": "string"
+          },
+          "model_hash": {
+            "title": "Model Hash",
+            "type": "string"
+          },
+          "output_digest": {
+            "title": "Output Digest",
+            "type": "string"
+          },
+          "params": {
+            "title": "Params",
+            "type": "object"
+          },
+          "prev_hash": {
+            "title": "Prev Hash",
+            "type": "string"
+          },
+          "seq": {
+            "title": "Seq",
+            "type": "integer"
+          },
+          "ts_utc": {
+            "format": "date-time",
+            "title": "Ts Utc",
+            "type": "string"
+          }
+        },
+        "required": [
+          "seq",
+          "ts_utc",
+          "event_type",
+          "params",
+          "output_digest",
+          "model_hash",
+          "manifest_hash",
+          "prev_hash",
+          "hash"
+        ],
+        "title": "IntegrityRecord",
         "type": "object"
       },
       "IntegrityStatus": {
@@ -443,6 +533,10 @@
             "title": "Mock",
             "type": "boolean"
           },
+          "run_id": {
+            "title": "Run Id",
+            "type": "integer"
+          },
           "variants": {
             "additionalProperties": {
               "$ref": "#/components/schemas/RouteVariant"
@@ -460,6 +554,7 @@
         "required": [
           "mock",
           "data_as_of",
+          "run_id",
           "variants"
         ],
         "title": "Route",
@@ -482,16 +577,30 @@
             "type": "string"
           },
           "expected_harm": {
-            "title": "Expected Harm",
-            "type": "number"
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Harm"
           },
           "path": {
             "title": "Path",
             "type": "object"
           },
           "water_delivered_person_days": {
-            "title": "Water Delivered Person Days",
-            "type": "number"
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Water Delivered Person Days"
           }
         },
         "required": [
@@ -551,6 +660,7 @@
         "properties": {
           "seq": {
             "default": 1,
+            "minimum": 1.0,
             "title": "Seq",
             "type": "integer"
           }
@@ -618,8 +728,20 @@
             "type": "number"
           },
           "population": {
-            "title": "Population",
-            "type": "integer"
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Population"
+          },
+          "population_known": {
+            "default": false,
+            "title": "Population Known",
+            "type": "boolean"
           }
         },
         "required": [
@@ -666,7 +788,7 @@
   },
   "info": {
     "title": "The Water Must Flow API",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -729,6 +851,81 @@
     "/forecast": {
       "get": {
         "operationId": "forecast_forecast_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "date",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lat",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lat"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lon",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lon"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lead_days",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 3,
+              "minimum": 1,
+              "title": "Lead Days",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "alpha",
+            "required": false,
+            "schema": {
+              "default": 0.1,
+              "exclusiveMaximum": 1.0,
+              "exclusiveMinimum": 0.0,
+              "title": "Alpha",
+              "type": "number"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -739,9 +936,58 @@
               }
             },
             "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
           }
         },
         "summary": "Forecast"
+      }
+    },
+    "/integrity/record/{seq}": {
+      "get": {
+        "operationId": "integrity_record_integrity_record__seq__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "seq",
+            "required": true,
+            "schema": {
+              "title": "Seq",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrityRecord"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Integrity Record"
       }
     },
     "/integrity/status": {
@@ -877,6 +1123,25 @@
     "/risk-grid": {
       "get": {
         "operationId": "risk_grid_risk_grid_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "date",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -887,6 +1152,16 @@
               }
             },
             "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
           }
         },
         "summary": "Risk Grid"
@@ -895,6 +1170,69 @@
     "/route": {
       "get": {
         "operationId": "route_route_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "date",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date"
+            }
+          },
+          {
+            "in": "query",
+            "name": "depot",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Depot"
+            }
+          },
+          {
+            "in": "query",
+            "name": "village_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Village Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "alpha",
+            "required": false,
+            "schema": {
+              "default": 0.95,
+              "exclusiveMaximum": 1.0,
+              "exclusiveMinimum": 0.0,
+              "title": "Alpha",
+              "type": "number"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -905,6 +1243,16 @@
               }
             },
             "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
           }
         },
         "summary": "Route"
@@ -913,6 +1261,25 @@
     "/villages": {
       "get": {
         "operationId": "villages_villages_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "date",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -923,6 +1290,16 @@
               }
             },
             "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
           }
         },
         "summary": "Villages"

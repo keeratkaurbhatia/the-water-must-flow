@@ -1,23 +1,27 @@
 import { useState } from "react";
 import { MapView } from "./map/MapView";
-import { useIntegrityStatus, useMeta, usePlacement, useRiskGrid, useRoute, useVillages } from "./api/hooks";
+import { useDispatch, useIntegrityStatus, useMeta, usePlacement, useRiskGrid, useRoute, useVillages } from "./api/hooks";
 import { dateAtIndex, indexForDate, isHeatwaveDay, monthLabel, replayDayCount } from "./scrubber";
 
 const tabs = [
   { name: "Forecast", aside: "Shai-Hulud watch", detail: "Heat risk across the study grid." },
   { name: "Dispatch", aside: "Sietch run", detail: "Risk-aware water movement." },
-  { name: "Sensors", aside: "Listening posts", detail: "Signals from the replay." },
+  { name: "Sensors", aside: "Listening posts", detail: "No sensor observations are in this replay bundle." },
 ] as const;
 
 export function App() {
   const [dayIndex, setDayIndex] = useState(0);
   const [activeTab, setActiveTab] = useState<(typeof tabs)[number]["name"]>("Forecast");
-  const date = dateAtIndex(dayIndex);
   const meta = useMeta();
+  const replayDates = meta.data?.mock === false ? meta.data.replay_dates : null;
+  const maxDayIndex = (replayDates?.length ?? replayDayCount()) - 1;
+  const selectedIndex = Math.min(dayIndex, maxDayIndex);
+  const date = replayDates?.[selectedIndex] ?? dateAtIndex(selectedIndex);
   const grid = useRiskGrid(date);
-  const villages = useVillages();
-  const route = useRoute();
-  const placement = usePlacement();
+  const villages = useVillages(date);
+  const route = useRoute(meta.data?.mock === true);
+  const placement = usePlacement(meta.data?.mock === true);
+  const dispatch = useDispatch(date, activeTab === "Dispatch");
   const integrity = useIntegrityStatus();
   const currentTab = tabs.find((tab) => tab.name === activeTab) ?? tabs[0];
   const heatwaveDays = meta.data?.heatwave_days ?? [];
@@ -62,18 +66,22 @@ export function App() {
           </div>
           <section className="tab-detail" aria-live="polite">
             <p className="eyebrow">{currentTab.name}</p>
-            <p>{currentTab.detail}</p>
+            <p>{activeTab === "Dispatch" ? dispatch.loading ? "Loading dispatch assignments" : dispatch.error ? dispatch.error :
+              dispatch.data ? `${dispatch.data.assignments.length} assignments for ${date}` : currentTab.detail : currentTab.detail}</p>
           </section>
           <p className="feed-state" aria-live="polite">
-            {meta.loading ? "Connecting to replay" : meta.error ? "Replay metadata unavailable" : "Mock API connected"}
+            {meta.loading ? "Connecting to replay" : meta.error ? "Replay metadata unavailable" :
+              meta.data?.mock ? "Mock API connected" : "Verified replay connected"}
           </p>
         </aside>
 
         <MapView
+          mode={activeTab}
           grid={grid.data}
           villages={villages.data}
           route={route.data}
           placement={placement.data}
+          dispatch={dispatch.data}
           loading={grid.loading}
           error={grid.error}
         />
@@ -93,7 +101,7 @@ export function App() {
         <div className="time-heading">
           <div>
             <p className="eyebrow">Replay window</p>
-            <h2>March — June <span className="numeric">2026</span></h2>
+            <h2>{replayDates ? "May" : "March — June"} <span className="numeric">2026</span></h2>
           </div>
           <output className="date-readout numeric" htmlFor="replay-day">{date}</output>
         </div>
@@ -103,7 +111,7 @@ export function App() {
               <span
                 className="heatwave-mark"
                 key={heatDay}
-                style={{ left: `${(indexForDate(heatDay) / (replayDayCount() - 1)) * 100}%` }}
+                style={{ left: `${((replayDates ? replayDates.indexOf(heatDay) : indexForDate(heatDay)) / maxDayIndex) * 100}%` }}
               />
             ))}
           </div>
@@ -113,14 +121,15 @@ export function App() {
             aria-label="Replay date"
             type="range"
             min={0}
-            max={replayDayCount() - 1}
-            value={dayIndex}
+            max={maxDayIndex}
+            value={selectedIndex}
             onChange={(event) => setDayIndex(Number(event.currentTarget.value))}
           />
           <div className="month-ticks" aria-hidden="true">
-            {["2026-03-01", "2026-04-01", "2026-05-01", "2026-06-01"].map((month) => (
-              <span key={month} style={{ left: `${(indexForDate(month) / (replayDayCount() - 1)) * 100}%` }}>
-                {monthLabel(month)}
+            {(replayDates ? [replayDates[0], replayDates[maxDayIndex]] :
+              ["2026-03-01", "2026-04-01", "2026-05-01", "2026-06-01"]).map((month) => (
+              <span key={month} style={{ left: `${((replayDates ? replayDates.indexOf(month) : indexForDate(month)) / maxDayIndex) * 100}%` }}>
+                {replayDates ? month.slice(5) : monthLabel(month)}
               </span>
             ))}
           </div>

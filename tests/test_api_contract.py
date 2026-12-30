@@ -25,7 +25,6 @@ ENDPOINTS = [
     ("GET", "/placement", None, Placement), ("GET", "/backtest/summary", None, BacktestSummary),
     ("GET", "/integrity/status", None, IntegrityStatus),
     ("POST", "/integrity/tamper-demo", {"seq": 1}, TamperDemo),
-    ("POST", "/mentat/chat", {"message": "mock"}, MentatChat),
 ]
 
 
@@ -42,6 +41,18 @@ def test_every_endpoint_returns_valid_mock_response() -> None:
         assert response.status_code == 200
         result = schema.model_validate(response.json())
         assert result.mock is True and result.data_as_of.tzinfo is not None
+
+
+def test_mentat_is_explicitly_unavailable_until_pr14() -> None:
+    response = client.post("/mentat/chat", json={"message": "hello"})
+    assert response.status_code == 501
+    assert "PR-14" in response.json()["detail"]
+
+
+def test_mock_integrity_record_contract() -> None:
+    response = client.get("/integrity/record/1")
+    assert response.status_code == 200
+    assert response.json()["seq"] == 1
 
 
 def test_forbid_mock_rejects_mock_and_accepts_clean_directory(tmp_path: Path) -> None:

@@ -3,3 +3,5 @@ reports/*.json -text
 reports/*.md -text
 data/MANIFEST.json -text
 data/processed/replay/routes/*.json -text
+data/processed/*.json -text
+data/processed/replay/*.json -text
