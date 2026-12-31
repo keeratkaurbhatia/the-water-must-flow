@@ -1,157 +1,175 @@
 # The Water Must Flow
 
-Heat-wave water relief for Rajasthan, verified on real data.
+**Heat-wave relief logistics for Rajasthan's Thar districts**
 
-This is a retrospective, real-data decision-support prototype, not an operational emergency tool.
+A real 2026 heat-wave window, replayed. Forecasts, routes, and assignments are tied to data and reports.
 
-## Problem
-Extreme heat raises water demand while travel itself exposes crews to heat. This
-retrospective Western Rajasthan replay joins ERA5-Land temperatures, village demand
-estimates and a road graph to compare forecasts, trips and tanker assignments.
+> This is a retrospective decision-support prototype, not a live emergency service. Heat scores are planning indexes, not health outcomes or medical advice.
+
+## The problem
+
+During extreme heat, relief teams must decide **when a tanker should leave, which road it should take, and which village should receive water first**. The decisions interact: a shorter trip may cross hotter hours, forecasts are uncertain, and a limited fleet cannot meet every village's demand.
+
+The dashboard brings these choices into one replay. Select a date, inspect a village or grid point, review its heat risk, choose a depot and fleet size, and inspect the resulting plan. Forecast intervals, planning assumptions, and audit records help users understand why a result appears and what evidence it depends on.
+
+## What it does
+
+- Replays the **May 20–29, 2026** heat-wave window.
+- Displays grid-cell heat-wave probability and forecast temperature intervals.
+- Estimates hourly heat exposure along cached road trips.
+- Ranks village need using estimated unmet water demand and heat-wave probability.
+- Assigns a configured tanker fleet and reports delivered person-days.
+- Records API actions in a tamper-evident hash chain.
+- Provides Mentat, a tool-using assistant with numeric grounding and Gemini, recorded, and template modes.
+
+## Methods
+
+### Forecast and heat-wave risk
+
+ERA5-Land daily maximum temperature is compared with per-cell day-of-year normals from **2010–2020**. Heat-wave labels apply an IMD-style rule to grid cells and require two consecutive qualifying days; the label is recorded on the second day. This is a grid approximation, not an official IMD station or subdivision declaration.
+
+LightGBM predicts daily maximum temperature for leads 1–3. Split conformal intervals use 2024 calibration residuals. Scenario planning samples whole residual-day maps to retain spatial patterns.
+
+### Heat-aware routing with CVaR
+
+Hourly temperatures become a configurable step-rate **heat-exposure planning index**. The router searches a reduced major-road graph. Candidate search estimates risk at free-flow arrival hours for speed; each candidate's final score uses its true per-edge arrival times.
+
+**CVaR** (Conditional Value at Risk) summarizes the average score in the worst tail of scenarios. At the default 95% risk setting, route CVaR is the mean heat-exposure index across the worst 5% of scenarios. It is a planning score, not a probability of injury.
+
+### Village need and dispatch
+
+Village need combines estimated unmet water over three days with the probability of at least one heat-wave day in the next three days. A greedy planner assigns tankers by person-days delivered per unit of CVaR harm, subject to the configured fleet and road-time limit. Fleet size is a planning parameter. The default assumes full demand is unmet because measured supply data is unavailable; tanker capacity is configured at 77 person-days.
 
 ## Architecture
+
 ```mermaid
 flowchart LR
-  EE[ERA5-Land via Earth Engine] --> M[Manifest-verified local data]
-  OSM[OSM roads and villages] --> M
-  M --> F[Forecast and intervals]
-  F --> R[Heat-aware route cache]
-  R --> D[Dispatch planner]
-  D --> API[Audited API]
-  API --> WEB[Replay dashboard and Mentat]
+  subgraph Inputs[Inputs and assumptions]
+    ERA[ERA5-Land temperatures]
+    OSM[OpenStreetMap roads and villages]
+    BND[Village boundaries and available population]
+    CFG[Versioned grid, thresholds, splits and fleet settings]
+  end
+  MAN[SHA-256 manifest and verified loaders]
+  subgraph Engine[arrakis Python engine]
+    CLIM[Climatology and grid labels]
+    FORE[LightGBM forecasts and conformal intervals]
+    SCEN[Spatial residual-map scenarios]
+    HARM[Hourly heat-exposure index]
+    ROUTE[Major-road graph and cached routes]
+    CVAR[Candidate route CVaR]
+    NEED[Village need score]
+    DISPATCH[Greedy tanker assignment]
+  end
+  API[Validated FastAPI endpoints]
+  AUDIT[Hash-chained audit log and verifier]
+  WEB[React and TypeScript dashboard]
+  MAP[MapLibre and deck.gl map]
+  MENTAT[Mentat tool-grounded explanations]
+  ERA --> MAN
+  OSM --> MAN
+  BND --> MAN
+  CFG --> MAN
+  MAN --> CLIM --> FORE --> SCEN
+  SCEN --> HARM --> CVAR
+  MAN --> ROUTE --> CVAR
+  SCEN --> CVAR
+  MAN --> NEED --> DISPATCH
+  CVAR --> DISPATCH
+  FORE --> API
+  CVAR --> API
+  DISPATCH --> API
+  API --> AUDIT
+  API --> WEB --> MAP
+  WEB --> MENTAT
 ```
 
-## Results
-Run `& .\.venv\Scripts\python.exe tools/build_readme_results.py` to refresh this table.
-Missing report values appear as NOT MEASURED.
+## Measured results
 
-<!-- RESULTS START -->
-| Measure | Result |
-|---|---:|
-| 2025 nominal 90% interval coverage | 0.807 |
-| 2026 route path gain beyond timing | 0.000 |
-| PR-05b population coverage | 1.000 |
-<!-- RESULTS END -->
+| Evaluation | Result | Meaning |
+|---|---:|---|
+| 2025 nominal 90% interval coverage | **80.7%** | Below the intended 87–93% range; the intervals do not meet that target. |
+| 2026 median route-path gain after timing | **0.000** | No median extra gain from route choice after departure-time choice. |
+| PR-05b population estimates known | **17,082 / 17,082** | In that run, all values were modelled 2020 WorldPop estimates, not observed 2026 counts. |
+| PR-11 reduced-router benchmark | **0.058 s/search; 3.256 s/plan** | Reported on the benchmark graph and scenario rates; timing depends on hardware and inputs. |
+
+The dispatch evaluation delivered the same person-days as nearest-first and had higher realised route harm in that run. The results do not demonstrate a dispatch improvement. The 2025 month-split interval coverage was 81.2%, also below target. These are findings, not thresholds tuned to pass.
 
 ## Data sources and licences
 
-The Rajasthan map underlay is derived from the [Survey of India village boundary data](https://surveyofindia.gov.in/pages/village-boundary-data-base-of-entire-india). It is a simplified visual backdrop; the source archive and its provenance are recorded in `data/MANIFEST.json`.
-ERA5-Land is provided by [ECMWF/Copernicus through Google Earth Engine](https://developers.google.com/earth-engine/datasets/catalog/ECMWF_ERA5_LAND_DAILY_AGGR).
-Road and village context uses [OpenStreetMap data (ODbL)](https://www.openstreetmap.org/copyright).
-The [Census of India](https://censusindia.gov.in/) table is used where its identifiers match;
-the modelled population layer is [WorldPop 2020](https://developers.google.com/earth-engine/datasets/catalog/WorldPop_GP_100m_pop), not an observed count.
-Mentat can use Gemini with a user-supplied key; without one it uses verified recordings or templates.
-See [CREDITS.md](CREDITS.md) for the photograph, map and font credits.
+- [ERA5-Land](https://developers.google.com/earth-engine/datasets/catalog/ECMWF_ERA5_LAND_DAILY_AGGR), ECMWF/Copernicus via Google Earth Engine.
+- [OpenStreetMap](https://www.openstreetmap.org/copyright), Open Database Licence (ODbL).
+- [Survey of India village boundary data](https://surveyofindia.gov.in/pages/village-boundary-data-base-of-entire-india).
+- Census of India tables where identifiers match; [WorldPop 2020](https://developers.google.com/earth-engine/datasets/catalog/WorldPop_GP_100m_pop) modelled estimates where used.
+- Gemini is optional and uses a user-provided key; the key is not stored in the repository.
+- Image and font credits: [CREDITS.md](CREDITS.md). Background credit: designed by Oleksandr Ryzhkov - Magnific.com.
 
 ## Limitations
-See [docs/limitations.md](docs/limitations.md) for the full limitations.
-Heat-related harm rates are planning assumptions anchored on IMD thresholds, not medical findings. PR-05 village population is mostly unknown; unknown values remain flagged and any demand weight is an explicit planning assumption. PR-05b produces a separate WorldPop modelled 2020 estimate, not a Census count or a measured 2026 replay population. The cosine hourly temperature curve is an approximation until its optional comparison with the manifest-verified 2026 hourly ERA5-Land file is run.
 
-## Population source
-Only about 1% of PR-05 villages have OSM population tags. The boundary file uses LGD codes while the Census 2011 table uses Census codes, so that join did not attach population. The full village table also has duplicate or null `Vill_LGD` values; PR-05b joins polygons by the retained source `OBJECTID` and verifies that key is unique. Run `notebooks/02b_village_population.ipynb` in Colab to sum the [WorldPop 2020 100 m model](https://developers.google.com/earth-engine/datasets/catalog/WorldPop_GP_100m_pop) over each verified village polygon. The output table keeps `population_worldpop`, its polygon or centroid method, and `population_known` separate from the original OSM `population`. WorldPop is a modelled 2020 estimate, not Census or observed 2026 population; null remains unknown and zero is a valid modelled value. The requested WorldPop collection is deprecated in the Earth Engine catalog; the notebook fails if its 2020 India image is unavailable.
+- ERA5-Land is roughly 9 km reanalysis, not local station observation. Data begins in 2010; each year covers February 15–July 15.
+- Grid labels approximate the IMD rule. The strongest early-to-mid-May 2026 spell is only weakly flagged.
+- Eleven years of normals are noisy. The 2024 conformal calibration period is one season, and neighbouring cells are correlated.
+- Heat step rates are assumptions, not measured health outcomes. Fleet sizes are planning parameters; full unmet demand is assumed by default.
+- OSM population tags cover about 1% of villages. WorldPop values, when present, are modelled 2020 estimates. Unknown population stays unknown.
+- Sensor placement is not included. Cached route coverage limits which trips can be requested; uncached fastest routes are not invented.
+- A hash chain makes record changes detectable; it does not prevent edits or prove source data is true.
 
-## How to reproduce
-To package and launch an already prepared local replay (no `make` required):
+See [docs/limitations.md](docs/limitations.md) for more detail and [docs/data_bundle.md](docs/data_bundle.md) for required local data paths.
 
-```powershell
-& .\.venv\Scripts\python.exe tools/build_readme_results.py
-& .\.venv\Scripts\python.exe tools/make_bundle.py --output handoff/arrakis_demo_bundle.zip
-& .\.venv\Scripts\python.exe tools/run_demo.py handoff/arrakis_demo_bundle.zip
-```
+## Reproduce and run
 
-On Windows PowerShell, use the project venv directly; GNU Make is optional:
+### Requirements
+
+Python 3.11, the project virtual environment, Node.js/npm, and the verified replay bundle described in `docs/data_bundle.md`. Large data files are not stored in Git.
+
+### Install and check
+
+From the repository root in Windows PowerShell:
 
 ```powershell
 & .\.venv\Scripts\python.exe -m pip install -e '.[dev]'
-& .\.venv\Scripts\python.exe -m ruff check engine tests tools
+& .\.venv\Scripts\python.exe -m ruff check engine tests tools api
 & .\.venv\Scripts\python.exe tools/check_notebooks.py
-& .\.venv\Scripts\python.exe -m pytest --cov=arrakis.integrity
-& .\.venv\Scripts\python.exe -m pytest --cov=arrakis.integrity --fail-on-skip
 & .\.venv\Scripts\python.exe -m pytest --fail-on-skip -q
-& .\.venv\Scripts\python.exe -m uvicorn api.main:app --port 8000
-& .\.venv\Scripts\python.exe tools/export_openapi.py
 ```
 
-PR-11 runs in Colab via `notebooks/08_router_ablation.ipynb`. It builds a separate
-major-road graph from the manifest-verified OSM PBF, runs 10 real depot-village
-pairs on three issue dates, then checkpoints the API route cache. The candidate
-search approximates time-dependent risk at free-flow arrival hours; the final
-CVaR score uses each edge's true arrival time. The benchmark prints real times
-against the two-second search and 90-second plan targets:
+### Prepare the real replay API
+
+Copy the required Drive files to the paths in `docs/data_bundle.md`, then register their actual provenance in `data/MANIFEST.json`.
 
 ```powershell
-& .\.venv\Scripts\python.exe -m pip install -e '.[data,geo,forecast,routing]'
-$pair = (Get-Content reports/pr11_summary.json -Raw | ConvertFrom-Json).rows[0]
-& .\.venv\Scripts\python.exe tools/bench_route.py --rates X:\arrakis\pr11\rates_2026-05-27.npy --rates-manifest X:\arrakis\pr11\rates_2026-05-27_manifest.json --graph X:\arrakis\pr11\roads_graph_major.npz --graph-manifest X:\arrakis\pr11\roads_graph_major_manifest.json --origin $pair.origin --destination $pair.destination
-```
-
-Use the paths where Drive is mounted locally. The notebook stops after any plan
-over 90 seconds and saves each completed pair. In Colab, the plain command
-`python tools/precompute_routes.py` resumes the 4-depot, 10-village, 10-day
-cache; on Windows use `& .\.venv\Scripts\python.exe tools/precompute_routes.py --drive-root X:\arrakis`.
-
-PR-12 evaluates verified replay inputs without `make`. On Windows, after copying
-the PR-11 route cache to Drive, run `& .\.venv\Scripts\python.exe tools/eval_dispatch.py --drive-root X:\arrakis`
-from the repository root, replacing `X:\arrakis` with your mounted Drive path.
-The Colab wrapper is `notebooks/09_dispatch_eval.ipynb`. The evaluator checkpoints
-each completed issue day on Drive and writes `reports/pr12_summary.json` and
-`reports/dispatch_eval.md`; it reports negative comparisons without changing targets.
-To refresh the explicit comparison from an existing manifest-verified summary
-without rerunning routes, use `& .\.venv\Scripts\python.exe tools/refresh_dispatch_interpretation.py`.
-The heat-need tie evaluation uses `& .\.venv\Scripts\python.exe tools/eval_dispatch.py --drive-root X:\arrakis --run-id heat_need_tie_v3`;
-it writes separate checkpoints and reports, preserving both earlier real runs.
-Requests outside its manifest-verified cache raise `NotPrecomputed`.
-
-PR-13's local replay API requires the verified Drive files listed in
-[docs/data_bundle.md](docs/data_bundle.md). Keep `config/api.yaml` in `mock` mode for
-web development. After the bundle check and replay precompute pass, set `mode: real`
-there and start the same API. The real route cache contains only its optimized
-variant; unavailable routes return 404. The dispatch evaluation remains exploratory:
-its latest replay had equal delivered person-days and higher realised route harm
-than the nearest-fastest baseline, so the API does not claim a safety improvement.
-PowerShell commands from the repository root (no `make` required):
-
-```powershell
-& .\.venv\Scripts\python.exe -m pip install -e '.[dev,data,geo,forecast,routing]'
 & .\.venv\Scripts\python.exe tools/check_bundle.py --before-precompute
 & .\.venv\Scripts\python.exe tools/precompute.py
 & .\.venv\Scripts\python.exe tools/check_bundle.py
 $env:ARRAKIS_API_MODE = "real"
 & .\.venv\Scripts\python.exe -m uvicorn api.main:app --port 8000
-& .\.venv\Scripts\python.exe tools/scripted_session.py
-& .\.venv\Scripts\python.exe tools/latency_check.py
 ```
 
-`tools/scripted_session.py` and `tools/latency_check.py` require the real bundle;
-they select real mode for their own process. `npm run gen:types` in `web/` regenerates
-the strict TypeScript client after API schema edits.
+### Start the dashboard
 
-PR-14 adds Mentat to `POST /mentat/chat`. Run `notebooks/10_mentat_record.ipynb`
-in Colab with a `GEMINI_API_KEY` secret to record real model turns, then install its
-small handoff and manifest patch for offline replay. Without a key or a matching
-recording, the response says `template mode`. Missing backtest outcomes are stated
-as unavailable. No key or transcript is committed. Plain PowerShell commands:
+In a second PowerShell window:
 
 ```powershell
-& .\.venv\Scripts\python.exe -m pip install -e '.[dev,data,geo,forecast,routing,mentat]'
-& .\.venv\Scripts\python.exe -m uvicorn api.main:app --port 8000
-& .\.venv\Scripts\python.exe tools/check_notebooks.py
-& .\.venv\Scripts\python.exe -m ruff check engine tests tools api
-& .\.venv\Scripts\python.exe -m pytest --fail-on-skip -q
+Set-Location web
+npm install
+npm run dev
 ```
 
-The final test command needs the Colab transcript handoff and the verified local
-replay bundle; until then the real transcript replay test names the missing fixture.
-The original Python search took 23.47 seconds on a 429,933-node corridor;
-the reduced two-pass search requires a new real benchmark before any speed claim.
-The nominal PR-09 90% intervals covered 80.74% on 2025, so
-scenario tail estimates are exploratory and should not be presented as calibrated
-safety bounds. The `reproduce`, `demo`, `video`, and `deck` Make targets remain
-placeholders; they have no runnable plain-command equivalent yet.
+Open `http://127.0.0.1:5173/`. Mock mode is available for frontend development; use real mode only after the verified bundle checks pass.
 
-## ERA5-Land
-ERA5-Land is a reanalysis product, not station observation. Daily statistics are updated with a delay of about 6 days. Google Earth Engine is the default source because a tiny CDS request waited five hours and the full CDS batch would require 476 sequential requests; Earth Engine hosts Google-computed daily UTC aggregates from the hourly ERA5-Land data. CDS remains available by setting `source: cds` in `config/era5.yaml`. This project deliberately starts in 2010 rather than 2000 to fit the deadline; PR-06 normals will therefore use 2010 to 2020. If Xee cannot read the native grid, the documented fallback is per-year GeoTIFF exports with `ee.batch.Export`; that path is not implemented unless needed.
+### Reproduce heavier evaluations
 
-Unofficial fan-made tribute, not affiliated with Dune or its rights holders.
+PR-11 routing and PR-12 dispatch evaluations run in Colab with verified Drive inputs and resumable checkpoints:
 
-Image and font credits: see [CREDITS.md](CREDITS.md).
+- Routing and ablation: `notebooks/08_router_ablation.ipynb`
+- Dispatch evaluation: `notebooks/09_dispatch_eval.ipynb`
+
+Reports are stored in `reports/`. Refresh this README's measured values with:
+
+```powershell
+& .\.venv\Scripts\python.exe tools/build_readme_results.py
+```
+
+## Credits and disclaimer
+
+Unofficial fan-made tribute, not affiliated with Dune or its rights holders. See [CREDITS.md](CREDITS.md) for photo, map, and font details.
