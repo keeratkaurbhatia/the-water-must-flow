@@ -18,3 +18,5 @@ runs/
 *.tsbuildinfo
 web/public/images/thar-dunes.*
 web/public/images/desert-dunes.*
+handoff/*.zip
+handoff/*.zip.sha256

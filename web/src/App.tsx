@@ -248,7 +248,7 @@ export function App() {
           {isHeatwaveDay(date, heatwaveDays) ? "Observed heat-wave day." : "Timeline markers show observed heat-wave days."}
         </p>
       </section>
-      <footer className="site-footer">Unofficial fan-made tribute, not affiliated with Dune or its rights holders. <span className="footer-credit">Background photo: <a href="https://www.magnific.com" target="_blank" rel="noreferrer">designed by Oleksandr Ryzhkov - Magnific.com</a></span></footer>
+      <footer className="site-footer">Unofficial fan-made tribute, not affiliated with Dune or its rights holders. <a href="/about.html">About &amp; data</a> <span className="footer-credit">Background photo: <a href="https://www.magnific.com" target="_blank" rel="noreferrer">designed by Oleksandr Ryzhkov - Magnific.com</a></span></footer>
     </main>
   );
 }
