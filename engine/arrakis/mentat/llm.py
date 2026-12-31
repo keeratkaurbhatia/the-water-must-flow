@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 import re
+import threading
 import time
 from dataclasses import dataclass, field
 from datetime import date
@@ -18,10 +19,18 @@ from arrakis.mentat.tools import ARGUMENTS, DEPOTS
 
 CFG = yaml.safe_load(Path("config/mentat.yaml").read_text(encoding="utf-8"))
 DAY = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
+RETRY_AFTER = re.compile(r"(?:retry in |retryDelay['\"]?:\s*['\"]?)(\d+(?:\.\d+)?)\s*s", re.I)
 
 
 def digest(value: dict[str, Any]) -> str:
     return hashlib.sha256(canonical_json(value)).hexdigest()
+
+
+def rate_retry_delay(error: Exception, attempt: int) -> float:
+    """Respect provider RetryInfo, with a configured exponential lower bound."""
+    match = RETRY_AFTER.search(str(error))
+    advised = float(match.group(1)) + 1 if match else 0.0
+    return max(advised, CFG["rate_retry_backoff_seconds"] * 2**attempt)
 
 
 @dataclass(frozen=True)
@@ -39,6 +48,8 @@ class LLMClient(Protocol):
 
 class GeminiClient:
     mode = "gemini"
+    _pace_lock = threading.Lock()
+    _next_request_at = 0.0
 
     def __init__(self, key: str, model: str = CFG["model"]):
         from google import genai
@@ -53,17 +64,34 @@ class GeminiClient:
             name=name, description=f"Verified Mentat tool: {name.replace('_', ' ')}",
             parameters_json_schema=model.model_json_schema())
             for name, model in ARGUMENTS.items()]
-        response = self.client.models.generate_content(
-            model=self.model,
-            contents=question + "\nTool results this turn:\n" + json.dumps(history, default=str),
-            config=types.GenerateContentConfig(system_instruction=prompt,
-                tools=[types.Tool(function_declarations=declarations)]),
-        )
+        for attempt in range(CFG["rate_retry_attempts"] + 1):
+            with self._pace_lock:
+                wait = self._next_request_at - time.monotonic()
+                if wait > 0:
+                    time.sleep(wait)
+                GeminiClient._next_request_at = time.monotonic() + CFG["min_request_interval_seconds"]
+            try:
+                response = self.client.models.generate_content(
+                    model=self.model,
+                    contents=question + "\nTool results this turn:\n" + json.dumps(history, default=str),
+                    config=types.GenerateContentConfig(system_instruction=prompt,
+                        tools=[types.Tool(function_declarations=declarations)]),
+                )
+                break
+            except Exception as error:
+                message = str(error).casefold()
+                daily_limit = any(word in message for word in ("requests per day", "requests_per_day", "daily quota"))
+                if (("429" not in message and "resource_exhausted" not in message)
+                        or daily_limit or attempt == CFG["rate_retry_attempts"]):
+                    raise
+                time.sleep(rate_retry_delay(error, attempt))
         calls = response.function_calls or []
         if calls:
             call = calls[0]
             return ModelTurn(tool=call.name, arguments=dict(call.args or {}))
-        return ModelTurn(answer=response.text or "")
+        candidate = response.candidates[0] if response.candidates else None
+        parts = candidate.content.parts if candidate and candidate.content else []
+        return ModelTurn(answer="".join(part.text for part in parts if part.text))
 
 
 class OfflineClient:

@@ -15,6 +15,18 @@ from arrakis.mentat.llm import CFG, GeminiClient, OfflineClient
 from arrakis.routing.cache import load_routes
 
 
+def _registered_transcript(path: Path, question: str) -> None:
+    """Finish registering a transcript if the prior Colab run stopped after writing it."""
+    if not any(entry["path"] == path.as_posix() for entry in read_manifest()["entries"]):
+        add_entry(path, "https://ai.google.dev/gemini-api/docs/function-calling",
+                  "User-generated transcript",
+                  datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+                  "Western Rajasthan", "2026 replay")
+    saved = json.loads(load_verified(path).read_text(encoding="utf-8"))
+    if saved.get("question") != question or not isinstance(saved.get("turns"), list):
+        raise ValueError(f"transcript does not match its question: {path}")
+
+
 def record_questions(drive_root: Path) -> dict:
     key = os.environ.get(CFG["key_env"])
     if not key:
@@ -37,17 +49,17 @@ def record_questions(drive_root: Path) -> dict:
             model_question += (f" Previous route: {previous['depot']} to village {previous['village']}"
                                f" on {previous['date']}.")
         path = OfflineClient(directory)._path(model_question)
+        if path.exists():
+            _registered_transcript(path, model_question)
         agent.client = OfflineClient(directory) if path.exists() else GeminiClient(key)
         reply = agent.answer(question)
         recording = {"question": agent.last_model_question, "turns": agent.last_trace,
                      "tool_calls": reply["tool_calls"], "grounded": reply["grounded"]}
         if path.exists():
-            load_verified(path)
+            _registered_transcript(path, model_question)
         else:
             path.write_text(json.dumps(recording, sort_keys=True, indent=2) + "\n", encoding="utf-8")
-            add_entry(path, "https://ai.google.dev/gemini-api/docs/function-calling",
-                      "User-generated transcript", datetime.now(timezone.utc).isoformat(),
-                      "Western Rajasthan", "2026 replay")
+            _registered_transcript(path, model_question)
         target = drive_root / "pr14" / "mentat_transcripts" / path.name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(path, target)

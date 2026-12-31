@@ -7,7 +7,8 @@ import pytest
 
 from arrakis.mentat.agent import MentatAgent
 from arrakis.mentat.grounding import ungrounded_numbers
-from arrakis.mentat.llm import ModelTurn, OfflineClient, ResilientClient, TemplateClient
+from arrakis.mentat.llm import (ModelTurn, OfflineClient, ResilientClient,
+                                TemplateClient, rate_retry_delay)
 from arrakis.mentat.tools import ARGUMENTS
 
 
@@ -53,6 +54,12 @@ def test_429_uses_available_offline_recording() -> None:
     client = ResilientClient(FailingClient(), AvailableOffline())
     assert client.turn("Explain the result", [], "").answer == "No verified number is available."
     assert client.fallback_used and client.mode == "offline"
+
+
+def test_rate_retry_respects_provider_delay_and_backoff() -> None:
+    delay = rate_retry_delay(RuntimeError("Please retry in 9.678858968s."), 0)
+    assert delay >= 10.678858968
+    assert rate_retry_delay(RuntimeError("429 without RetryInfo"), 1) >= 20
 
 
 def test_template_uses_live_result_and_cites_its_run() -> None:
