@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import math
 from datetime import date, datetime, timedelta, timezone
 from functools import lru_cache
 from pathlib import Path
@@ -130,4 +131,47 @@ def dispatch(day: str, tanker_count: int) -> dict[str, Any]:
     depots = [town["district"] for town in
               yaml.safe_load(Path("config/depots.yaml").read_text(encoding="utf-8"))["towns"]]
     needs = village_needs(bundle["villages"], bundle["replay"]["p_any"][index].reshape(-1), water)
-    return assign(needs, bundle["routes"], day, depots, tanker_count, water, fleet)
+    plan = assign(needs, bundle["routes"], day, depots, tanker_count, water, fleet)
+    needed = {(item["depot"], str(item["village"])) for item in plan["assignments"]}
+    cached = {(item["depot"], str(item["village_id"])): item
+              for item in bundle["routes"]["entries"] if item["issue_date"] == day}
+    for depot in depots:
+        plan["totals"][f"demand_person_days_{depot}"] = sum(
+            float(cached[key]["need_litres"]) / water["litres_per_person_day"]
+            for key in needed if key[0] == depot)
+    report = json.loads(load_verified(bundle["config"]["dispatch_report"]).read_text(encoding="utf-8"))
+    measured = next((row for row in report["rows"] if row["issue_date"] == day
+                     and row["fleet_per_depot"] == tanker_count and row["variant"] == "planner"), None)
+    if measured is not None:
+        observed_ids = sorted(str(row["village"]) for row in measured["assignment_population_known"])
+        planned_ids = sorted(str(row["village"]) for row in plan["assignments"])
+        if (observed_ids == planned_ids and
+                math.isclose(measured["person_days"], plan["totals"]["person_days"], abs_tol=1e-6) and
+                math.isclose(measured["cvar_harm"], plan["totals"]["cvar_harm"], abs_tol=1e-6)):
+            plan["totals"]["realised_harm"] = float(measured["realised_harm"])
+    return plan
+
+
+@lru_cache(maxsize=1)
+def backtest_summary() -> dict[str, Any]:
+    """Expose only measured numbers in manifest-verified report files."""
+    cfg = yaml.safe_load(Path("config/api.yaml").read_text(encoding="utf-8"))
+    forecast_report = json.loads(load_verified(cfg["forecast_report"]).read_text(encoding="utf-8"))
+    interval_report = json.loads(load_verified(cfg["interval_report"]).read_text(encoding="utf-8"))
+    routing_report = json.loads(load_verified(cfg["routing_report"]).read_text(encoding="utf-8"))
+    dispatch_report = json.loads(load_verified(cfg["dispatch_report"]).read_text(encoding="utf-8"))
+    scores = {(row["model"], row["lead"]): row for row in forecast_report["scores"]
+              if row["block"] == "test" and row["group"] == "all"}
+    fleet_one = [row for row in dispatch_report["rows"] if row["fleet_per_depot"] == 1
+                 and row["variant"] == "planner"]
+    realised_harm = sum(float(row["realised_harm"]) for row in fleet_one)
+    metrics = {
+        "coverage_2025_90": float(interval_report["result"]["test_90_coverage"]),
+        "forecast_rmse_2025_lead3": float(scores[("LightGBM", 3)]["rmse"]),
+        "persistence_rmse_2025_lead3": float(scores[("persistence", 3)]["rmse"]),
+        "routing_path_gain_median_2026": float(routing_report["path_gain_over_timing_median"]),
+    }
+    if realised_harm > 0:
+        metrics["person_days_per_realised_harm_fleet1_2026"] = (
+            sum(float(row["person_days"]) for row in fleet_one) / realised_harm)
+    return {"mock": False, "data_as_of": cfg["replay_end"] + "T00:00:00Z", "metrics": metrics}

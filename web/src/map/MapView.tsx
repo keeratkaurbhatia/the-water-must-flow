@@ -4,11 +4,15 @@ import { MapboxOverlay, type MapboxOverlayProps } from "@deck.gl/mapbox";
 import { GeoJsonLayer, ScatterplotLayer, TextLayer } from "@deck.gl/layers";
 import { PathStyleExtension } from "@deck.gl/extensions";
 import type { Feature, FeatureCollection, Geometry, LineString, Polygon } from "geojson";
-import type { Dispatch, Placement, Route, RiskGrid, Villages } from "../api/client";
-import { heatColor } from "./heat";
+import type { Dispatch, Forecast, Placement, Route, RiskGrid, Villages } from "../api/client";
+import { forecastDetails } from "../dashboard";
+import { heatColor, opacityFromInterval } from "./heat";
 
 interface GridFeatureProperties {
   heat: number;
+  interval: number;
+  lat: number;
+  lon: number;
   value: string;
 }
 
@@ -25,6 +29,9 @@ function gridFeatures(grid: RiskGrid | null): FeatureCollection<Polygon, GridFea
       type: "Feature",
       properties: {
         heat: cell.p_heatwave,
+        interval: cell.interval_width,
+        lat: cell.lat,
+        lon: cell.lon,
         value: `${Math.round(cell.p_heatwave * 100)}%`,
       },
       geometry: {
@@ -82,7 +89,7 @@ function routeFeatures(route: Route | null): FeatureCollection<LineString, { lab
 }
 
 interface MapViewProps {
-  mode: "Forecast" | "Dispatch" | "Sensors";
+  mode: "Forecast" | "Dispatch";
   grid: RiskGrid | null;
   villages: Villages | null;
   route: Route | null;
@@ -90,14 +97,22 @@ interface MapViewProps {
   dispatch: Dispatch | null;
   loading: boolean;
   error: string | null;
+  onCellClick?: (lat: number, lon: number) => void;
+  onVillageClick?: (id: string) => void;
+  forecast?: Forecast | null;
+  forecastPlace?: string;
+  forecastError?: string;
+  onCloseForecast?: () => void;
+  revealTruth?: boolean;
 }
 
-export function MapView({ mode, grid, villages, route, placement, dispatch, loading, error }: MapViewProps) {
+export function MapView({ mode, grid, villages, route, placement, dispatch, loading, error, onCellClick, onVillageClick, forecast, forecastPlace, forecastError, onCloseForecast, revealTruth = false }: MapViewProps) {
   const mapElement = useRef<HTMLDivElement>(null);
   const overlay = useRef<MapboxOverlay | null>(null);
   const latestLayers = useRef<NonNullable<MapboxOverlayProps["layers"]>>([]);
   const [shimmer, setShimmer] = useState(0.94);
   const [zoom, setZoom] = useState(6);
+  const [hoverCell, setHoverCell] = useState<GridFeatureProperties | null>(null);
   const heatData = useMemo(() => gridFeatures(grid), [grid]);
   const labelCells = useMemo(() => {
     const cells = grid?.cells ?? [];
@@ -140,12 +155,12 @@ export function MapView({ mode, grid, villages, route, placement, dispatch, load
       container: mapElement.current,
       style: {
         version: 8,
-        sources: {},
+        sources: { "rajasthan": { type: "image", url: "/images/rajasthan-underlay.png", coordinates: [[68, 31], [79, 31], [79, 23], [68, 23]] } },
         layers: [{
           id: "void-background",
           type: "background",
-          paint: { "background-color": "rgba(0, 0, 0, 0)" },
-        }],
+          paint: { "background-color": getComputedStyle(document.documentElement).getPropertyValue("--map-sea").trim() },
+        }, { id: "rajasthan", type: "raster", source: "rajasthan", paint: { "raster-opacity": 1 } }],
       },
       center: [72, 27],
       zoom: 6,
@@ -184,7 +199,10 @@ export function MapView({ mode, grid, villages, route, placement, dispatch, load
         data: heatData,
         filled: true,
         stroked: true,
-        getFillColor: (feature) => [...heatColor(feature.properties.heat), 255],
+        pickable: true,
+        onHover: ({ object }) => setHoverCell(object?.properties ?? null),
+        onClick: ({ object }) => { if (object) onCellClick?.(object.properties.lat, object.properties.lon); },
+        getFillColor: (feature) => [...heatColor(feature.properties.heat), Math.round(opacityFromInterval(feature.properties.interval) * 255)],
         getLineColor: [74, 63, 52, 75],
         lineWidthMinPixels: 0.5,
         getLineWidth: 0.5,
@@ -210,7 +228,7 @@ export function MapView({ mode, grid, villages, route, placement, dispatch, load
       }),
       new ScatterplotLayer({
         id: "villages",
-        visible: mode !== "Sensors",
+        visible: true,
         data: displayVillages,
         getPosition: (item) => [item.lon, item.lat],
         getRadius: (item) => grid?.mock ? 90 + item.need_score * 220 : assignedIds.has(item.id) ? 5 : zoom >= 8 ? 2 : 3,
@@ -223,6 +241,7 @@ export function MapView({ mode, grid, villages, route, placement, dispatch, load
         stroked: true,
         filled: true,
         pickable: true,
+        onClick: ({ object }) => { if (object) onVillageClick?.(object.id); },
       }),
       new ScatterplotLayer({
         id: "sietch-depots",
@@ -246,7 +265,7 @@ export function MapView({ mode, grid, villages, route, placement, dispatch, load
         getText: (cell) => `${Math.round(cell.p_heatwave * 100)}%`,
         getSize: 12,
         sizeUnits: "pixels",
-        getColor: [30, 20, 18, 255],
+        getColor: [255, 248, 237, 255],
         fontFamily: "JetBrains Mono",
         fontWeight: 700,
         characterSet: "auto",
@@ -255,11 +274,15 @@ export function MapView({ mode, grid, villages, route, placement, dispatch, load
     ];
     latestLayers.current = layers;
     overlay.current?.setProps({ layers });
-  }, [mode, grid, displayVillages, assignedIds, depotData, routeData, heatData, labelCells, shimmer, zoom]);
+  }, [mode, grid, displayVillages, assignedIds, depotData, routeData, heatData, labelCells, shimmer, zoom, onCellClick, onVillageClick]);
 
   return (
     <section className="map-frame" aria-label={`${mode} map`}>
       <div className="map-canvas" ref={mapElement} />
+      {mode === "Forecast" && hoverCell && <div className="map-hover" data-testid="cell-tooltip">Heat-wave chance: {Math.round(hoverCell.heat * 100)}%</div>}
+      {mode === "Forecast" && forecast && <div className="map-forecast corner-panel" data-testid="point-inspector"><button type="button" data-testid="close-inspector" onClick={onCloseForecast}>×</button><strong>{forecastPlace ?? "Grid point"}</strong><p>{forecast.cell.lat.toFixed(2)}° N, {forecast.cell.lon.toFixed(2)}° E</p><p>{forecastDetails(forecast)}</p></div>}
+      {mode === "Forecast" && forecastError && <div className="map-hover" role="alert">{forecastError}</div>}
+      {revealTruth && <div className="truth-overlay" data-testid="truth-overlay">Realised heat-wave dates are marked in the replay timeline.</div>}
       {mode === "Forecast" && <div className="map-legend" aria-label="Risk map legend">
         <span className="legend-title">Heat risk</span>
         <span><i className="legend-dot heat-low" /> Low</span>
@@ -271,13 +294,12 @@ export function MapView({ mode, grid, villages, route, placement, dispatch, load
         <span>Orange · highest need</span>
         <span>Gold · assigned</span>
       </div>}
-      {mode === "Sensors" && <div className="map-empty">No sensor observations in this replay bundle.</div>}
       <div className="map-status" aria-live="polite" title={error ?? undefined}>
-        {mode === "Sensors" ? "Sensor feed unavailable" : mode === "Dispatch" ?
+        {mode === "Dispatch" ?
           `${dispatch?.assignments.length ?? 0} assignments · ${displayVillages.length} villages shown` :
           loading ? "Loading risk surface" : error ? "Risk surface unavailable" :
             `${grid?.cells.length ?? 0} ${grid?.mock ? "mock " : ""}grid cells · ${displayVillages.length} villages shown`}
-        {mode !== "Sensors" && !loading && villageResult.excluded > 0 && ` · ${villageResult.excluded} off-grid ${grid?.mock ? "mock " : ""}${villageResult.excluded === 1 ? "village" : "villages"} omitted`}
+        {!loading && villageResult.excluded > 0 && ` · ${villageResult.excluded} off-grid ${grid?.mock ? "mock " : ""}${villageResult.excluded === 1 ? "village" : "villages"} omitted`}
       </div>
       <span className="visually-hidden">Grid centres run north to south in descending latitude order.</span>
     </section>

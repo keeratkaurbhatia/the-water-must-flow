@@ -48,6 +48,15 @@
       "period": "2011 village boundaries"
     },
     {
+      "path": "web/public/images/rajasthan-underlay.png",
+      "sha256": "775a7919796351933b83df3a3a7ce91e639350d7b005df7f0a4d3b9d29bf7253",
+      "source_url": "https://surveyofindia.gov.in/pages/village-boundary-data-base-of-entire-india",
+      "licence": "Survey of India terms; derived map visual credited in README",
+      "retrieved_utc": "2026-12-26T17:55:38Z",
+      "area": "Rajasthan",
+      "period": "2011 village boundaries"
+    },
+    {
       "path": "data/processed/villages.parquet",
       "sha256": "c57f486f817c39cefa2dc94bd800be0a5e880915bf85b6854829fc3a917767ae",
       "source_url": "https://download.geofabrik.de/asia/india/northern-zone/",
@@ -208,6 +217,33 @@
       "retrieved_utc": "2026-12-28T16:08:38Z",
       "area": "{'lat_first': 29.45, 'lat_order': 'descending', 'lon_first': 69.55, 'step': 0.1, 'n_lat': 50, 'n_lon': 50}",
       "period": "2022-2023"
+    },
+    {
+      "path": "reports/pr08_summary.json",
+      "sha256": "5f87c1a38b135761179092b37dcbf3897b4ae1071dec3aef0dcd5bfa58b336be",
+      "source_url": "https://developers.google.com/earth-engine/datasets/catalog/ECMWF_ERA5_LAND_DAILY_AGGR",
+      "licence": "Copernicus Licence",
+      "retrieved_utc": "2026-12-28T16:08:38Z",
+      "area": "N29.5 W69.5 S24.5 E74.5",
+      "period": "2025 test"
+    },
+    {
+      "path": "reports/pr09_summary.json",
+      "sha256": "03761f1508bdb6965fa8bfe87891746ec6f674ef6c4e17ced41dd6b47a5b8b2d",
+      "source_url": "https://developers.google.com/earth-engine/datasets/catalog/ECMWF_ERA5_LAND_DAILY_AGGR",
+      "licence": "Copernicus Licence",
+      "retrieved_utc": "2026-12-28T16:08:38Z",
+      "area": "N29.5 W69.5 S24.5 E74.5",
+      "period": "2025 test"
+    },
+    {
+      "path": "reports/pr12_heat_need_tie_v3_summary.json",
+      "sha256": "2e95342ecf711c9cf3f05ddf4a904b3dc00ff3a3e6b98b4f1240d4540adfb62c",
+      "source_url": "https://developers.google.com/earth-engine/datasets/catalog/ECMWF_ERA5_LAND_DAILY_AGGR",
+      "licence": "Copernicus Licence",
+      "retrieved_utc": "2026-12-29T18:11:42Z",
+      "area": "{'north': 29.5, 'west': 69.5, 'south': 24.5, 'east': 74.5}",
+      "period": "2026-05-20/2026-05-29"
     },
     {
       "path": "reports/pr11_summary.json",

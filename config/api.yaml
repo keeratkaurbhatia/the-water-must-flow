@@ -15,5 +15,9 @@ route_cache: data/processed/replay/routes/routes.json # PR-11 manifest-verified 
 road_graph: data/processed/roads_graph_major.npz # PR-11 major-road graph; verify with its handoff manifest.
 village_table: data/processed/villages.parquet # PR-05 verified village table.
 population_table: handoff/village_population_worldpop.parquet # PR-05b modelled 2020 population.
+forecast_report: reports/pr08_summary.json # Verified 2025 test scores; source: https://developers.google.com/earth-engine/datasets/catalog/ECMWF_ERA5_LAND_DAILY_AGGR
+interval_report: reports/pr09_summary.json # Verified 2025 coverage; source: https://developers.google.com/earth-engine/datasets/catalog/ECMWF_ERA5_LAND_DAILY_AGGR
+routing_report: reports/pr11_summary.json # Verified 2026 replay ablation; source: https://developers.google.com/earth-engine/datasets/catalog/ECMWF_ERA5_LAND_DAILY_AGGR
+dispatch_report: reports/pr12_heat_need_tie_v3_summary.json # Verified PR-12 replay; source: https://developers.google.com/earth-engine/datasets/catalog/ECMWF_ERA5_LAND_DAILY_AGGR
 # Source: PR-11/12 evaluation results; the API does not silently fabricate an unavailable variant.
 unavailable_route_status: 404

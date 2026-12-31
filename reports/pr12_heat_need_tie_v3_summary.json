@@ -1,0 +1,3152 @@
+{
+  "rows": [
+    {
+      "issue_date": "2026-05-20",
+      "fleet_per_depot": 1,
+      "variant": "planner",
+      "person_days": 308.0,
+      "heat_weighted_person_days": 6.16,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 0.0,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 2,
+      "max_cached_heat_probability": 0.025,
+      "assignment_population_known": [
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-20",
+      "fleet_per_depot": 1,
+      "variant": "nearest_fastest",
+      "person_days": 308.0,
+      "heat_weighted_person_days": 1.54,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 0.0,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 2,
+      "max_cached_heat_probability": 0.025,
+      "assignment_population_known": [
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-20",
+      "fleet_per_depot": 2,
+      "variant": "planner",
+      "person_days": 616.0,
+      "heat_weighted_person_days": 12.32,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 0.0,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 2,
+      "max_cached_heat_probability": 0.025,
+      "assignment_population_known": [
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-20",
+      "fleet_per_depot": 2,
+      "variant": "nearest_fastest",
+      "person_days": 616.0,
+      "heat_weighted_person_days": 3.08,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 0.0,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 2,
+      "max_cached_heat_probability": 0.025,
+      "assignment_population_known": [
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-20",
+      "fleet_per_depot": 4,
+      "variant": "planner",
+      "person_days": 1232.0,
+      "heat_weighted_person_days": 24.64,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 0.0,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 2,
+      "max_cached_heat_probability": 0.025,
+      "assignment_population_known": [
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-20",
+      "fleet_per_depot": 4,
+      "variant": "nearest_fastest",
+      "person_days": 1232.0,
+      "heat_weighted_person_days": 6.16,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 0.0,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 2,
+      "max_cached_heat_probability": 0.025,
+      "assignment_population_known": [
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-21",
+      "fleet_per_depot": 1,
+      "variant": "planner",
+      "person_days": 308.0,
+      "heat_weighted_person_days": 1.54,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 0.0,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 1,
+      "max_cached_heat_probability": 0.005,
+      "assignment_population_known": [
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-21",
+      "fleet_per_depot": 1,
+      "variant": "nearest_fastest",
+      "person_days": 308.0,
+      "heat_weighted_person_days": 0.385,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 0.0,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 1,
+      "max_cached_heat_probability": 0.005,
+      "assignment_population_known": [
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-21",
+      "fleet_per_depot": 2,
+      "variant": "planner",
+      "person_days": 616.0,
+      "heat_weighted_person_days": 3.08,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 0.0,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 1,
+      "max_cached_heat_probability": 0.005,
+      "assignment_population_known": [
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-21",
+      "fleet_per_depot": 2,
+      "variant": "nearest_fastest",
+      "person_days": 616.0,
+      "heat_weighted_person_days": 0.77,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 0.0,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 1,
+      "max_cached_heat_probability": 0.005,
+      "assignment_population_known": [
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-21",
+      "fleet_per_depot": 4,
+      "variant": "planner",
+      "person_days": 1232.0,
+      "heat_weighted_person_days": 6.16,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 0.0,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 1,
+      "max_cached_heat_probability": 0.005,
+      "assignment_population_known": [
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-21",
+      "fleet_per_depot": 4,
+      "variant": "nearest_fastest",
+      "person_days": 1232.0,
+      "heat_weighted_person_days": 1.54,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 0.0,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 1,
+      "max_cached_heat_probability": 0.005,
+      "assignment_population_known": [
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-22",
+      "fleet_per_depot": 1,
+      "variant": "planner",
+      "person_days": 308.0,
+      "heat_weighted_person_days": 10.780000000000001,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 0.0,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 1,
+      "max_cached_heat_probability": 0.035,
+      "assignment_population_known": [
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-22",
+      "fleet_per_depot": 1,
+      "variant": "nearest_fastest",
+      "person_days": 308.0,
+      "heat_weighted_person_days": 2.6950000000000003,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 0.0,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 1,
+      "max_cached_heat_probability": 0.035,
+      "assignment_population_known": [
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-22",
+      "fleet_per_depot": 2,
+      "variant": "planner",
+      "person_days": 616.0,
+      "heat_weighted_person_days": 21.560000000000002,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 0.0,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 1,
+      "max_cached_heat_probability": 0.035,
+      "assignment_population_known": [
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-22",
+      "fleet_per_depot": 2,
+      "variant": "nearest_fastest",
+      "person_days": 616.0,
+      "heat_weighted_person_days": 5.390000000000001,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 0.0,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 1,
+      "max_cached_heat_probability": 0.035,
+      "assignment_population_known": [
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-22",
+      "fleet_per_depot": 4,
+      "variant": "planner",
+      "person_days": 1232.0,
+      "heat_weighted_person_days": 43.120000000000005,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 0.0,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 1,
+      "max_cached_heat_probability": 0.035,
+      "assignment_population_known": [
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-22",
+      "fleet_per_depot": 4,
+      "variant": "nearest_fastest",
+      "person_days": 1232.0,
+      "heat_weighted_person_days": 10.780000000000001,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 0.0,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 1,
+      "max_cached_heat_probability": 0.035,
+      "assignment_population_known": [
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-23",
+      "fleet_per_depot": 1,
+      "variant": "planner",
+      "person_days": 308.0,
+      "heat_weighted_person_days": 24.64,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 0.0,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 5,
+      "max_cached_heat_probability": 0.08,
+      "assignment_population_known": [
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-23",
+      "fleet_per_depot": 1,
+      "variant": "nearest_fastest",
+      "person_days": 308.0,
+      "heat_weighted_person_days": 11.935,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 0.0,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 5,
+      "max_cached_heat_probability": 0.08,
+      "assignment_population_known": [
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-23",
+      "fleet_per_depot": 2,
+      "variant": "planner",
+      "person_days": 616.0,
+      "heat_weighted_person_days": 49.28,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 0.0,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 5,
+      "max_cached_heat_probability": 0.08,
+      "assignment_population_known": [
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-23",
+      "fleet_per_depot": 2,
+      "variant": "nearest_fastest",
+      "person_days": 616.0,
+      "heat_weighted_person_days": 23.87,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 0.0,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 5,
+      "max_cached_heat_probability": 0.08,
+      "assignment_population_known": [
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-23",
+      "fleet_per_depot": 4,
+      "variant": "planner",
+      "person_days": 1232.0,
+      "heat_weighted_person_days": 98.56,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 0.0,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 5,
+      "max_cached_heat_probability": 0.08,
+      "assignment_population_known": [
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-23",
+      "fleet_per_depot": 4,
+      "variant": "nearest_fastest",
+      "person_days": 1232.0,
+      "heat_weighted_person_days": 47.74,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 0.0,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 5,
+      "max_cached_heat_probability": 0.08,
+      "assignment_population_known": [
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-24",
+      "fleet_per_depot": 1,
+      "variant": "planner",
+      "person_days": 308.0,
+      "heat_weighted_person_days": 44.66,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 0.0,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 1,
+      "max_cached_heat_probability": 0.145,
+      "assignment_population_known": [
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-24",
+      "fleet_per_depot": 1,
+      "variant": "nearest_fastest",
+      "person_days": 308.0,
+      "heat_weighted_person_days": 11.165,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 0.0,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 1,
+      "max_cached_heat_probability": 0.145,
+      "assignment_population_known": [
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-24",
+      "fleet_per_depot": 2,
+      "variant": "planner",
+      "person_days": 616.0,
+      "heat_weighted_person_days": 89.32,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 0.0,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 1,
+      "max_cached_heat_probability": 0.145,
+      "assignment_population_known": [
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-24",
+      "fleet_per_depot": 2,
+      "variant": "nearest_fastest",
+      "person_days": 616.0,
+      "heat_weighted_person_days": 22.33,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 0.0,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 1,
+      "max_cached_heat_probability": 0.145,
+      "assignment_population_known": [
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-24",
+      "fleet_per_depot": 4,
+      "variant": "planner",
+      "person_days": 1232.0,
+      "heat_weighted_person_days": 178.64,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 0.0,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 1,
+      "max_cached_heat_probability": 0.145,
+      "assignment_population_known": [
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-24",
+      "fleet_per_depot": 4,
+      "variant": "nearest_fastest",
+      "person_days": 1232.0,
+      "heat_weighted_person_days": 44.66,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 0.0,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 1,
+      "max_cached_heat_probability": 0.145,
+      "assignment_population_known": [
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-25",
+      "fleet_per_depot": 1,
+      "variant": "planner",
+      "person_days": 308.0,
+      "heat_weighted_person_days": 1.54,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 0.0,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 1,
+      "max_cached_heat_probability": 0.005,
+      "assignment_population_known": [
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-25",
+      "fleet_per_depot": 1,
+      "variant": "nearest_fastest",
+      "person_days": 308.0,
+      "heat_weighted_person_days": 0.385,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 0.0,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 1,
+      "max_cached_heat_probability": 0.005,
+      "assignment_population_known": [
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-25",
+      "fleet_per_depot": 2,
+      "variant": "planner",
+      "person_days": 616.0,
+      "heat_weighted_person_days": 3.08,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 0.0,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 1,
+      "max_cached_heat_probability": 0.005,
+      "assignment_population_known": [
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-25",
+      "fleet_per_depot": 2,
+      "variant": "nearest_fastest",
+      "person_days": 616.0,
+      "heat_weighted_person_days": 0.77,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 0.0,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 1,
+      "max_cached_heat_probability": 0.005,
+      "assignment_population_known": [
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-25",
+      "fleet_per_depot": 4,
+      "variant": "planner",
+      "person_days": 1232.0,
+      "heat_weighted_person_days": 6.16,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 0.0,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 1,
+      "max_cached_heat_probability": 0.005,
+      "assignment_population_known": [
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-25",
+      "fleet_per_depot": 4,
+      "variant": "nearest_fastest",
+      "person_days": 1232.0,
+      "heat_weighted_person_days": 1.54,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 0.0,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 1,
+      "max_cached_heat_probability": 0.005,
+      "assignment_population_known": [
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-26",
+      "fleet_per_depot": 1,
+      "variant": "planner",
+      "person_days": 308.0,
+      "heat_weighted_person_days": 21.560000000000002,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 0.999576730252402,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 2,
+      "max_cached_heat_probability": 0.07,
+      "assignment_population_known": [
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-26",
+      "fleet_per_depot": 1,
+      "variant": "nearest_fastest",
+      "person_days": 308.0,
+      "heat_weighted_person_days": 5.390000000000001,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 0.0,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 2,
+      "max_cached_heat_probability": 0.07,
+      "assignment_population_known": [
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-26",
+      "fleet_per_depot": 2,
+      "variant": "planner",
+      "person_days": 616.0,
+      "heat_weighted_person_days": 43.120000000000005,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 1.999153460504804,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 2,
+      "max_cached_heat_probability": 0.07,
+      "assignment_population_known": [
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-26",
+      "fleet_per_depot": 2,
+      "variant": "nearest_fastest",
+      "person_days": 616.0,
+      "heat_weighted_person_days": 10.780000000000001,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 0.0,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 2,
+      "max_cached_heat_probability": 0.07,
+      "assignment_population_known": [
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-26",
+      "fleet_per_depot": 4,
+      "variant": "planner",
+      "person_days": 1232.0,
+      "heat_weighted_person_days": 86.24000000000001,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 3.998306921009608,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 2,
+      "max_cached_heat_probability": 0.07,
+      "assignment_population_known": [
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-26",
+      "fleet_per_depot": 4,
+      "variant": "nearest_fastest",
+      "person_days": 1232.0,
+      "heat_weighted_person_days": 21.560000000000002,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 0.0,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 2,
+      "max_cached_heat_probability": 0.07,
+      "assignment_population_known": [
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-27",
+      "fleet_per_depot": 1,
+      "variant": "planner",
+      "person_days": 308.0,
+      "heat_weighted_person_days": 206.36,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 0.0,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 6,
+      "max_cached_heat_probability": 0.67,
+      "assignment_population_known": [
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-27",
+      "fleet_per_depot": 1,
+      "variant": "nearest_fastest",
+      "person_days": 308.0,
+      "heat_weighted_person_days": 58.52,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 0.0,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 6,
+      "max_cached_heat_probability": 0.67,
+      "assignment_population_known": [
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-27",
+      "fleet_per_depot": 2,
+      "variant": "planner",
+      "person_days": 616.0,
+      "heat_weighted_person_days": 412.72,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 0.0,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 6,
+      "max_cached_heat_probability": 0.67,
+      "assignment_population_known": [
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-27",
+      "fleet_per_depot": 2,
+      "variant": "nearest_fastest",
+      "person_days": 616.0,
+      "heat_weighted_person_days": 117.04,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 0.0,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 6,
+      "max_cached_heat_probability": 0.67,
+      "assignment_population_known": [
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-27",
+      "fleet_per_depot": 4,
+      "variant": "planner",
+      "person_days": 1232.0,
+      "heat_weighted_person_days": 825.44,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 0.0,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 6,
+      "max_cached_heat_probability": 0.67,
+      "assignment_population_known": [
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-27",
+      "fleet_per_depot": 4,
+      "variant": "nearest_fastest",
+      "person_days": 1232.0,
+      "heat_weighted_person_days": 234.08,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 0.0,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 6,
+      "max_cached_heat_probability": 0.67,
+      "assignment_population_known": [
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-28",
+      "fleet_per_depot": 1,
+      "variant": "planner",
+      "person_days": 308.0,
+      "heat_weighted_person_days": 9.24,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 0.999576730252402,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 5,
+      "max_cached_heat_probability": 0.03,
+      "assignment_population_known": [
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-28",
+      "fleet_per_depot": 1,
+      "variant": "nearest_fastest",
+      "person_days": 308.0,
+      "heat_weighted_person_days": 4.62,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 0.0,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 5,
+      "max_cached_heat_probability": 0.03,
+      "assignment_population_known": [
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-28",
+      "fleet_per_depot": 2,
+      "variant": "planner",
+      "person_days": 616.0,
+      "heat_weighted_person_days": 18.48,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 1.999153460504804,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 5,
+      "max_cached_heat_probability": 0.03,
+      "assignment_population_known": [
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-28",
+      "fleet_per_depot": 2,
+      "variant": "nearest_fastest",
+      "person_days": 616.0,
+      "heat_weighted_person_days": 9.24,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 0.0,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 5,
+      "max_cached_heat_probability": 0.03,
+      "assignment_population_known": [
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-28",
+      "fleet_per_depot": 4,
+      "variant": "planner",
+      "person_days": 1232.0,
+      "heat_weighted_person_days": 36.96,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 3.998306921009608,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 5,
+      "max_cached_heat_probability": 0.03,
+      "assignment_population_known": [
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-28",
+      "fleet_per_depot": 4,
+      "variant": "nearest_fastest",
+      "person_days": 1232.0,
+      "heat_weighted_person_days": 18.48,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 0.0,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 5,
+      "max_cached_heat_probability": 0.03,
+      "assignment_population_known": [
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-29",
+      "fleet_per_depot": 1,
+      "variant": "planner",
+      "person_days": 308.0,
+      "heat_weighted_person_days": 1.54,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 0.0,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 1,
+      "max_cached_heat_probability": 0.005,
+      "assignment_population_known": [
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-29",
+      "fleet_per_depot": 1,
+      "variant": "nearest_fastest",
+      "person_days": 308.0,
+      "heat_weighted_person_days": 0.77,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 0.0,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 1,
+      "max_cached_heat_probability": 0.005,
+      "assignment_population_known": [
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-29",
+      "fleet_per_depot": 2,
+      "variant": "planner",
+      "person_days": 616.0,
+      "heat_weighted_person_days": 3.08,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 0.0,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 1,
+      "max_cached_heat_probability": 0.005,
+      "assignment_population_known": [
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-29",
+      "fleet_per_depot": 2,
+      "variant": "nearest_fastest",
+      "person_days": 616.0,
+      "heat_weighted_person_days": 1.54,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 0.0,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 1,
+      "max_cached_heat_probability": 0.005,
+      "assignment_population_known": [
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-29",
+      "fleet_per_depot": 4,
+      "variant": "planner",
+      "person_days": 1232.0,
+      "heat_weighted_person_days": 6.16,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 0.0,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 1,
+      "max_cached_heat_probability": 0.005,
+      "assignment_population_known": [
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        }
+      ]
+    },
+    {
+      "issue_date": "2026-05-29",
+      "fleet_per_depot": 4,
+      "variant": "nearest_fastest",
+      "person_days": 1232.0,
+      "heat_weighted_person_days": 3.08,
+      "cvar_harm": 0.0,
+      "person_days_per_cvar": null,
+      "realised_harm": 0.0,
+      "population_unknown_assignments": 0.0,
+      "positive_need_candidates": 1,
+      "max_cached_heat_probability": 0.005,
+      "assignment_population_known": [
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "46678",
+          "population_known": true
+        },
+        {
+          "village": "35430",
+          "population_known": true
+        },
+        {
+          "village": "43469",
+          "population_known": true
+        }
+      ]
+    }
+  ],
+  "fleet_sizes_per_depot": [
+    1,
+    2,
+    4
+  ],
+  "run_id": "heat_need_tie_v3",
+  "issue_days": 10,
+  "note": "Scenario CVaR is a planning score, not an observed health outcome."
+}

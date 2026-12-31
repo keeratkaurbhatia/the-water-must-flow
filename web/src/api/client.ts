@@ -8,6 +8,10 @@ export type Dispatch = components["schemas"]["Dispatch"];
 export type Placement = components["schemas"]["Placement"];
 export type IntegrityStatus = components["schemas"]["IntegrityStatus"];
 export type MentatChat = components["schemas"]["MentatChat"];
+export type Forecast = components["schemas"]["Forecast"];
+export type BacktestSummary = components["schemas"]["BacktestSummary"];
+export type IntegrityRecord = components["schemas"]["IntegrityRecord"];
+export type TamperDemo = components["schemas"]["TamperDemo"];
 
 export async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
   const response = await fetch(path, { headers: { Accept: "application/json" }, signal });
