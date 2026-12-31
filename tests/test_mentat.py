@@ -94,6 +94,22 @@ def test_medical_question_is_declined_without_calling_model(tmp_path: Path) -> N
     assert reply["tool_calls"] == [] and reply["grounded"]
 
 
+def test_offline_ungrounded_answer_does_not_request_unrecorded_correction(tmp_path: Path) -> None:
+    class OneTurnOffline:
+        mode = "offline"
+        calls = 0
+
+        def turn(self, question: str, history: list[dict], prompt: str) -> ModelTurn:
+            self.calls += 1
+            return ModelTurn(answer="Invented 99.")
+
+    client = OneTurnOffline()
+    reply = MentatAgent(client, tmp_path / "audit.jsonl").answer("What is known?")
+    assert client.calls == 1
+    assert not reply["grounded"]
+    assert reply["warning"]
+
+
 def test_recorded_questions_replay_when_colab_handoff_is_installed() -> None:
     """The real recordings are generated with the user's key, never invented in CI."""
     import yaml

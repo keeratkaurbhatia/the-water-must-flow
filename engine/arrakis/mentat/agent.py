@@ -84,7 +84,7 @@ class MentatAgent:
             answer += f" Audit run {run_ids[-1]}."
         results = [item["result"] for item in history]
         misses = ungrounded_numbers(answer, question, results)
-        if misses:
+        if misses and self.client.mode != "offline":
             correction = question + "\nRegenerate without unsupported numbers: " + ", ".join(misses)
             retry = self.client.turn(correction, history, self.prompt)
             if not retry.tool:
