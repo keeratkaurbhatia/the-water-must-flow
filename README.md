@@ -1,15 +1,62 @@
-# The Water Must Flow
+<div align="center">
 
-**Heat-wave relief logistics for Rajasthan's Thar districts**
+<h1>The Water Must Flow</h1>
 
-A real 2026 heat-wave window, replayed. Forecasts, routes, and assignments are tied to data and reports.
+<p><i>Arrakis is fiction. The Thar is not.</i></p>
 
-Built for [Dunesday](https://unstop.com/hackathons/dunesday-igdtuw-delhi-1843390),
+<p><b>Heat-wave relief logistics for Rajasthan's Thar districts</b></p>
+
+<p>
+  <img src="https://img.shields.io/badge/Python-3.11-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python"/>
+  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript"/>
+  <img src="https://img.shields.io/badge/React-087EA4?style=flat-square&logo=react&logoColor=white" alt="React"/>
+  <img src="https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI"/>
+  <img src="https://img.shields.io/badge/LightGBM-578C36?style=flat-square" alt="LightGBM"/>
+  <img src="https://img.shields.io/badge/SciPy-8CAAE6?style=flat-square&logo=scipy&logoColor=white" alt="SciPy"/>
+  <img src="https://img.shields.io/badge/MapLibre-396CB2?style=flat-square" alt="MapLibre"/>
+  <img src="https://img.shields.io/badge/deck.gl-7144B7?style=flat-square" alt="deck.gl"/>
+  <img src="https://img.shields.io/badge/Gemini-4285F4?style=flat-square&logo=googlegemini&logoColor=white" alt="Gemini"/>
+  <img src="https://img.shields.io/badge/Pydantic-E92063?style=flat-square&logo=pydantic&logoColor=white" alt="Pydantic"/>
+</p>
+
+<p>
+  <img src="https://img.shields.io/badge/Data-ERA5--Land-546E7A?style=flat-square" alt="ERA5-Land"/>
+  <img src="https://img.shields.io/badge/OpenStreetMap-7EBC6F?style=flat-square&logo=openstreetmap&logoColor=white" alt="OpenStreetMap"/>
+  <img src="https://img.shields.io/badge/Data-WorldPop-457B9D?style=flat-square" alt="WorldPop"/>
+  <img src="https://img.shields.io/badge/Uncertainty-Conformal_Prediction-8064A2?style=flat-square" alt="Conformal Prediction"/>
+  <img src="https://img.shields.io/badge/Risk-CVaR-B88646?style=flat-square" alt="CVaR"/>
+  <img src="https://img.shields.io/badge/Audit-SHA--256_Hash_Chain-455A64?style=flat-square" alt="SHA-256"/>
+</p>
+
+<p>
+  <img src="https://img.shields.io/badge/GitHub_Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white" alt="GitHub Actions"/>
+  <img src="https://img.shields.io/badge/pytest-0A9EDC?style=flat-square&logo=pytest&logoColor=white" alt="pytest"/>
+  <img src="https://img.shields.io/badge/Ruff-7059A6?style=flat-square&logo=ruff&logoColor=white" alt="Ruff"/>
+  <img src="https://img.shields.io/badge/Google_Colab-D99100?style=flat-square&logo=googlecolab&logoColor=white" alt="Google Colab"/>
+</p>
+
+<p>
+A real 2026 heat-wave window, replayed.<br/>
+Forecasts, routes, and assignments are tied to data and reports.
+</p>
+
+<p>
+Built for <a href="https://unstop.com/hackathons/dunesday-igdtuw-delhi-1843390"><b>Dunesday</b></a>,
 IGDTUW, under Track 2.
+</p>
 
-**Team:** Bene Git-sserit  
-**Developer:** Keerat Kaur, IGDTUW
-[Hackathon Submission & Presentation (PDF)](docs/submission.pdf)
+<p>
+<b>Team:</b> Bene Git-sserit<br/>
+<b>Developer:</b> Keerat Kaur, IGDTUW
+</p>
+
+<p>
+<a href="docs/submission.pdf"><b>Hackathon Submission &amp; Presentation (PDF)</b></a>
+</p>
+
+</div>
+
+---
 
 > This is a retrospective decision-support prototype, not a live emergency service. Heat scores are planning indexes, not health outcomes or medical advice.
 
