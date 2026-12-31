@@ -60,6 +60,10 @@ IGDTUW, under Track 2.
 
 > This is a retrospective decision-support prototype, not a live emergency service. Heat scores are planning indexes, not health outcomes or medical advice.
 
+## Demo
+
+https://github.com/user-attachments/assets/4a69c235-52bf-44e4-b39f-cb63c86693cb
+
 ## The problem
 
 During extreme heat, relief teams must decide **when a tanker should leave, which road it should take, and which village should receive water first**. The decisions interact: a shorter trip may cross hotter hours, forecasts are uncertain, and a limited fleet cannot meet every village's demand.
