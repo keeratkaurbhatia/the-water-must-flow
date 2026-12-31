@@ -1,7 +1,9 @@
 """Local Mentat control tests; transcript replay needs the Colab handoff."""
 from __future__ import annotations
 
+import hashlib
 import json
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -9,6 +11,7 @@ import pytest
 from arrakis.mentat.agent import MentatAgent
 from arrakis.mentat.grounding import ungrounded_numbers
 from arrakis.integrity import chain
+from arrakis.integrity.manifest import load_verified
 from arrakis.mentat.llm import (ModelTurn, OfflineClient, ResilientClient,
                                 TemplateClient, provider_retry_delay, rate_retry_delay)
 from arrakis.mentat.tools import API, ARGUMENTS, _integrity_result
@@ -156,27 +159,28 @@ def test_known_question_plans_one_validated_tool_before_model(tmp_path: Path, mo
     assert client.calls == 1 and reply["tool_calls"] == ["rank_villages"]
 
 
-def test_recorded_questions_replay_when_colab_handoff_is_installed() -> None:
-    """The real recordings are generated with the user's key, never invented in CI."""
+def test_real_recorded_questions_handoff_is_verified() -> None:
+    """Check the real Colab recordings without requiring the large Drive bundle."""
     import yaml
 
     questions = yaml.safe_load(Path("config/mentat_eval.yaml").read_text(encoding="utf-8"))["questions"]
-    if not Path("reports/pr14_summary.json").exists():
-        pytest.skip("missing real Colab fixture: handoff/pr14_handoff.zip")
-    import json
-    from arrakis.routing.cache import load_routes
-
-    try:
-        cache = load_routes()
-    except (FileNotFoundError, ValueError):
-        pytest.skip("missing manifest-verified route cache for the real Mentat transcript fixture")
-    route = next(row for row in cache["entries"] if row["issue_date"] == "2026-05-24"
-                 and row["depot"] == "Jaisalmer")
-
-    rows = json.loads(Path("reports/pr14_summary.json").read_text(encoding="utf-8"))["rows"]
-    assert len(rows) == len(questions) == 13
-    agent = MentatAgent(OfflineClient())
-    for item in questions:
-        reply = agent.answer(item["question"].format(village_id=route["village_id"]))
-        assert reply["tool_calls"] == item["expected_tools"]
-        assert reply["grounded"]
+    with zipfile.ZipFile(load_verified("handoff/pr14_handoff.zip")) as archive:
+        summary = json.loads(archive.read("reports/pr14_summary.json"))
+        patch = json.loads(archive.read("handoff/pr14_manifest_patch.json"))
+        rows = {row["id"]: row for row in summary["rows"]}
+        entries = {entry["path"]: entry for entry in patch["entries"]}
+        assert len(rows) == len(entries) == len(questions) == 13
+        assert summary["recording_version"] == 3
+        assert all(summary["checks"].values())
+        assert set(entries) == {row["transcript"] for row in rows.values()}
+        for item in questions:
+            row = rows[item["id"]]
+            path = row["transcript"]
+            data = archive.read(path)
+            assert hashlib.sha256(data).hexdigest() == entries[path]["sha256"]
+            transcript = json.loads(data)
+            assert transcript["recording_version"] == 3
+            assert transcript["question"].startswith(row["question"])
+            assert row["expected_tools"] == row["actual_tools"] == item["expected_tools"]
+            assert transcript["tool_calls"] == row["actual_tools"]
+            assert transcript["grounded"] and row["grounded"]
