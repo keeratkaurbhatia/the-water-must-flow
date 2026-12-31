@@ -4,6 +4,13 @@
 
 A real 2026 heat-wave window, replayed. Forecasts, routes, and assignments are tied to data and reports.
 
+Built for [Dunesday](https://unstop.com/hackathons/dunesday-igdtuw-delhi-1843390),
+IGDTUW, under Track 2.
+
+**Team:** Bene Git-sserit  
+**Developer:** Keerat Kaur, IGDTUW
+[Hackathon Submission & Presentation (PDF)](docs/submission.pdf)
+
 > This is a retrospective decision-support prototype, not a live emergency service. Heat scores are planning indexes, not health outcomes or medical advice.
 
 ## The problem
