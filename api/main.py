@@ -157,7 +157,7 @@ def placement() -> Placement:
 def backtest_summary() -> BacktestSummary:
     if MODE == "mock":
         return fixture("backtest-summary", BacktestSummary)
-    raise HTTPException(501, "No manifest-verified API backtest summary is bundled")
+    return BacktestSummary.model_validate(engine().backtest_summary())
 
 
 @app.get("/integrity/status", response_model=IntegrityStatus)

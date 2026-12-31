@@ -9,7 +9,7 @@ describe("web foundation shell", () => {
     expect(markup).toContain("Litany ledger");
     expect(markup).toContain("Shai-Hulud watch");
     expect(markup).toContain("Sietch run");
-    expect(markup).toContain("Listening posts");
+    expect(markup).toContain("What the replay found");
     expect(markup).toContain("March — June");
     expect(markup).toContain("Unofficial fan-made tribute, not affiliated with Dune or its rights holders.");
   });

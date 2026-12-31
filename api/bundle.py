@@ -16,6 +16,8 @@ def required_files() -> dict[str, str]:
         result[f"forecast_model_{lead}"] = str(Path(cfg["model_dir"]) / f"lead_{lead}.txt")
         result[f"scale_model_{lead}"] = str(Path(cfg["scale_dir"]) / f"lead_{lead}.txt")
     result["validation_residuals"] = "data/processed/validation_residuals.parquet"
+    for name in ("forecast_report", "interval_report", "routing_report", "dispatch_report"):
+        result[name] = cfg[name]
     result["replay_cache"] = cfg["replay_cache"]
     return result
 

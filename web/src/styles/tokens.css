@@ -9,6 +9,9 @@
   --ember: #ff713c;
   --scorch: #ffb16b;
   --water: #4a91a3;
+  --map-sea: #211914;
+  --map-land: #4b3a2e;
+  --map-edge: #c9a884;
   --ok: #a9ce9a;
   --fail: #ff8c82;
 }

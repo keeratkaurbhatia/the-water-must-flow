@@ -17,6 +17,7 @@ export default defineConfig({
       "/placement": "http://127.0.0.1:8000",
       "/backtest": "http://127.0.0.1:8000",
       "/integrity": "http://127.0.0.1:8000",
+      "/mentat": "http://127.0.0.1:8000",
     },
   },
   test: { environment: "jsdom" },

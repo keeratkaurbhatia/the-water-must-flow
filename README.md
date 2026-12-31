@@ -14,6 +14,8 @@ Placeholder.
 Placeholder.
 
 ## Data sources and licences
+
+The Rajasthan map underlay is derived from the [Survey of India village boundary data](https://surveyofindia.gov.in/pages/village-boundary-data-base-of-entire-india). It is a simplified visual backdrop; the source archive and its provenance are recorded in `data/MANIFEST.json`.
 Placeholder.
 
 ## Limitations

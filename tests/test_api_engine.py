@@ -8,7 +8,7 @@ import pytest
 from fastapi import HTTPException
 from pydantic import ValidationError
 
-from api import main
+from api import main, real
 from api.schemas import DispatchRequest, TamperDemoRequest
 from arrakis.integrity.chain import verify
 from arrakis.integrity.manifest import load_verified, sha256_path
@@ -24,6 +24,17 @@ def test_replay_window_and_request_validation() -> None:
         DispatchRequest(date="invalid")
     with pytest.raises(ValidationError):
         DispatchRequest(alpha=1.0)
+
+
+def test_backtest_scorecards_use_verified_reports() -> None:
+    summary = real.backtest_summary()
+    metrics = summary["metrics"]
+    assert summary["mock"] is False
+    assert 0 < metrics["coverage_2025_90"] < 1
+    assert metrics["forecast_rmse_2025_lead3"] > 0
+    assert metrics["persistence_rmse_2025_lead3"] > 0
+    assert metrics["routing_path_gain_median_2026"] >= 0
+    assert metrics["person_days_per_realised_harm_fleet1_2026"] > 0
 
 
 def test_audit_record_and_tamper_demo_leave_real_log_intact(tmp_path: Path, monkeypatch) -> None:
