@@ -372,13 +372,13 @@
             "title": "Grounded",
             "type": "boolean"
           },
-          "mode": {
-            "title": "Mode",
-            "type": "string"
-          },
           "mock": {
             "title": "Mock",
             "type": "boolean"
+          },
+          "mode": {
+            "title": "Mode",
+            "type": "string"
           },
           "run_ids": {
             "items": {
