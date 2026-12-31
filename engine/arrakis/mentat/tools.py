@@ -105,6 +105,12 @@ def _record(run_id: int) -> dict[str, Any]:
     return json.loads(line)
 
 
+def _integrity_result() -> dict[str, Any]:
+    """Return the replay-stable verdict; valid appends must not change its digest."""
+    result = chain.verify(API["audit_log"])
+    return {"ok": result.ok, "first_bad_seq": result.first_bad_seq}
+
+
 def execute(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
     """Validate model-supplied JSON, then call only the named engine wrapper."""
     if name not in ARGUMENTS:
@@ -158,9 +164,7 @@ def execute(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
                 "harm_assumptions": "Configured planning index, not a measured health outcome.",
                 "source": "manifest-verified reports/pr11_summary.json"}
     if name == "verify_integrity":
-        result = chain.verify(API["audit_log"])
-        return {"ok": result.ok, "record_count": result.record_count,
-                "first_bad_seq": result.first_bad_seq, "head_hash": result.head_hash}
+        return _integrity_result()
     record = _record(args.run_id)
     return {"run_id": record["seq"], "event_type": record["event_type"],
             "output_digest": record["output_digest"]}

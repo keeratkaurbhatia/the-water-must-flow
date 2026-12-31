@@ -1,6 +1,6 @@
 # PR-14 assistant controls. Source: https://ai.google.dev/gemini-api/docs/function-calling
 model: gemini-3.5-flash-lite # Source: Gemini API 404 response for new users; https://ai.google.dev/gemini-api/docs/deprecations
-recording_version: 2 # New tool contract after the first PR-14 Colab verification; keep v1 transcripts for audit.
+recording_version: 3 # Stable integrity verdict for replay; preserve earlier transcript versions for audit.
 key_env: GEMINI_API_KEY # Environment/Colab secret only; never save a key in this file.
 max_tool_calls: 4 # PR-14 task limit.
 max_words: 120 # PR-14 task voice limit unless the user requests detail.
@@ -11,5 +11,7 @@ backoff_seconds: 1 # Exponential delay base for provider retries.
 min_request_interval_seconds: 5 # Observed free-tier 15 RPM; source: https://aistudio.google.com/docs/rate-limits
 rate_retry_attempts: 6 # Retry transient 429 RPM responses within one model turn; source: https://aistudio.google.com/docs/rate-limits
 rate_retry_backoff_seconds: 10 # Initial retry wait when no RetryInfo is provided; source: https://aistudio.google.com/docs/rate-limits
+server_retry_attempts: 4 # Retry temporary 503 service errors; source: https://ai.google.dev/gemini-api/docs/troubleshooting
+server_retry_backoff_seconds: 5 # Exponential wait base for temporary 503 errors; source: https://ai.google.dev/gemini-api/docs/troubleshooting
 offline_dir: data/processed/mentat_transcripts # Manifest-verified recordings from notebook 10.
 prompt_path: engine/arrakis/mentat/prompt.md

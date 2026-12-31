@@ -1,15 +1,17 @@
 """Local Mentat control tests; transcript replay needs the Colab handoff."""
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pytest
 
 from arrakis.mentat.agent import MentatAgent
 from arrakis.mentat.grounding import ungrounded_numbers
+from arrakis.integrity import chain
 from arrakis.mentat.llm import (ModelTurn, OfflineClient, ResilientClient,
-                                TemplateClient, rate_retry_delay)
-from arrakis.mentat.tools import ARGUMENTS
+                                TemplateClient, provider_retry_delay, rate_retry_delay)
+from arrakis.mentat.tools import API, ARGUMENTS, _integrity_result
 
 
 def test_grounding_rejects_invented_number() -> None:
@@ -61,6 +63,29 @@ def test_rate_retry_respects_provider_delay_and_backoff() -> None:
     delay = rate_retry_delay(RuntimeError("Please retry in 9.678858968s."), 0)
     assert delay >= 10.678858968
     assert rate_retry_delay(RuntimeError("429 without RetryInfo"), 1) >= 20
+
+
+def test_temporary_503_retries_are_bounded() -> None:
+    assert provider_retry_delay(RuntimeError("503 SERVICE_UNAVAILABLE"), 0) == 5
+    assert provider_retry_delay(RuntimeError("503 SERVICE_UNAVAILABLE"), 1) == 10
+    assert provider_retry_delay(RuntimeError("503 SERVICE_UNAVAILABLE"), 4) is None
+    assert provider_retry_delay(RuntimeError("404 NOT_FOUND"), 0) is None
+    assert provider_retry_delay(RuntimeError("429 daily quota"), 0) is None
+
+
+def test_integrity_verdict_is_stable_across_valid_audit_appends(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    log = tmp_path / "audit.jsonl"
+    monkeypatch.setitem(API, "audit_log", str(log))
+    before = _integrity_result()
+    chain.append(log, "mentat_answer", {}, "0" * 64, "0" * 64)
+    after = _integrity_result()
+    assert before == after == {"ok": True, "first_bad_seq": None}
+    record = json.loads(log.read_text(encoding="utf-8"))
+    record["seq"] = 2
+    log.write_text(json.dumps(record) + "\n", encoding="utf-8")
+    assert _integrity_result() == {"ok": False, "first_bad_seq": 1}
 
 
 def test_template_uses_live_result_and_cites_its_run() -> None:

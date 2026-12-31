@@ -33,6 +33,17 @@ def rate_retry_delay(error: Exception, attempt: int) -> float:
     return max(advised, CFG["rate_retry_backoff_seconds"] * 2**attempt)
 
 
+def provider_retry_delay(error: Exception, attempt: int) -> float | None:
+    """Retry only temporary rate or service failures, within their configured limits."""
+    message = str(error).casefold()
+    daily_limit = any(word in message for word in ("requests per day", "requests_per_day", "daily quota"))
+    if ("429" in message or "resource_exhausted" in message) and not daily_limit:
+        return rate_retry_delay(error, attempt) if attempt < CFG["rate_retry_attempts"] else None
+    if "503" in message or "service_unavailable" in message:
+        return CFG["server_retry_backoff_seconds"] * 2**attempt if attempt < CFG["server_retry_attempts"] else None
+    return None
+
+
 @dataclass(frozen=True)
 class ModelTurn:
     tool: str | None = None
@@ -64,7 +75,8 @@ class GeminiClient:
             name=name, description=f"Verified Mentat tool: {name.replace('_', ' ')}",
             parameters_json_schema=model.model_json_schema())
             for name, model in ARGUMENTS.items()]
-        for attempt in range(CFG["rate_retry_attempts"] + 1):
+        attempts = max(CFG["rate_retry_attempts"], CFG["server_retry_attempts"])
+        for attempt in range(attempts + 1):
             with self._pace_lock:
                 wait = self._next_request_at - time.monotonic()
                 if wait > 0:
@@ -80,12 +92,10 @@ class GeminiClient:
                 )
                 break
             except Exception as error:
-                message = str(error).casefold()
-                daily_limit = any(word in message for word in ("requests per day", "requests_per_day", "daily quota"))
-                if (("429" not in message and "resource_exhausted" not in message)
-                        or daily_limit or attempt == CFG["rate_retry_attempts"]):
+                delay = provider_retry_delay(error, attempt)
+                if delay is None:
                     raise
-                time.sleep(rate_retry_delay(error, attempt))
+                time.sleep(delay)
         calls = response.function_calls or []
         if calls:
             call = calls[0]
@@ -117,7 +127,8 @@ class OfflineClient:
             expected = turns[index - 1]["result_digest"]
             live = {key: value for key, value in history[-1]["result"].items() if key != "run_id"}
             if digest(live) != expected:
-                raise ValueError("recorded tool-result digest differs from the live engine result")
+                tool = turns[index - 1]["tool"]
+                raise ValueError(f"recorded {tool} tool-result digest differs from the live engine result")
         if index >= len(turns):
             raise ValueError("offline recording ended before an answer")
         turn = turns[index]
@@ -153,7 +164,7 @@ class TemplateClient:
             if name == "plan_dispatch":
                 return ModelTurn(answer=f"The depot plan delivers {result['person_days']:.1f} person-days across {result['assignment_count']} assignments.{citation}")
             if name == "verify_integrity":
-                return ModelTurn(answer=f"Audit chain intact: {result['ok']}; records checked: {result['record_count']}.{citation}")
+                return ModelTurn(answer=f"Audit chain intact: {result['ok']}.{citation}")
             if name == "explain_run":
                 return ModelTurn(answer=f"Run {result['run_id']} records a {result['event_type']} call; the audit log stores its digest, not a narrative explanation.{citation}")
             if name == "backtest_summary":
