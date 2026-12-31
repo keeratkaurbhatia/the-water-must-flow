@@ -89,6 +89,11 @@ h2 { margin-bottom: 0.45rem; font-size: 1.18rem; }
 .mentat-heading { padding-bottom: 0.7rem; border-bottom: 1px solid var(--dust); }
 .mentat-heading .eyebrow { margin-bottom: 0.2rem; }
 .mentat-heading h2 { margin-bottom: 0; }
+.mentat-panel form { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+.mentat-panel form label { flex-basis: 100%; }
+.mentat-panel form input { flex: 1 1 8rem; min-width: 0; padding: 0.5rem; color: #fff; background: rgba(0, 0, 0, 0.42); border: 1px solid rgba(255, 255, 255, 0.5); }
+.mentat-panel form button { padding: 0.5rem 0.7rem; color: #fff; background: rgba(0, 0, 0, 0.42); border: 1px solid rgba(255, 255, 255, 0.5); cursor: pointer; }
+.mentat-panel form button:disabled { opacity: 0.6; cursor: default; }
 .mentat-placeholder { margin: 1.2rem 0 0.45rem; font-size: 0.8rem; line-height: 1.5; }
 .mentat-note { color: var(--sand-300); font-size: 0.72rem; line-height: 1.55; }
 .mentat-foot { margin-top: 1.5rem; display: flex; align-items: center; gap: 0.4rem; color: var(--sand-300); font: 400 0.62rem "JetBrains Mono", monospace; }

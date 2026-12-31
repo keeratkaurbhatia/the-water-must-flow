@@ -133,7 +133,7 @@ class IntegrityRecord(BaseModel):
 
 
 class ChatRequest(BaseModel):
-    message: str
+    message: str = Field(min_length=1, max_length=2000)
 
 
 class MentatChat(Response):
@@ -141,3 +141,6 @@ class MentatChat(Response):
     tool_calls: list[str]
     run_ids: list[str]
     grounded: bool
+    mode: str
+    fallback_used: bool
+    warning: str | None

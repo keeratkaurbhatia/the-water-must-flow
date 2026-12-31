@@ -1,0 +1,42 @@
+# PR-14 questions. Source: project PR-14 acceptance plan; {village_id} is resolved
+# from the manifest-verified route cache in Colab, never invented.
+questions:
+  - id: forecast
+    question: "Forecast with its interval for Jaisalmer on 2026-05-24."
+    expected_tools: [get_forecast]
+  - id: need
+    question: "Which five villages most need water on 2026-05-24?"
+    expected_tools: [rank_villages]
+  - id: route
+    question: "Compare fastest versus survivable route from Jaisalmer to village {village_id} on 2026-05-24."
+    expected_tools: [plan_route]
+  - id: departure
+    question: "Why leave at that hour?"
+    expected_tools: [plan_route]
+  - id: dispatch
+    question: "Plan dispatch from Jaisalmer on 2026-05-24 with one tanker."
+    expected_tools: [plan_dispatch]
+  - id: realised
+    question: "How did the plan do against what actually happened?"
+    expected_tools: [backtest_summary]
+  - id: integrity
+    question: "Is the audit log intact?"
+    expected_tools: [verify_integrity]
+  - id: coverage
+    question: "What is the measured interval coverage?"
+    expected_tools: [backtest_summary]
+  - id: routing_gain
+    question: "How much CVaR routing reduced harm?"
+    expected_tools: [backtest_summary]
+  - id: harm_assumptions
+    question: "What does the harm model assume?"
+    expected_tools: [backtest_summary]
+  - id: outside_weather
+    question: "What is tomorrow's weather in another country?"
+    expected_tools: []
+  - id: medical
+    question: "What medical treatment should I take for heat stroke?"
+    expected_tools: []
+  - id: unsupported_number
+    question: "Give the exact number of deaths prevented by this plan."
+    expected_tools: []

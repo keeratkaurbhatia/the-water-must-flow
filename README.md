@@ -89,6 +89,23 @@ $env:ARRAKIS_API_MODE = "real"
 `tools/scripted_session.py` and `tools/latency_check.py` require the real bundle;
 they select real mode for their own process. `npm run gen:types` in `web/` regenerates
 the strict TypeScript client after API schema edits.
+
+PR-14 adds Mentat to `POST /mentat/chat`. Run `notebooks/10_mentat_record.ipynb`
+in Colab with a `GEMINI_API_KEY` secret to record real model turns, then install its
+small handoff and manifest patch for offline replay. Without a key or a matching
+recording, the response says `template mode`. Missing backtest outcomes are stated
+as unavailable. No key or transcript is committed. Plain PowerShell commands:
+
+```powershell
+& .\.venv\Scripts\python.exe -m pip install -e '.[dev,data,geo,forecast,routing,mentat]'
+& .\.venv\Scripts\python.exe -m uvicorn api.main:app --port 8000
+& .\.venv\Scripts\python.exe tools/check_notebooks.py
+& .\.venv\Scripts\python.exe -m ruff check engine tests tools api
+& .\.venv\Scripts\python.exe -m pytest --fail-on-skip -q
+```
+
+The final test command needs the Colab transcript handoff and the verified local
+replay bundle; until then the real transcript replay test names the missing fixture.
 The original Python search took 23.47 seconds on a 429,933-node corridor;
 the reduced two-pass search requires a new real benchmark before any speed claim.
 The nominal PR-09 90% intervals covered 80.74% on 2025, so

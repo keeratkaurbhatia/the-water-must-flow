@@ -43,10 +43,11 @@ def test_every_endpoint_returns_valid_mock_response() -> None:
         assert result.mock is True and result.data_as_of.tzinfo is not None
 
 
-def test_mentat_is_explicitly_unavailable_until_pr14() -> None:
+def test_mentat_mock_contract() -> None:
     response = client.post("/mentat/chat", json={"message": "hello"})
-    assert response.status_code == 501
-    assert "PR-14" in response.json()["detail"]
+    assert response.status_code == 200
+    result = MentatChat.model_validate(response.json())
+    assert result.mock and result.mode == "mock"
 
 
 def test_mock_integrity_record_contract() -> None:

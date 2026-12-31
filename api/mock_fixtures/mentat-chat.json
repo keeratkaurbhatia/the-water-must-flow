@@ -1,1 +1,1 @@
-{"mock":true,"data_as_of":"2026-01-01T00:00:00Z","answer":"Mock response: placeholder information only.","tool_calls":[],"run_ids":["mock-run-1"],"grounded":false}
+{"mock":true,"data_as_of":"2026-01-01T00:00:00Z","answer":"Mock response: placeholder information only.","tool_calls":[],"run_ids":[],"grounded":false,"mode":"mock","fallback_used":false,"warning":"Mock fixture only."}

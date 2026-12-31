@@ -71,6 +71,8 @@
       "ChatRequest": {
         "properties": {
           "message": {
+            "maxLength": 2000,
+            "minLength": 1,
             "title": "Message",
             "type": "string"
           }
@@ -362,9 +364,17 @@
             "title": "Data As Of",
             "type": "string"
           },
+          "fallback_used": {
+            "title": "Fallback Used",
+            "type": "boolean"
+          },
           "grounded": {
             "title": "Grounded",
             "type": "boolean"
+          },
+          "mode": {
+            "title": "Mode",
+            "type": "string"
           },
           "mock": {
             "title": "Mock",
@@ -383,6 +393,17 @@
             },
             "title": "Tool Calls",
             "type": "array"
+          },
+          "warning": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Warning"
           }
         },
         "required": [
@@ -391,7 +412,10 @@
           "answer",
           "tool_calls",
           "run_ids",
-          "grounded"
+          "grounded",
+          "mode",
+          "fallback_used",
+          "warning"
         ],
         "title": "MentatChat",
         "type": "object"

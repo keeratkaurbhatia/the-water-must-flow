@@ -9,6 +9,7 @@ import shutil
 import tempfile
 from contextlib import asynccontextmanager
 from datetime import date
+from functools import lru_cache
 from pathlib import Path
 from typing import TypeVar
 
@@ -206,5 +207,14 @@ def integrity_tamper_demo(request: TamperDemoRequest) -> TamperDemo | dict:
 
 
 @app.post("/mentat/chat", response_model=MentatChat)
-def mentat_chat(_request: ChatRequest) -> MentatChat:
-    raise HTTPException(501, "Mentat chat is unavailable until PR-14")
+def mentat_chat(request: ChatRequest) -> MentatChat | dict:
+    if MODE == "mock":
+        return fixture("mentat-chat", MentatChat)
+    return mentat_agent().answer(request.message)
+
+
+@lru_cache(maxsize=1)
+def mentat_agent():
+    from arrakis.mentat.agent import MentatAgent
+
+    return MentatAgent()
