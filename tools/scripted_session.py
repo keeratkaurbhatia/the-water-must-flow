@@ -32,7 +32,7 @@ def main() -> None:
              ("GET", "/integrity/status", None, 200),
              ("GET", "/integrity/record/1", None, 200),
              ("POST", "/integrity/tamper-demo", {"seq": 1}, 200),
-             ("POST", "/mentat/chat", {"message": "Explain the plan"}, 501)]
+             ("POST", "/mentat/chat", {"message": "Explain the plan"}, 200)]
     with TestClient(app) as client:
         for method, path, body, expected in calls:
             response = client.request(method, path, json=body)

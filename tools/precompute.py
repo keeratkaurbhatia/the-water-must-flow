@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -17,7 +18,8 @@ from arrakis.conformal.split import corrected_quantile, scale_features, sigma
 from arrakis.dispatch.need import heatwave_probability
 from arrakis.features.climatology import _clim_day
 from arrakis.ingest.era5 import load_era5
-from arrakis.integrity.manifest import add_entry, load_verified
+from arrakis.integrity.manifest import (ManifestMismatch, load_verified, read_manifest,
+                                        sha256_path, write_manifest)
 from arrakis.models.backtest import issue_features
 from arrakis.models.pipeline import prepare
 from arrakis.routing.ablation import calibration_residual_maps
@@ -31,9 +33,13 @@ def build() -> Path:
     era5 = yaml.safe_load(Path("config/era5.yaml").read_text(encoding="utf-8"))
     output = Path(api["replay_cache"])
     if output.exists():
-        load_verified(output)
-        print(f"Verified existing replay bundle: {output} ({output.stat().st_size / 1e6:.1f} MB)")
-        return output
+        try:
+            load_verified(output)
+        except ManifestMismatch:
+            print(f"Rebuilding stale generated replay bundle: {output}", flush=True)
+        else:
+            print(f"Verified existing replay bundle: {output} ({output.stat().st_size / 1e6:.1f} MB)")
+            return output
     missing = check_bundle(include_generated=False)
     if missing:
         detail = "\n".join(f"- {name}: {message}" for name, message in missing.items())
@@ -97,14 +103,26 @@ def build() -> Path:
         fields["p_any"].append(probability.reshape(shape).astype(np.float32))
         print(f"Computed {issue}", flush=True)
     output.parent.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(output, dates=np.asarray([day.isoformat() for day in dates]),
+    pending = output.with_name(output.stem + ".pending.npz")
+    np.savez_compressed(pending, dates=np.asarray([day.isoformat() for day in dates]),
                         latitude=ds.latitude.values, longitude=ds.longitude.values,
                         flagged_cells=np.asarray([int(heat.sel(time=day.isoformat()).sum())
                                                    for day in dates]),
                         **{name: np.stack(values) for name, values in fields.items()})
-    add_entry(output, era5["earth_engine"]["daily_source_url"], "Copernicus Licence",
-              datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
-              str(era5["study_box"]), f"{dates[0]}/{dates[-1]}")
+    with np.load(pending, allow_pickle=False) as built:
+        if len(built["dates"]) != len(dates) or built["forecast"].shape[0] != len(dates):
+            raise ValueError("incomplete generated replay bundle")
+    manifest = read_manifest()
+    entry = {"path": output.as_posix(), "sha256": sha256_path(pending),
+             "source_url": era5["earth_engine"]["daily_source_url"],
+             "licence": "Copernicus Licence",
+             "retrieved_utc": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+             "area": str(era5["study_box"]), "period": f"{dates[0]}/{dates[-1]}"}
+    os.replace(pending, output)
+    manifest["entries"] = [row for row in manifest["entries"] if row["path"] != entry["path"]]
+    manifest["entries"].append(entry)
+    write_manifest(manifest)
+    load_verified(output)
     print(f"Wrote {output} ({output.stat().st_size / 1e6:.1f} MB)")
     return output
 

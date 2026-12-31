@@ -5,3 +5,4 @@ data/MANIFEST.json -text
 data/processed/replay/routes/*.json -text
 data/processed/*.json -text
 data/processed/replay/*.json -text
+data/processed/mentat_transcripts/*.json -text

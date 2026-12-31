@@ -7,6 +7,7 @@ export type Route = components["schemas"]["Route"];
 export type Dispatch = components["schemas"]["Dispatch"];
 export type Placement = components["schemas"]["Placement"];
 export type IntegrityStatus = components["schemas"]["IntegrityStatus"];
+export type MentatChat = components["schemas"]["MentatChat"];
 
 export async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
   const response = await fetch(path, { headers: { Accept: "application/json" }, signal });

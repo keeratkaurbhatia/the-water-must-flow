@@ -2,6 +2,7 @@ import { useState } from "react";
 import { MapView } from "./map/MapView";
 import { useDispatch, useIntegrityStatus, useMeta, usePlacement, useRiskGrid, useRoute, useVillages } from "./api/hooks";
 import { dateAtIndex, indexForDate, isHeatwaveDay, monthLabel, replayDayCount } from "./scrubber";
+import { postJson, type MentatChat } from "./api/client";
 
 const tabs = [
   { name: "Forecast", aside: "Shai-Hulud watch", detail: "Heat risk across the study grid." },
@@ -12,6 +13,10 @@ const tabs = [
 export function App() {
   const [dayIndex, setDayIndex] = useState(0);
   const [activeTab, setActiveTab] = useState<(typeof tabs)[number]["name"]>("Forecast");
+  const [mentatQuestion, setMentatQuestion] = useState("");
+  const [mentatReply, setMentatReply] = useState<MentatChat | null>(null);
+  const [mentatError, setMentatError] = useState("");
+  const [mentatBusy, setMentatBusy] = useState(false);
   const meta = useMeta();
   const replayDates = meta.data?.mock === false ? meta.data.replay_dates : null;
   const maxDayIndex = (replayDates?.length ?? replayDayCount()) - 1;
@@ -86,14 +91,36 @@ export function App() {
           error={grid.error}
         />
 
-        <aside className="mentat-panel corner-panel" aria-label="Mentat panel reserved">
+        <aside className="mentat-panel corner-panel" aria-label="Mentat">
           <div className="mentat-heading">
             <p className="eyebrow">Explanation</p>
             <h2>Mentat</h2>
           </div>
-          <p className="mentat-placeholder">Decision explanations will appear here.</p>
-          <p className="mentat-note">Grounded in the replay, forecast intervals and route risk.</p>
-          <div className="mentat-foot"><span />Waiting for a grounded run</div>
+          <form onSubmit={async (event) => {
+            event.preventDefault();
+            if (!mentatQuestion.trim() || mentatBusy) return;
+            setMentatBusy(true);
+            setMentatError("");
+            try {
+              setMentatReply(await postJson<MentatChat>("/mentat/chat", { message: mentatQuestion.trim() }));
+            } catch (error) {
+              setMentatError(error instanceof Error ? error.message : "Mentat unavailable");
+            } finally {
+              setMentatBusy(false);
+            }
+          }}>
+            <label className="eyebrow" htmlFor="mentat-question">Ask Mentat</label>
+            <input id="mentat-question" value={mentatQuestion} maxLength={2000}
+              onChange={(event) => setMentatQuestion(event.currentTarget.value)} />
+            <button type="submit" disabled={mentatBusy || !mentatQuestion.trim()}>
+              {mentatBusy ? "Checking…" : "Ask"}
+            </button>
+          </form>
+          <p className="mentat-placeholder" aria-live="polite">
+            {mentatError || mentatReply?.answer || "Decision explanations will appear here."}
+          </p>
+          {mentatReply?.warning && <p className="mentat-note" role="alert">{mentatReply.warning}</p>}
+          <div className="mentat-foot"><span />{mentatReply ? `${mentatReply.mode} · ${mentatReply.grounded ? "grounded" : "check warning"}` : "Waiting for a grounded run"}</div>
         </aside>
       </div>
 

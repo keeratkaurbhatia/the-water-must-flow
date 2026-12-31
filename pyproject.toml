@@ -17,6 +17,7 @@ data = ["xarray==2025.1.2", "zarr==3.0.10", "numcodecs==0.15.1", "netCDF4==1.7.2
 geo = ["geopandas==1.0.1", "shapely==2.0.7", "pyproj==3.7.0", "pyarrow==19.0.1", "networkx==3.4.2", "osmium==4.0.2", "scipy==1.15.1"]
 forecast = ["lightgbm==4.6.0", "pyarrow==19.0.1"]
 routing = ["scipy==1.15.1"] # SciPy sparse C Dijkstra; source: https://docs.scipy.org/doc/scipy/reference/generated/scipy.sparse.csgraph.dijkstra.html
+mentat = ["google-genai==1.30.0"] # Source: https://googleapis.github.io/python-genai/
 
 [tool.setuptools]
 package-dir = {"" = "engine"}

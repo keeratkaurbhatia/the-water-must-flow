@@ -379,6 +379,15 @@
       "retrieved_utc": "2026-12-30T16:59:23.668386Z",
       "area": "{'north': 29.5, 'west': 69.5, 'south': 24.5, 'east': 74.5}",
       "period": "2026-05-20/2026-05-29"
+    },
+    {
+      "path": "handoff/pr14_handoff.zip",
+      "sha256": "63896a31f9bb2c5d16640966ee93e69da6d06ced20fecbb3b827651d542f0b8d",
+      "source_url": "https://ai.google.dev/gemini-api/docs/function-calling",
+      "licence": "User-generated transcript",
+      "retrieved_utc": "2026-12-31T09:45:34Z",
+      "area": "Western Rajasthan",
+      "period": "2026 replay"
     }
   ]
 }

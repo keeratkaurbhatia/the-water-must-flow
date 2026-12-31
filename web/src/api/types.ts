@@ -375,14 +375,20 @@ export interface components {
              * Format: date-time
              */
             data_as_of: string;
+            /** Fallback Used */
+            fallback_used: boolean;
             /** Grounded */
             grounded: boolean;
+            /** Mode */
+            mode: string;
             /** Mock */
             mock: boolean;
             /** Run Ids */
             run_ids: string[];
             /** Tool Calls */
             tool_calls: string[];
+            /** Warning */
+            warning: string | null;
         };
         /** Meta */
         Meta: {
