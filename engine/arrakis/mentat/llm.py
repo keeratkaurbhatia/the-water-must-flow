@@ -75,7 +75,8 @@ class GeminiClient:
                     model=self.model,
                     contents=question + "\nTool results this turn:\n" + json.dumps(history, default=str),
                     config=types.GenerateContentConfig(system_instruction=prompt,
-                        tools=[types.Tool(function_declarations=declarations)]),
+                        tools=None if history and history[0].get("planned") else
+                        [types.Tool(function_declarations=declarations)]),
                 )
                 break
             except Exception as error:
@@ -101,7 +102,8 @@ class OfflineClient:
         self.directory = Path(directory)
 
     def _path(self, question: str) -> Path:
-        return self.directory / (hashlib.sha256(question.encode()).hexdigest() + ".json")
+        key = f"{CFG['recording_version']}\0{question}"
+        return self.directory / (hashlib.sha256(key.encode()).hexdigest() + ".json")
 
     def available(self, question: str) -> bool:
         return self._path(question).exists()

@@ -129,7 +129,10 @@ def execute(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
                 "villages": ranked[:5]}
     if name == "plan_route":
         try:
-            return real.route(args.date.isoformat(), args.depot, args.village)
+            route = real.route(args.date.isoformat(), args.depot, args.village)
+            return {**route, "date": args.date.isoformat(), "depot": args.depot,
+                    "village": args.village, "alpha": args.alpha,
+                    "fastest_route_available": "fastest" in route["variants"]}
         except NotPrecomputed as error:
             return {"unavailable": str(error)}
     if name == "plan_dispatch":

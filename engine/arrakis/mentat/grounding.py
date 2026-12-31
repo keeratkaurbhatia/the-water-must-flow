@@ -44,6 +44,10 @@ def ungrounded_numbers(answer: str, question: str, tool_results: list[dict[str, 
     supplied = [number for result in tool_results for number in _values(result)]
     misses = []
     for match in NUMBER.finditer(answer):
+        line_start = answer.rfind("\n", 0, match.start()) + 1
+        if (not answer[line_start:match.start()].strip()
+                and answer[match.end():].startswith((". ", ") "))):
+            continue  # Numbered-list markers are formatting, not factual claims.
         number, precision = _tokens(match.group())[0]
         if number in asked or not any(abs(number - source) <= precision for source in supplied):
             if number not in asked:

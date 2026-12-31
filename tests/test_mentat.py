@@ -16,6 +16,7 @@ def test_grounding_rejects_invented_number() -> None:
     result = [{"temperature": 43.25, "run_id": 412}]
     assert ungrounded_numbers("It is 99 C, run 412.", "How hot?", result) == ["99"]
     assert not ungrounded_numbers("It is 43.3 C, run 412.", "How hot?", result)
+    assert not ungrounded_numbers("1. A\n2. B", "List names", [{}])
 
 
 @pytest.mark.parametrize("name,arguments", [
@@ -108,6 +109,26 @@ def test_offline_ungrounded_answer_does_not_request_unrecorded_correction(tmp_pa
     assert client.calls == 1
     assert not reply["grounded"]
     assert reply["warning"]
+
+
+def test_known_question_plans_one_validated_tool_before_model(tmp_path: Path, monkeypatch) -> None:
+    class FinalAnswerClient:
+        mode = "gemini"
+        calls = 0
+
+        def turn(self, question: str, history: list[dict], prompt: str) -> ModelTurn:
+            self.calls += 1
+            assert history[0]["planned"]
+            return ModelTurn(answer="The verified need list is empty.")
+
+    used = []
+    monkeypatch.setattr("arrakis.mentat.agent.execute",
+                        lambda name, args: used.append((name, args)) or {"villages": []})
+    client = FinalAnswerClient()
+    reply = MentatAgent(client, tmp_path / "audit.jsonl").answer(
+        "Which five villages most need water on 2026-05-24?")
+    assert used[0][0] == "rank_villages" and len(used) == 1
+    assert client.calls == 1 and reply["tool_calls"] == ["rank_villages"]
 
 
 def test_recorded_questions_replay_when_colab_handoff_is_installed() -> None:

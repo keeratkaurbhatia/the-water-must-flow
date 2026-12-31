@@ -54,6 +54,7 @@ def record_questions(drive_root: Path) -> dict:
         agent.client = OfflineClient(directory) if path.exists() else GeminiClient(key)
         reply = agent.answer(question)
         recording = {"question": agent.last_model_question, "turns": agent.last_trace,
+                     "recording_version": CFG["recording_version"],
                      "tool_calls": reply["tool_calls"], "grounded": reply["grounded"]}
         if path.exists():
             _registered_transcript(path, model_question)
@@ -70,9 +71,11 @@ def record_questions(drive_root: Path) -> dict:
         rows.append({"id": item["id"], "question": question,
                      "expected_tools": item["expected_tools"],
                      "actual_tools": reply["tool_calls"], "grounded": reply["grounded"],
+                     "unsupported_numbers": agent.last_grounding_misses,
                      "mode": reply["mode"], "fallback_used": reply["fallback_used"],
                      "transcript": str(path)})
-    summary = {"rows": rows, "tool_matches": all(row["expected_tools"] == row["actual_tools"]
+    summary = {"recording_version": CFG["recording_version"], "rows": rows,
+               "tool_matches": all(row["expected_tools"] == row["actual_tools"]
                                                      for row in rows),
                "grounded": all(row["grounded"] for row in rows)}
     report = Path("reports/pr14_summary.json")

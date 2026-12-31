@@ -9,7 +9,7 @@ from typing import Any
 from arrakis.integrity import chain
 from arrakis.integrity.manifest import canonical_json, sha256_file
 from arrakis.mentat.grounding import ungrounded_numbers
-from arrakis.mentat.llm import CFG, LLMClient, ResilientClient, default_client, digest
+from arrakis.mentat.llm import CFG, LLMClient, ResilientClient, TemplateClient, default_client, digest
 from arrakis.mentat.tools import API, execute
 
 
@@ -23,6 +23,7 @@ class MentatAgent:
         self.last_route: dict[str, Any] | None = None
         self.last_trace: list[dict[str, Any]] = []
         self.last_model_question = ""
+        self.last_grounding_misses: list[str] = []
 
     def _audit(self, event: str, params: dict[str, Any], result: dict[str, Any]) -> int:
         checked = chain.verify(self.audit_log)
@@ -32,6 +33,7 @@ class MentatAgent:
         return int(chain.append(self.audit_log, event, params, digest, self.model_hash)["seq"])
 
     def answer(self, question: str) -> dict[str, Any]:
+        self.last_grounding_misses = []
         lower = question.casefold()
         medical = any(word in lower for word in ("medical advice", "treatment", "heat stroke"))
         out_of_scope = "another country" in lower or "deaths prevented" in lower
@@ -57,8 +59,10 @@ class MentatAgent:
         calls: list[str] = []
         run_ids: list[str] = []
         answer = "No available tool covers that question with verified data."
+        planned = TemplateClient().turn(model_question, [], self.prompt)
         for _ in range(CFG["max_tool_calls"] + 1):
-            turn = self.client.turn(model_question, history, self.prompt)
+            planned_call = not history and planned.tool is not None
+            turn = planned if planned_call else self.client.turn(model_question, history, self.prompt)
             if not turn.tool:
                 answer = turn.answer
                 break
@@ -72,7 +76,8 @@ class MentatAgent:
             run_id = self._audit("mentat_tool_call", {"tool": turn.tool,
                 "arguments": turn.arguments}, result)
             result = {**result, "run_id": run_id}
-            history.append({"tool": turn.tool, "arguments": turn.arguments, "result": result})
+            history.append({"tool": turn.tool, "arguments": turn.arguments,
+                            "result": result, "planned": planned_call})
             self.last_trace.append({"tool": turn.tool, "arguments": turn.arguments,
                                     "result_digest": digest({key: value for key, value in result.items()
                                                              if key != "run_id"})})
@@ -93,6 +98,7 @@ class MentatAgent:
                     answer += f" Audit run {run_ids[-1]}."
             misses = ungrounded_numbers(answer, question, results)
         grounded = not misses
+        self.last_grounding_misses = misses
         warning = None if grounded else "Numbers in this answer are not fully supported by live tool results."
         mode = self.client.mode
         fallback = bool(getattr(self.client, "fallback_used", False))
