@@ -18,6 +18,11 @@ const nonRequestReferences = [
   /^https:\/\/deck\.gl\/docs\/api-reference\/mapbox\/overview#compatibility$/i,
   /^https:\/\/en\.wikipedia\.org\/wiki\/.+$/i,
   /^https:\/\/www\.magnific\.com\/?$/i, // photo attribution link required by licence; clickable, never fetched
+  /^https:\/\/www\.magnific\.com\/free-photo\/beautiful-sand-dunes-sahara-desert_27263837\.htm$/i,
+  /^https:\/\/developers\.google\.com\/earth-engine\/datasets\/catalog\/(?:ECMWF_ERA5_LAND_DAILY_AGGR|WorldPop_GP_100m_pop)$/i,
+  /^https:\/\/www\.openstreetmap\.org\/copyright$/i,
+  /^https:\/\/censusindia\.gov\.in\/?$/i,
+  /^https:\/\/surveyofindia\.gov\.in\/pages\/village-boundary-data-base-of-entire-india$/i,
 ];
 
 async function* filesUnder(directory) {

@@ -9,4 +9,7 @@
 - The same attribution must appear on the video end card and the deck credits slide.
 
 ## Fonts
-Cormorant SC, Inter and JetBrains Mono are self-hosted under the SIL Open Font License; licence files are in web/public/fonts.
+Orbitron, Inter and JetBrains Mono are self-hosted under the SIL Open Font License; licence files are in web/public/fonts. Futura is only a local font-stack preference; no Futura file is distributed.
+
+## Rajasthan map underlay
+Derived from [Survey of India village boundary data](https://surveyofindia.gov.in/pages/village-boundary-data-base-of-entire-india). Source and derived-image checksums are recorded in `data/MANIFEST.json`.
